@@ -1,8 +1,23 @@
-# RC UI Style Skill 2.0
+# RC UI Style Skill 2.1
 
 RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描边、紧凑对齐，并融合 [Kiseki](https://kiseki.blog/) 的氛围、导航、卡片与内容动效模式。
 
-这是可复制到不同 Agent 工作流的文件型 Skill。2.0 保留现有视觉体系，增加文案简洁性与动效连续性要求。历史确认图保留在 [style-confirmation.png](skills/rc-ui-style/assets/style-confirmation.png)；其文字和数值不作为精确规格。
+这是可复制到不同 Agent 工作流的文件型 Skill。2.1 延续 2.0 的视觉、简洁文案与动效连续性要求，增加全面 UI 审查流程、操作往返逻辑、动效逐帧检查、对齐与留白测量、组件状态矩阵和可追溯报告。历史确认图保留在 [style-confirmation.png](skills/rc-ui-style/assets/style-confirmation.png)；其文字和数值不作为精确规格。
+
+## 2.1 审查扩展
+
+| 专题 | 检查内容 |
+|---|---|
+| [全面审查流程](skills/rc-ui-style/references/audit-workflow.md) | 枚举页面/组件/路径，安排环境与状态覆盖，区分证据，按影响分级并复验 |
+| [往返逻辑审查](skills/rc-ui-style/references/audit-navigation.md) | 从哪里来到哪里去；多入口来源、同级与下级、关闭/取消/完成、历史返回、上下文恢复与来源失效回退 |
+| [动效逐帧审查](skills/rc-ui-style/references/audit-motion.md) | 来源与目标、层级进退、上下媒体切换、首末帧、交接、中断反向、闪帧/跳变/错帧、加载竞争与合成性能 |
+| [布局与留白审查](skills/rc-ui-style/references/audit-layout.md) | 边缘/中心/基线与光学重心、容器与网格、分组留白、密度、浮层锚点、响应式与字体/媒体边界 |
+| [组件状态审查](skills/rc-ui-style/references/audit-components.md) | 命中与点穿、二次确认、浮层焦点、表单/IME、列表虚拟化、播放器、拖拽、状态和生命周期 |
+| [审查报告模板](skills/rc-ui-style/references/audit-report-template.md) | 环境、过渡关系、检查账本、问题卡、相邻采样帧、几何值、修复与复验；覆盖率和通过比例分开 |
+
+检查项包含操作方法、通过判据和证据要求；检查结论限于实际覆盖的环境与路径。静态截图、源码或平均 FPS 不能单独证明动画没有闪烁。保留真实数据、功能、媒体色彩和既有主题；新增文档不表示示例资产已经通过全部审查。
+
+**往返关系是核心要求。** 对“入口 → 进入 → 同级切换 → 子层操作 → 关闭/取消/完成 → 返回”逐段核对，返回目标、筛选/排序、滚动、选择、焦点、对象身份和动画方向应相互对应。来源失效或深链直达时使用明确的父级回退，不统一跳首页或盲目退历史。
 
 ## 2.0 参考图
 
@@ -17,6 +32,14 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 可直接对支持显式 skill 调用的 Agent 说：
 
 > 使用 $rc-ui-style 改善当前界面，保留业务功能和既有主题。先说明采用的组件与动效规则，再实现并验收。
+
+全面审查可用：
+
+> 使用 $rc-ui-style 2.1 全面检查当前 GUI。先列页面、组件、状态与完整往返清单，遵循从哪里来到哪里去，核对返回目标、上下文恢复和层级衔接；再检查闪帧/跳变/错帧、元素对齐、视觉重心、留白和浮层命中。每项记录复现步骤与证据，区分已确认问题和未验证项。
+
+审查并修复可用：
+
+> 使用 $rc-ui-style 2.1 审查并修复当前界面的 UI 规范问题，保留业务和既有视觉方向。按严重度处理共同根因，复验原路径、连续操作与降级，交付修改、覆盖范围和残余问题。
 
 不支持自动发现 skills 的 Agent，可让它先阅读 `skills/rc-ui-style/SKILL.md`。本仓库本身不向个人技能目录安装任何东西。
 
@@ -40,6 +63,12 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 - `references/motion.md`：基础动效节奏与项目例外。
 - `references/motion-v2.md`：2.0 场景连续性、中断、状态与性能验收。
 - `references/content-style.md`：2.0 UI 文案写法、禁止项及验收。
+- `references/audit-workflow.md`：2.1 全面 UI 审查入口、六轮检查、覆盖策略、证据和问题分级。
+- `references/audit-navigation.md`：操作往返、真实来源、上下文恢复、层级/历史与返回回退。
+- `references/audit-motion.md`：动画合理性、来源去向、逐帧连续性、中断与性能诊断。
+- `references/audit-layout.md`：对齐、视觉重心、间距留白、定位、响应式与可读性检查。
+- `references/audit-components.md`：控件、浮层、表单、媒体、列表等组件的状态和边界检查。
+- `references/audit-report-template.md`：对象清单、覆盖账本、问题卡、帧与几何记录及复验模板。
 - `references/acceptance.md`：视觉、交互、响应式及可访问性验收，含独立子线程分模块评分、证据覆盖率、阻断规则和复验模板。
 - `references/source-map.md`：六个原有参考项目的固定版本证据，以及 Kiseki 的来源边界与例外。
 - `references/kiseki-effects.md`：Kiseki 效果目录、证据等级、适用场景与融合矩阵。
