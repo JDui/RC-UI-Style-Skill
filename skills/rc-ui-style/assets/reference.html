@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>照片库 · RC UI 参考</title>
+  <link rel="stylesheet" href="rc-ui.css">
+  <link rel="stylesheet" href="reference.css">
+  <script src="reference.js" defer></script>
+</head>
+<body class="rc-ui reference-app" data-theme="light" data-density="comfortable">
+  <script>
+    (() => {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem('rc-ui-reference-settings-v1')) || {}; } catch { /* Use defaults when storage is unavailable. */ }
+      const requested = new URLSearchParams(location.search).get('theme');
+      const theme = ['light', 'dark', 'system'].includes(requested) ? requested : saved.theme;
+      document.body.dataset.theme = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      document.body.dataset.density = saved.density === 'compact' ? 'compact' : 'comfortable';
+      document.body.dataset.motion = saved.reduceMotion === true || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'standard';
+      document.body.dataset.transparency = saved.reduceTransparency === true ? 'reduced' : 'standard';
+    })();
+  </script>
+  <svg class="svg-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="icon-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><path d="m9.3 3-.5 2.1-2 .9-2-.7-2.2 3.8 1.6 1.5-.2 2.3-1.4 1.6 2.2 3.8 2-.7 2 .9.5 2.5h4.4l.5-2.5 2-.9 2 .7 2.2-3.8-1.4-1.6-.2-2.3 1.6-1.5-2.2-3.8-2 .7-2-.9-.5-2.1Z"/><circle cx="11.5" cy="11.5" r="3"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-select" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 12 3.2 3.2 6.8-7"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="icon-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20.3 14.2A8.5 8.5 0 0 1 9.8 3.7a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="icon-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 4 4 3-3 5 5"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="icon-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 2.2-3.7l-.2-.3a1.5 1.5 0 0 1 1.3-2.2H18A3 3 0 0 0 21 12a9 9 0 0 0-9-9Z"/><path d="M7.5 10h.01M10 6.5h.01M14.5 6.8h.01M17.5 10h.01" stroke-width="3"/></symbol>
+    <symbol id="icon-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M9 9h12"/></symbol>
+    <symbol id="icon-motion" viewBox="0 0 24 24"><path d="M3 8h4m-6 4h6m-4 4h4m5-13 9 9-9 9M11 12h10"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="照片库导航">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">RC</div>
+        <div class="brand-copy"><strong>照片库</strong><span>界面示例</span></div>
+      </div>
+      <p class="nav-heading">浏览</p>
+      <nav class="primary-nav" aria-label="主导航">
+        <a class="nav-item" href="?scene=gallery&amp;collection=all" data-route="all" aria-current="page">
+          <svg class="icon" aria-hidden="true"><use href="#icon-grid"/></svg><span>全部照片</span><span id="all-count" class="nav-count">6</span>
+        </a>
+        <a class="nav-item" href="?scene=gallery&amp;collection=favorites" data-route="favorites">
+          <svg class="icon" aria-hidden="true"><use href="#icon-star"/></svg><span>收藏</span><span id="favorite-count" class="nav-count">0</span>
+        </a>
+        <a class="nav-item settings-nav" href="?scene=settings" data-route="settings">
+          <svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg><span>设置</span>
+        </a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="sidebar-rule"></div>
+        <span class="source-label"><svg class="icon" aria-hidden="true"><use href="#icon-image"/></svg>本地示例照片</span>
+        <span class="source-detail">6 张 · 可直接打开查看</span>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="workspace-bar">
+        <div class="breadcrumb" aria-label="当前位置"><span id="breadcrumb-parent">照片库</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg><span id="breadcrumb-current">全部照片</span></div>
+        <button id="theme-shortcut" class="icon-button" type="button" aria-label="切换为深色" title="切换为深色"><svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg></button>
+      </header>
+
+      <main id="main-content" class="main-content" tabindex="-1">
+        <section id="gallery-scene" aria-labelledby="gallery-title">
+          <div class="page-heading">
+            <div><h1 id="gallery-title" tabindex="-1">全部照片</h1><p id="gallery-count" class="page-description" aria-live="polite">6 张照片</p><p id="favorite-scope" class="favorite-scope" hidden>收藏仅在本次打开期间保留。</p></div>
+            <button id="selection-toggle" class="rc-button rc-button--primary" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-select"/></svg><span>选择照片</span></button>
+          </div>
+
+          <div class="gallery-toolbar">
+            <label class="toolbar-control search-control"><span class="toolbar-label">搜索照片</span><span class="search-field"><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg><input id="photo-search" type="search" placeholder="输入文件名" autocomplete="off" spellcheck="false"></span></label>
+            <label class="toolbar-control sort-control"><span class="toolbar-label">排序</span><span class="sort-field"><select id="photo-sort"><option value="default">默认顺序</option><option value="name">按名称排序</option></select><svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></span></label>
+          </div>
+
+          <div id="photo-grid" class="photo-grid" aria-label="照片列表"></div>
+          <div id="empty-state" class="empty-state" hidden>
+            <div class="empty-symbol"><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg></div>
+            <h2 id="empty-title">无匹配照片</h2><p id="empty-description">换一个关键词，或清除搜索。</p>
+            <button id="clear-search" class="rc-button" type="button">清除搜索</button>
+          </div>
+
+          <div id="selection-bar" class="selection-bar" hidden aria-label="批量操作">
+            <span id="selection-count" class="selection-count" aria-live="polite">已选择 0 张</span>
+            <div class="selection-actions"><button id="select-all" class="rc-button" type="button">全选</button><button id="favorite-selection" class="rc-button rc-button--primary" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#icon-star"/></svg>添加收藏</button></div>
+          </div>
+        </section>
+
+        <section id="settings-scene" aria-labelledby="settings-title" hidden>
+          <div class="page-heading settings-heading"><div><h1 id="settings-title" tabindex="-1">外观设置</h1><p class="page-description">主题、布局与界面反馈</p></div></div>
+          <form id="settings-form" class="settings-panel">
+            <section class="settings-group" aria-labelledby="appearance-heading">
+              <h2 id="appearance-heading"><svg class="icon" aria-hidden="true"><use href="#icon-palette"/></svg>主题</h2>
+              <div class="setting-row theme-row">
+                <div class="setting-copy"><h3 id="theme-label">界面主题</h3><p id="theme-description">预览立即生效，保存后用于下次打开。</p></div>
+                <div class="theme-options" role="radiogroup" aria-labelledby="theme-label" aria-describedby="theme-description">
+                  <label class="theme-option"><input type="radio" name="theme" value="light"><span><svg class="icon" aria-hidden="true"><use href="#icon-sun"/></svg>浅色</span></label>
+                  <label class="theme-option"><input type="radio" name="theme" value="dark"><span><svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg>深色</span></label>
+                  <label class="theme-option"><input type="radio" name="theme" value="system"><span>跟随系统</span></label>
+                </div>
+              </div>
+            </section>
+
+            <section class="settings-group" aria-labelledby="layout-heading">
+              <h2 id="layout-heading"><svg class="icon" aria-hidden="true"><use href="#icon-layout"/></svg>布局</h2>
+              <div class="setting-row">
+                <div class="setting-copy"><label for="density-setting">照片密度</label><p id="density-description">调整图库的列数与间距。</p></div>
+                <div class="select-control"><select id="density-setting" aria-describedby="density-description"><option value="comfortable">舒适</option><option value="compact">紧凑</option></select><svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy"><label for="transparency-setting">降低透明度</label><p id="transparency-description">用实色背景替代磨砂效果。</p></div>
+                <label class="switch"><input id="transparency-setting" type="checkbox" role="switch" aria-describedby="transparency-description"><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span></label>
+              </div>
+            </section>
+
+            <section class="settings-group" aria-labelledby="motion-heading">
+              <h2 id="motion-heading"><svg class="icon" aria-hidden="true"><use href="#icon-motion"/></svg>界面反馈</h2>
+              <div class="setting-row">
+                <div class="setting-copy"><label for="motion-setting">减少动效</label><p id="motion-description">关闭位移与缩放；系统设置优先。</p></div>
+                <label class="switch"><input id="motion-setting" type="checkbox" role="switch" aria-describedby="motion-description"><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span></label>
+              </div>
+            </section>
+
+            <div class="settings-footer"><div class="save-copy"><p>设置仅保存在此浏览器。</p><p id="settings-status" class="settings-status" role="status" aria-live="polite"></p></div><div class="settings-actions"><button id="cancel-settings" class="rc-button" type="button">取消更改</button><button class="rc-button rc-button--primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg>保存设置</button></div></div>
+          </form>
+          <button id="reset-settings" class="text-button reset-settings" type="button">恢复默认设置</button>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="photo-dialog" class="photo-dialog" aria-labelledby="detail-title">
+    <div class="detail-heading"><div><span class="eyebrow">照片详情</span><h2 id="detail-title">照片</h2></div><button id="close-detail" class="icon-button" type="button" aria-label="关闭照片详情"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></div>
+    <div class="detail-body"><div class="detail-media"><img id="detail-image" src="reference-media/01-mountain.jpg" alt=""><p class="detail-image-error" hidden>图片无法显示</p></div><div class="detail-info"><h3>照片信息</h3><dl><div><dt>尺寸</dt><dd id="detail-dimensions">读取中</dd></div><div><dt>格式</dt><dd>JPEG</dd></div><div><dt>位置</dt><dd>示例照片</dd></div></dl><div class="detail-navigation"><button id="previous-photo" class="icon-button" type="button" aria-label="上一张照片"><svg class="icon icon-back" aria-hidden="true"><use href="#icon-chevron"/></svg></button><span id="detail-position">1 / 6</span><button id="next-photo" class="icon-button" type="button" aria-label="下一张照片"><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button></div><div class="detail-actions"><button id="detail-favorite" class="rc-button" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-star"/></svg><span>添加收藏</span></button><a id="download-photo" class="rc-button rc-button--primary" href="reference-media/01-mountain.jpg" download><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>下载照片</a></div></div></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><p class="noscript-notice">此示例需要 JavaScript 才能显示照片和操作控件。</p></noscript>
+</body>
+</html>

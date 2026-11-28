@@ -1,0 +1,370 @@
+(() => {
+  'use strict';
+
+  const app = document.body;
+  const $ = (selector) => document.querySelector(selector);
+  const settingsKey = 'rc-ui-reference-settings-v1';
+  const defaultSettings = Object.freeze({ theme: 'system', density: 'comfortable', reduceMotion: false, reduceTransparency: false });
+  const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+  const systemMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const photos = [
+    { id: 'mountain', name: '山间日光.jpg', src: 'reference-media/01-mountain.jpg', alt: '山峰与山间自然风景' },
+    { id: 'coast', name: '海面.jpg', src: 'reference-media/02-coast.jpg', alt: '海面上的蓝色波浪' },
+    { id: 'forest', name: '林间光影.jpg', src: 'reference-media/03-forest.jpg', alt: '森林与树木之间的光线' },
+    { id: 'architecture', name: '建筑线条.jpg', src: 'reference-media/04-architecture.jpg', alt: '建筑的几何线条' },
+    { id: 'desert', name: '沙漠岩柱.jpg', src: 'reference-media/05-desert.jpg', alt: '红色岩柱与荒漠地貌' },
+    { id: 'lake', name: '湖畔.jpg', src: 'reference-media/06-lake.jpg', alt: '湖水与岸边景色' }
+  ];
+  const favorites = new Set();
+  const selected = new Set();
+  const dimensions = new Map();
+  const params = new URLSearchParams(window.location.search);
+  let savedSettings = readSettings();
+  let draftSettings = { ...savedSettings };
+  if (['light', 'dark', 'system'].includes(params.get('theme'))) draftSettings.theme = params.get('theme');
+  let scene = params.get('scene') === 'settings' ? 'settings' : 'gallery';
+  let collection = params.get('collection') === 'favorites' ? 'favorites' : 'all';
+  let selectionMode = false;
+  let activePhotoId = null;
+  let detailPhotoIds = [];
+  let originPhotoId = null;
+  let galleryScroll = 0;
+  let toastTimer;
+  let searchComposition = false;
+
+  function readSettings() {
+    try {
+      const parsed = JSON.parse(window.localStorage.getItem(settingsKey));
+      if (!parsed || typeof parsed !== 'object') return { ...defaultSettings };
+      return {
+        theme: ['light', 'dark', 'system'].includes(parsed.theme) ? parsed.theme : defaultSettings.theme,
+        density: ['comfortable', 'compact'].includes(parsed.density) ? parsed.density : defaultSettings.density,
+        reduceMotion: parsed.reduceMotion === true,
+        reduceTransparency: parsed.reduceTransparency === true
+      };
+    } catch {
+      return { ...defaultSettings };
+    }
+  }
+
+  function icon(name, extraClass = '') {
+    return `<svg class="icon ${extraClass}" aria-hidden="true"><use href="#icon-${name}"/></svg>`;
+  }
+
+  function applySettings() {
+    const theme = draftSettings.theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : draftSettings.theme;
+    app.dataset.theme = theme;
+    app.dataset.density = draftSettings.density;
+    app.dataset.motion = draftSettings.reduceMotion || systemMotion.matches ? 'reduced' : 'standard';
+    app.dataset.transparency = draftSettings.reduceTransparency ? 'reduced' : 'standard';
+    const targetTheme = theme === 'dark' ? '浅色' : '深色';
+    $('#theme-shortcut').setAttribute('aria-label', `切换为${targetTheme}`);
+    $('#theme-shortcut').title = `切换为${targetTheme}`;
+    $('#theme-shortcut').innerHTML = icon(theme === 'dark' ? 'sun' : 'moon');
+    document.documentElement.style.colorScheme = theme;
+    syncSettingsControls();
+  }
+
+  function syncSettingsControls() {
+    for (const input of document.querySelectorAll('input[name="theme"]')) input.checked = input.value === draftSettings.theme;
+    $('#density-setting').value = draftSettings.density;
+    $('#transparency-setting').checked = draftSettings.reduceTransparency;
+    $('#motion-setting').checked = draftSettings.reduceMotion;
+    $('#cancel-settings').disabled = JSON.stringify(draftSettings) === JSON.stringify(savedSettings);
+  }
+
+  function filteredPhotos() {
+    const query = $('#photo-search').value.trim().toLocaleLowerCase('zh-CN');
+    let visible = photos.filter((photo) => (collection !== 'favorites' || favorites.has(photo.id)) && photo.name.toLocaleLowerCase('zh-CN').includes(query));
+    if ($('#photo-sort').value === 'name') visible = [...visible].sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+    return visible;
+  }
+
+  function updatePhotoMetadata(image) {
+    if (!image.complete || !image.naturalWidth) return;
+    const id = image.closest('.photo-card').dataset.id;
+    dimensions.set(id, `${image.naturalWidth} × ${image.naturalHeight}`);
+    image.closest('.photo-card').querySelector('.photo-dimensions').textContent = dimensions.get(id);
+  }
+
+  function renderGallery() {
+    const currentFocus = document.activeElement;
+    const focusedId = currentFocus?.closest?.('.photo-card')?.dataset.id;
+    const focusedFavorite = currentFocus?.classList.contains('favorite-button');
+    const visible = filteredPhotos();
+    $('#all-count').textContent = String(photos.length);
+    $('#favorite-count').textContent = String(favorites.size);
+    $('#gallery-count').textContent = $('#photo-search').value.trim() ? `${visible.length} 张匹配照片` : `${visible.length} 张照片`;
+    $('#photo-grid').replaceChildren();
+    for (const photo of visible) {
+      const card = document.createElement('article');
+      card.className = `photo-card${selected.has(photo.id) ? ' is-selected' : ''}`;
+      card.dataset.id = photo.id;
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'photo-open';
+      open.setAttribute('aria-label', `${selectionMode ? '选择' : '查看'} ${photo.name}`);
+      if (selectionMode) open.setAttribute('aria-pressed', String(selected.has(photo.id)));
+      const image = document.createElement('img');
+      image.src = photo.src;
+      image.alt = photo.alt;
+      image.width = 1200;
+      image.height = 800;
+      image.decoding = 'async';
+      image.addEventListener('load', () => updatePhotoMetadata(image));
+      image.addEventListener('error', () => {
+        const error = document.createElement('span');
+        error.className = 'image-error';
+        error.textContent = '图片无法显示';
+        open.append(error);
+        card.querySelector('.photo-dimensions').textContent = '加载失败';
+      }, { once: true });
+      open.append(image);
+      if (selectionMode) {
+        const indicator = document.createElement('span');
+        indicator.className = 'selection-check';
+        indicator.setAttribute('aria-hidden', 'true');
+        indicator.innerHTML = icon('check');
+        open.append(indicator);
+      }
+      open.addEventListener('click', () => {
+        if (selectionMode) {
+          selected.has(photo.id) ? selected.delete(photo.id) : selected.add(photo.id);
+          card.classList.toggle('is-selected', selected.has(photo.id));
+          open.setAttribute('aria-pressed', String(selected.has(photo.id)));
+          updateSelectionBar();
+        } else openDetail(photo.id);
+      });
+      const caption = document.createElement('div');
+      caption.className = 'photo-caption';
+      const copy = document.createElement('div');
+      copy.className = 'photo-caption-copy';
+      const title = document.createElement('h2');
+      title.textContent = photo.name;
+      title.title = photo.name;
+      const meta = document.createElement('p');
+      meta.className = 'photo-dimensions';
+      meta.textContent = dimensions.get(photo.id) || 'JPEG';
+      copy.append(title, meta);
+      const favorite = document.createElement('button');
+      favorite.type = 'button';
+      favorite.className = 'icon-button favorite-button';
+      favorite.setAttribute('aria-pressed', String(favorites.has(photo.id)));
+      favorite.setAttribute('aria-label', `${favorites.has(photo.id) ? '取消收藏' : '收藏'} ${photo.name}`);
+      favorite.title = favorites.has(photo.id) ? '取消收藏' : '添加收藏';
+      favorite.innerHTML = icon('star');
+      favorite.addEventListener('click', () => toggleFavorite(photo.id));
+      caption.append(copy, favorite);
+      card.append(open, caption);
+      $('#photo-grid').append(card);
+      updatePhotoMetadata(image);
+    }
+    $('#empty-state').hidden = visible.length > 0;
+    if (visible.length === 0) {
+      const searching = Boolean($('#photo-search').value.trim());
+      $('#empty-title').textContent = searching ? '无匹配照片' : '暂无收藏';
+      $('#empty-description').textContent = searching ? '换一个关键词，或清除搜索。' : '在照片下方添加收藏。';
+      $('#clear-search').hidden = !searching;
+    }
+    updateSelectionBar();
+    if (focusedId && !$('#photo-dialog').open) {
+      const replacement = document.querySelector(`[data-id="${focusedId}"] ${focusedFavorite ? '.favorite-button' : '.photo-open'}`);
+      (replacement || $('#gallery-title')).focus({ preventScroll: true });
+    }
+  }
+
+  function toggleFavorite(id) {
+    const adding = !favorites.has(id);
+    adding ? favorites.add(id) : favorites.delete(id);
+    renderGallery();
+    if (activePhotoId === id) updateDetailFavorite();
+    announce(adding ? '已添加收藏，仅本次打开有效' : '已取消收藏');
+  }
+
+  function announce(message) {
+    window.clearTimeout(toastTimer);
+    $('#toast').textContent = message;
+    $('#toast').hidden = false;
+    toastTimer = window.setTimeout(() => { $('#toast').hidden = true; }, 2600);
+  }
+
+  function updateSelectionBar() {
+    $('#selection-bar').hidden = !selectionMode;
+    $('#selection-count').textContent = `已选择 ${selected.size} 张`;
+    $('#favorite-selection').disabled = selected.size === 0;
+    const visible = filteredPhotos();
+    $('#select-all').disabled = visible.length === 0;
+    $('#select-all').textContent = visible.length && visible.every((photo) => selected.has(photo.id)) ? '取消全选' : '全选';
+    $('#selection-toggle').setAttribute('aria-pressed', String(selectionMode));
+    $('#selection-toggle span').textContent = selectionMode ? '完成选择' : '选择照片';
+  }
+
+  function setScene(nextScene, nextCollection = collection, pushHistory = true, moveFocus = true) {
+    const leavingGallery = scene === 'gallery' && nextScene !== 'gallery';
+    if (leavingGallery) galleryScroll = window.scrollY;
+    const returningGallery = scene !== 'gallery' && nextScene === 'gallery';
+    scene = nextScene;
+    collection = nextCollection;
+    $('#gallery-scene').hidden = scene !== 'gallery';
+    $('#settings-scene').hidden = scene !== 'settings';
+    const title = scene === 'settings' ? '外观设置' : collection === 'favorites' ? '收藏' : '全部照片';
+    $('#gallery-title').textContent = collection === 'favorites' ? '收藏' : '全部照片';
+    $('#favorite-scope').hidden = collection !== 'favorites';
+    $('#breadcrumb-parent').textContent = scene === 'settings' ? '设置' : '照片库';
+    $('#breadcrumb-current').textContent = title;
+    document.title = `${title} · RC UI 参考`;
+    for (const link of document.querySelectorAll('[data-route]')) {
+      const isCurrent = scene === 'settings' ? link.dataset.route === 'settings' : link.dataset.route === collection;
+      isCurrent ? link.setAttribute('aria-current', 'page') : link.removeAttribute('aria-current');
+    }
+    if (pushHistory) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('scene', scene);
+      url.searchParams.set('collection', collection);
+      try { window.history.pushState({ scene, collection }, '', url); } catch { /* The same view remains usable where file URLs restrict history. */ }
+    }
+    renderGallery();
+    if (moveFocus) (scene === 'settings' ? $('#settings-title') : $('#gallery-title')).focus({ preventScroll: true });
+    if (returningGallery) window.scrollTo({ top: galleryScroll, behavior: 'instant' });
+    else if (leavingGallery) window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function openDetail(id) {
+    originPhotoId = id;
+    detailPhotoIds = filteredPhotos().map((photo) => photo.id);
+    activePhotoId = id;
+    showDetail();
+    $('#photo-dialog').showModal();
+    $('#close-detail').focus();
+  }
+
+  function showDetail() {
+    const photo = photos.find((item) => item.id === activePhotoId);
+    if (!photo) return;
+    $('#detail-title').textContent = photo.name;
+    $('#detail-image').alt = photo.alt;
+    $('#detail-image').src = photo.src;
+    $('#detail-image').hidden = false;
+    $('.detail-image-error').hidden = true;
+    $('#detail-dimensions').textContent = dimensions.get(photo.id) || '读取中';
+    $('#download-photo').href = photo.src;
+    $('#download-photo').download = photo.name;
+    const index = detailPhotoIds.indexOf(activePhotoId);
+    $('#detail-position').textContent = `${index + 1} / ${detailPhotoIds.length}`;
+    $('#previous-photo').disabled = index <= 0;
+    $('#next-photo').disabled = index >= detailPhotoIds.length - 1;
+    updateDetailFavorite();
+  }
+
+  function updateDetailFavorite() {
+    const isFavorite = favorites.has(activePhotoId);
+    $('#detail-favorite').setAttribute('aria-pressed', String(isFavorite));
+    $('#detail-favorite span').textContent = isFavorite ? '取消收藏' : '添加收藏';
+  }
+
+  function stepDetail(delta) {
+    const index = detailPhotoIds.indexOf(activePhotoId);
+    const id = detailPhotoIds[index + delta];
+    if (id) { activePhotoId = id; showDetail(); }
+  }
+
+  function setSettingsStatus(message, isError = false) {
+    $('#settings-status').textContent = message;
+    $('#settings-status').classList.toggle('is-error', isError);
+  }
+
+  function settingsChanged() {
+    draftSettings = {
+      theme: $('input[name="theme"]:checked').value,
+      density: $('#density-setting').value,
+      reduceMotion: $('#motion-setting').checked,
+      reduceTransparency: $('#transparency-setting').checked
+    };
+    setSettingsStatus('');
+    applySettings();
+  }
+
+  for (const link of document.querySelectorAll('[data-route]')) {
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      const route = link.dataset.route;
+      if ((route === 'settings' && scene === 'settings') || (scene === 'gallery' && collection === route)) return;
+      setScene(route === 'settings' ? 'settings' : 'gallery', route === 'settings' ? collection : route);
+    });
+  }
+  $('#photo-search').addEventListener('compositionstart', () => { searchComposition = true; });
+  $('#photo-search').addEventListener('compositionend', () => { searchComposition = false; renderGallery(); });
+  $('#photo-search').addEventListener('input', () => { if (!searchComposition) renderGallery(); });
+  $('#photo-sort').addEventListener('change', renderGallery);
+  $('#clear-search').addEventListener('click', () => { $('#photo-search').value = ''; renderGallery(); $('#photo-search').focus(); });
+  $('#selection-toggle').addEventListener('click', () => { selectionMode = !selectionMode; if (!selectionMode) selected.clear(); renderGallery(); });
+  $('#select-all').addEventListener('click', () => {
+    const visible = filteredPhotos();
+    const allSelected = visible.every((photo) => selected.has(photo.id));
+    visible.forEach((photo) => { allSelected ? selected.delete(photo.id) : selected.add(photo.id); });
+    renderGallery();
+  });
+  $('#favorite-selection').addEventListener('click', () => {
+    const count = selected.size;
+    selected.forEach((id) => favorites.add(id));
+    selected.clear();
+    selectionMode = false;
+    renderGallery();
+    $('#selection-toggle').focus({ preventScroll: true });
+    announce(`已收藏 ${count} 张照片，仅本次打开有效`);
+  });
+  $('#theme-shortcut').addEventListener('click', () => {
+    draftSettings.theme = app.dataset.theme === 'dark' ? 'light' : 'dark';
+    applySettings();
+    setSettingsStatus('');
+  });
+  $('#settings-form').addEventListener('change', settingsChanged);
+  $('#settings-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    try {
+      window.localStorage.setItem(settingsKey, JSON.stringify(draftSettings));
+      savedSettings = { ...draftSettings };
+      const url = new URL(window.location.href);
+      url.searchParams.delete('theme');
+      try { window.history.replaceState(window.history.state, '', url); } catch { /* Storage succeeded even if this file URL restricts history. */ }
+      setSettingsStatus('已保存');
+      syncSettingsControls();
+    } catch {
+      setSettingsStatus('保存失败。请检查浏览器存储权限后重试。', true);
+    }
+  });
+  $('#cancel-settings').addEventListener('click', () => { draftSettings = { ...savedSettings }; setSettingsStatus('已取消更改'); applySettings(); });
+  $('#reset-settings').addEventListener('click', () => { draftSettings = { ...defaultSettings }; setSettingsStatus('已恢复默认值。保存后用于下次打开。'); applySettings(); });
+  $('#close-detail').addEventListener('click', () => $('#photo-dialog').close());
+  $('#photo-dialog').addEventListener('close', () => {
+    activePhotoId = null;
+    const origin = document.querySelector(`[data-id="${originPhotoId}"] .photo-open`);
+    (origin || $('#gallery-title')).focus({ preventScroll: true });
+  });
+  $('#previous-photo').addEventListener('click', () => stepDetail(-1));
+  $('#next-photo').addEventListener('click', () => stepDetail(1));
+  $('#detail-favorite').addEventListener('click', () => { if (activePhotoId) toggleFavorite(activePhotoId); });
+  $('#detail-image').addEventListener('load', () => {
+    const image = $('#detail-image');
+    if (activePhotoId && image.naturalWidth) {
+      dimensions.set(activePhotoId, `${image.naturalWidth} × ${image.naturalHeight}`);
+      $('#detail-dimensions').textContent = dimensions.get(activePhotoId);
+    }
+  });
+  $('#detail-image').addEventListener('error', () => {
+    $('#detail-image').hidden = true;
+    $('.detail-image-error').hidden = false;
+    $('#detail-dimensions').textContent = '无法读取';
+  });
+  window.addEventListener('popstate', () => {
+    const current = new URLSearchParams(window.location.search);
+    if ($('#photo-dialog').open) $('#photo-dialog').close();
+    setScene(current.get('scene') === 'settings' ? 'settings' : 'gallery', current.get('collection') === 'favorites' ? 'favorites' : 'all', false);
+  });
+  systemTheme.addEventListener('change', applySettings);
+  systemMotion.addEventListener('change', applySettings);
+  applySettings();
+  setScene(scene, collection, false, false);
+  window.requestAnimationFrame(() => window.requestAnimationFrame(() => { app.dataset.ready = 'true'; }));
+})();

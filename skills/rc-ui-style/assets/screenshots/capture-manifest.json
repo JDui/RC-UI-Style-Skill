@@ -1,0 +1,80 @@
+{
+  "captured_at": "2026-11-28T12:48:48+08:00",
+  "capture": "Original Chromium viewport PNGs, without retouching or compositing.",
+  "device_scale_factor": 1,
+  "locale": "zh-CN",
+  "timezone": "Asia/Shanghai",
+  "reduced_motion": "no-preference",
+  "source_sha256": {
+    "assets/reference.html": "62cdb82c40c32e4e5ba310439e5cfb7e4349bd6e7b9df38f8d305214cf2bd96f",
+    "assets/reference.css": "a271f49db853f9a0da927c89da27fd3c5df68bb0c97476985d74396a4956d52c",
+    "assets/reference.js": "cb1e00c41bff289ab51e2e24b7623a18ac5494e4d0552af8464f7f6c19bf704e",
+    "assets/rc-ui.css": "016c678eed959c3d402e32cdbe02bf50f6393432a563d9e248e2f888e443b832",
+    "assets/reference-media/01-mountain.jpg": "12871d83a3e8cc8467eac978c1df682c2289ac27451f97cc42679922c4891ce8",
+    "assets/reference-media/02-coast.jpg": "c6f9f264b520e31d415636fb6f2480bd842d1132cf762e7f70b63135d2e94eb1",
+    "assets/reference-media/03-forest.jpg": "a1c9caf55c95abcd3fda917b41c95e49db21af4cc8b58311e6a4a780a1c4ba9d",
+    "assets/reference-media/04-architecture.jpg": "1da4e81a12d313d7165bc1a7ea5fba56d0dba84b7c7d2cfb12d62c5453a25732",
+    "assets/reference-media/05-desert.jpg": "49bbc2e14ccc97b54737e717df6c2dfe1c0fd18f1173ab7d3b7f50902c262a0e",
+    "assets/reference-media/06-lake.jpg": "969e275c8cde865cce431a59a409d0d6c3fe56a27c67c70505175fcff060f24b"
+  },
+  "screenshots": [
+    {
+      "file": "gallery-light.png",
+      "query": "?scene=gallery&theme=light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "touch_emulation": false,
+      "sha256": "71e3528e84705a59b56eee306cacc0699f9b3187e3f1fd3af9ba23020413c1ec",
+      "metrics": {
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+        "domImageCount": 7,
+        "visibleImageCount": 6
+      },
+      "javascript_errors": [],
+      "external_requests": []
+    },
+    {
+      "file": "settings-dark.png",
+      "query": "?scene=settings&theme=dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "touch_emulation": false,
+      "sha256": "e9670cf137cc8cd534551603e6e4075fc0b360a66210d4566884b0e63a7f89ee",
+      "metrics": {
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+        "domImageCount": 7,
+        "visibleImageCount": 0
+      },
+      "javascript_errors": [],
+      "external_requests": []
+    },
+    {
+      "file": "gallery-mobile.png",
+      "query": "?scene=gallery&theme=light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "touch_emulation": true,
+      "sha256": "c383dce6f03a27d5829f40309bbb74a719669ea2854b2da25131b8ce02aa55f0",
+      "metrics": {
+        "documentWidth": 390,
+        "viewportWidth": 390,
+        "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+        "domImageCount": 7,
+        "visibleImageCount": 6
+      },
+      "javascript_errors": [],
+      "external_requests": []
+    }
+  ],
+  "browser": "Chromium 158.0.8127.0"
+}
