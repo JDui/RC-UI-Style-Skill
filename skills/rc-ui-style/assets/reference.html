@@ -103,7 +103,7 @@
           <form id="settings-form" class="settings-panel">
             <section class="settings-group" aria-labelledby="appearance-heading">
               <h2 id="appearance-heading"><svg class="icon" aria-hidden="true"><use href="#icon-palette"/></svg>主题</h2>
-              <div class="setting-row theme-row">
+              <div id="theme-row" class="setting-row theme-row">
                 <div class="setting-copy"><h3 id="theme-label">界面主题</h3><p id="theme-description">预览立即生效，保存后用于下次打开。</p></div>
                 <div class="theme-options" role="radiogroup" aria-labelledby="theme-label" aria-describedby="theme-description">
                   <label class="theme-option"><input type="radio" name="theme" value="light"><span><svg class="icon" aria-hidden="true"><use href="#icon-sun"/></svg>浅色</span></label>
@@ -115,11 +115,11 @@
 
             <section class="settings-group" aria-labelledby="layout-heading">
               <h2 id="layout-heading"><svg class="icon" aria-hidden="true"><use href="#icon-layout"/></svg>布局</h2>
-              <div class="setting-row">
+              <div id="density-row" class="setting-row">
                 <div class="setting-copy"><label for="density-setting">照片密度</label><p id="density-description">调整图库的列数与间距。</p></div>
                 <div class="select-control"><select id="density-setting" aria-describedby="density-description"><option value="comfortable">舒适</option><option value="compact">紧凑</option></select><svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></div>
               </div>
-              <div class="setting-row">
+              <div id="transparency-row" class="setting-row">
                 <div class="setting-copy"><label for="transparency-setting">降低透明度</label><p id="transparency-description">用实色背景替代磨砂效果。</p></div>
                 <label class="switch"><input id="transparency-setting" type="checkbox" role="switch" aria-describedby="transparency-description"><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span></label>
               </div>
@@ -127,13 +127,13 @@
 
             <section class="settings-group" aria-labelledby="motion-heading">
               <h2 id="motion-heading"><svg class="icon" aria-hidden="true"><use href="#icon-motion"/></svg>界面反馈</h2>
-              <div class="setting-row">
+              <div id="motion-row" class="setting-row">
                 <div class="setting-copy"><label for="motion-setting">减少动效</label><p id="motion-description">关闭位移与缩放；系统设置优先。</p></div>
                 <label class="switch"><input id="motion-setting" type="checkbox" role="switch" aria-describedby="motion-description"><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span></label>
               </div>
             </section>
 
-            <div class="settings-footer"><div class="save-copy"><p>设置仅保存在此浏览器。</p><p id="settings-status" class="settings-status" role="status" aria-live="polite"></p></div><div class="settings-actions"><button id="cancel-settings" class="rc-button" type="button">取消更改</button><button class="rc-button rc-button--primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg>保存设置</button></div></div>
+            <div id="settings-footer" class="settings-footer"><div class="save-copy"><p>设置仅保存在此浏览器。</p><p id="settings-status" class="settings-status" role="status" aria-live="polite"></p></div><div class="settings-actions"><button id="cancel-settings" class="rc-button" type="button">取消更改</button><button id="save-settings" class="rc-button rc-button--primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg>保存设置</button></div></div>
           </form>
           <button id="reset-settings" class="text-button reset-settings" type="button">恢复默认设置</button>
         </section>

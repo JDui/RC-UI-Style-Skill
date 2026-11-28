@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>任务队列 · RC 工作台</title>
+  <link rel="stylesheet" href="rc-ui.css">
+  <link rel="stylesheet" href="workbench.css">
+  <script src="workbench.js" defer></script>
+</head>
+<body class="rc-ui workbench-app" data-theme="light" data-scene="tasks" data-editor-pane="edit">
+  <script>
+    (() => {
+      const requested = new URLSearchParams(location.search).get('theme');
+      document.body.dataset.theme = requested === 'dark' || (!['light', 'dark'].includes(requested) && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      document.body.dataset.editorNarrow = String(matchMedia('(max-width: 1100px)').matches);
+    })();
+  </script>
+  <svg class="wb-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="wb-tasks" viewBox="0 0 24 24"><path d="m3 6 2 2 3-4m-5 9 2 2 3-4m-5 9 2 2 3-4M11 6h10M11 13h10M11 20h10"/></symbol>
+    <symbol id="wb-folder" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 10h18"/></symbol>
+    <symbol id="wb-edit" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14ZM4 20h16"/></symbol>
+    <symbol id="wb-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="wb-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="wb-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="wb-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="wb-play" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8Z"/></symbol>
+    <symbol id="wb-pause" viewBox="0 0 24 24"><path d="M8 4v16M16 4v16" stroke-width="3"/></symbol>
+    <symbol id="wb-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="wb-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="wb-alert" viewBox="0 0 24 24"><path d="m12 3 10 18H2Z"/><path d="M12 8v5m0 4h.01"/></symbol>
+    <symbol id="wb-file" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8ZM14 3v5h5M8 12h8M8 16h6"/></symbol>
+    <symbol id="wb-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18"/></symbol>
+    <symbol id="wb-list" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h.01M3 12h.01M3 19h.01"/></symbol>
+    <symbol id="wb-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+    <symbol id="wb-moon" viewBox="0 0 24 24"><path d="M20.3 14.2A8.5 8.5 0 0 1 9.8 3.7a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="wb-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="wb-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  </svg>
+  <a class="wb-skip" href="#wb-main">跳到主要内容</a>
+  <div class="wb-shell">
+    <aside class="wb-sidebar" aria-label="工作台导航">
+      <div class="wb-brand"><span class="wb-brand-mark" aria-hidden="true">RC</span><div><strong>工作台</strong><span>界面示例</span></div><button id="wb-theme" class="wb-icon-button" type="button" aria-label="切换为深色"><svg class="wb-icon" aria-hidden="true"><use href="#wb-moon"/></svg></button></div>
+      <p class="wb-nav-label">工作区</p>
+      <nav class="wb-nav" aria-label="主导航">
+        <a href="?scene=tasks" data-wb-route="tasks" aria-current="page"><svg class="wb-icon" aria-hidden="true"><use href="#wb-tasks"/></svg><span>任务队列</span></a>
+        <a href="?scene=files" data-wb-route="files"><svg class="wb-icon" aria-hidden="true"><use href="#wb-folder"/></svg><span>项目文件</span></a>
+        <a href="?scene=editor" data-wb-route="editor"><svg class="wb-icon" aria-hidden="true"><use href="#wb-edit"/></svg><span>内容编辑</span><span id="wb-draft-dot" class="wb-draft-dot" aria-label="有未保存修改" hidden></span></a>
+      </nav>
+      <div class="wb-sidebar-foot"><a href="reference.html">打开图库示例<svg class="wb-icon" aria-hidden="true"><use href="#wb-arrow"/></svg></a><p>离线示例 · 无外部服务</p></div>
+    </aside>
+    <div class="wb-workspace">
+      <header class="wb-topbar"><div class="wb-breadcrumb"><span>示例项目</span><svg class="wb-icon" aria-hidden="true"><use href="#wb-chevron"/></svg><span id="wb-current-label">任务队列</span></div><span class="wb-local-indicator"><span aria-hidden="true"></span>本地工作区</span></header>
+      <main id="wb-main" class="wb-main" tabindex="-1">
+        <section id="tasks-scene" class="wb-scene" aria-labelledby="tasks-title">
+          <div class="wb-heading"><div><p class="wb-eyebrow">处理与执行</p><h1 id="tasks-title" tabindex="-1">任务队列</h1><p class="wb-description">查看进度，管理等待和暂停的任务。</p></div><div class="wb-heading-actions"><button id="pause-running" class="rc-button" type="button" disabled><svg class="wb-icon" aria-hidden="true"><use href="#wb-pause"/></svg>暂停运行任务</button><button id="start-waiting" class="rc-button rc-button--primary" type="button"><svg class="wb-icon" aria-hidden="true"><use href="#wb-play"/></svg>开始等待任务</button></div></div>
+          <div class="wb-stats" aria-label="任务统计"><div><span class="wb-stat-label"><svg class="wb-icon" aria-hidden="true"><use href="#wb-clock"/></svg>等待执行</span><strong id="waiting-count">3</strong><span>尚未开始</span></div><div><span class="wb-stat-label"><svg class="wb-icon" aria-hidden="true"><use href="#wb-pause"/></svg>已暂停</span><strong id="paused-count">1</strong><span>可继续处理</span></div><div><span class="wb-stat-label"><svg class="wb-icon" aria-hidden="true"><use href="#wb-alert"/></svg>需要处理</span><strong id="failed-count">1</strong><span>可查看原因</span></div><div><span class="wb-stat-label"><svg class="wb-icon" aria-hidden="true"><use href="#wb-check"/></svg>已完成</span><strong id="completed-count">3</strong><span>本次示例记录</span></div></div>
+          <div class="wb-task-layout">
+            <div class="wb-data-panel">
+              <div class="wb-toolbar"><label class="wb-field wb-search"><span>搜索任务</span><span class="wb-input-icon"><svg class="wb-icon" aria-hidden="true"><use href="#wb-search"/></svg><input id="task-search" class="rc-input" type="search" placeholder="输入任务名称" autocomplete="off"></span></label><label class="wb-field wb-status-filter"><span>任务状态</span><select id="task-filter" class="rc-input"><option value="all">全部状态</option><option value="running">运行中</option><option value="waiting">等待执行</option><option value="paused">已暂停</option><option value="failed">需要处理</option><option value="completed">已完成</option><option value="cancelled">已取消</option></select></label></div>
+              <div class="wb-list-heading"><label class="wb-check-target"><input id="task-select-all" type="checkbox" aria-label="选择当前结果的全部任务"></label><span>任务名称</span><span>状态与进度</span><span class="wb-action-heading">操作</span></div>
+              <div id="task-list" class="wb-task-list" aria-label="任务列表"></div>
+              <div id="task-empty" class="wb-empty" hidden><svg class="wb-icon" aria-hidden="true"><use href="#wb-search"/></svg><h2>无匹配任务</h2><p>调整任务状态，或清除搜索。</p><button id="clear-task-filters" class="rc-button" type="button">清除筛选</button></div>
+              <div class="wb-list-footer"><span id="task-result-count" aria-live="polite">8 个任务</span><span>任务状态仅在本次打开期间保留</span></div>
+            </div>
+            <aside class="wb-task-aside" aria-label="执行记录"><section class="wb-notes-panel"><h2>执行记录</h2><ol id="task-events" class="wb-event-list"><li><span class="wb-event-mark" aria-hidden="true"></span><div><strong>载入示例任务</strong><p>8 个任务，包含等待、暂停和失败状态。</p></div></li></ol></section><section class="wb-note"><svg class="wb-icon" aria-hidden="true"><use href="#wb-list"/></svg><div><h2>本地演示</h2><p>开始后按本地计数推进，不会读取或修改磁盘文件。</p></div></section></aside>
+          </div>
+          <div id="task-selection" class="wb-selection" hidden aria-label="所选任务操作"><strong id="task-selection-count">已选择 0 项</strong><div><button id="pause-selected" class="rc-button" type="button">暂停所选</button><button id="resume-selected" class="rc-button" type="button">继续所选</button><button id="cancel-selected" class="rc-button rc-button--danger" type="button">取消所选</button><button id="clear-task-selection" class="wb-icon-button" type="button" aria-label="清除任务选择"><svg class="wb-icon" aria-hidden="true"><use href="#wb-close"/></svg></button></div><p id="task-selection-note">操作适用于当前所选的任务。</p></div>
+        </section>
+
+        <section id="files-scene" class="wb-scene" aria-labelledby="files-title" hidden>
+          <div class="wb-heading"><div><p class="wb-eyebrow">文档与配置</p><h1 id="files-title" tabindex="-1">项目文件</h1><p class="wb-description">查找文件，查看内容并下载副本。</p></div><button id="download-selected" class="rc-button rc-button--primary" type="button" disabled><svg class="wb-icon" aria-hidden="true"><use href="#wb-download"/></svg>导出所选清单</button></div>
+          <div class="wb-file-layout">
+            <div class="wb-data-panel">
+              <div class="wb-toolbar wb-file-toolbar"><label class="wb-field wb-search"><span>搜索文件</span><span class="wb-input-icon"><svg class="wb-icon" aria-hidden="true"><use href="#wb-search"/></svg><input id="file-search" class="rc-input" type="search" placeholder="输入文件名" autocomplete="off"></span></label><label class="wb-field"><span>文件类型</span><select id="file-filter" class="rc-input"><option value="all">全部类型</option><option value="document">文档</option><option value="configuration">配置</option></select></label><label class="wb-field"><span>排序</span><select id="file-sort" class="rc-input"><option value="default">默认顺序</option><option value="name">按名称排序</option><option value="size">按大小排序</option></select></label></div>
+              <div class="wb-file-heading"><label class="wb-check-target"><input id="file-select-all" type="checkbox" aria-label="选择当前结果的全部文件"></label><span>名称</span><span>类型</span><span>大小</span><span>位置</span><span class="wb-action-heading">操作</span></div>
+              <div id="file-list" class="wb-file-list" aria-label="项目文件列表"></div>
+              <div id="file-empty" class="wb-empty" hidden><svg class="wb-icon" aria-hidden="true"><use href="#wb-search"/></svg><h2>无匹配文件</h2><p>调整文件类型，或清除搜索。</p><button id="clear-file-filters" class="rc-button" type="button">清除筛选</button></div>
+              <div class="wb-list-footer"><span id="file-result-count" aria-live="polite">8 个文件</span><span id="file-selection-count">未选择文件</span></div>
+            </div>
+            <aside class="wb-file-aside" aria-label="项目概况"><section class="wb-notes-panel"><span class="wb-folder-mark"><svg class="wb-icon" aria-hidden="true"><use href="#wb-folder"/></svg></span><h2>界面规范项目</h2><p class="wb-muted">示例工作区</p><dl class="wb-project-summary"><div><dt>文件</dt><dd id="project-file-count">8</dd></div><div><dt>文档</dt><dd id="project-document-count">5</dd></div><div><dt>配置</dt><dd id="project-config-count">3</dd></div><div><dt>总大小</dt><dd id="project-total-size">读取中</dd></div></dl><div class="wb-inline-note">详情与下载使用同一份示例文本，文件大小按 UTF-8 字节计算。</div></section><section class="wb-note"><svg class="wb-icon" aria-hidden="true"><use href="#wb-download"/></svg><div><h2>导出所选清单</h2><p>下载所选文件的名称、类型和大小列表，不打包文件内容。</p></div></section></aside>
+          </div>
+        </section>
+
+        <section id="editor-scene" class="wb-scene" aria-labelledby="editor-title" hidden>
+          <div class="wb-heading"><div><p class="wb-eyebrow">内容与发布预览</p><h1 id="editor-title" tabindex="-1">内容编辑</h1><p class="wb-description">编辑正文并预览排版，草稿仅保存于此浏览器。</p></div><div class="wb-heading-actions"><span id="editor-dirty-label" class="wb-save-state">初始示例</span><button id="save-draft" class="rc-button rc-button--primary" type="submit" form="draft-form"><svg class="wb-icon" aria-hidden="true"><use href="#wb-check"/></svg>保存草稿</button></div></div>
+          <p id="draft-status" class="wb-persistent-status wb-editor-status" role="status" aria-live="polite">尚未在此浏览器保存。</p>
+          <div class="wb-editor-tabs" role="tablist" aria-label="编辑器视图"><button id="editor-edit-tab" type="button" role="tab" aria-selected="true" aria-controls="editor-form-panel" data-editor-tab="edit"><svg class="wb-icon" aria-hidden="true"><use href="#wb-edit"/></svg>编辑</button><button id="editor-preview-tab" type="button" role="tab" aria-selected="false" aria-controls="editor-preview-panel" data-editor-tab="preview" tabindex="-1"><svg class="wb-icon" aria-hidden="true"><use href="#wb-eye"/></svg>预览</button></div>
+          <div class="wb-editor-layout">
+            <section id="editor-form-panel" class="wb-editor-panel" aria-label="编辑草稿" tabindex="-1">
+              <div class="wb-panel-title"><h2>草稿内容</h2><span>必填项标有 *</span></div>
+              <form id="draft-form" novalidate>
+                <label class="wb-field"><span>标题 <span aria-hidden="true">*</span></span><input id="draft-title" class="rc-input" type="text" maxlength="80" required aria-describedby="draft-title-help draft-title-error"><span id="draft-title-help" class="wb-help">最多 80 个字符。</span><span id="draft-title-error" class="wb-field-error" hidden>请输入标题。</span></label>
+                <div class="wb-editor-fields"><label class="wb-field"><span>分类</span><select id="draft-category" class="rc-input"><option value="产品更新">产品更新</option><option value="使用说明">使用说明</option><option value="项目记录">项目记录</option></select></label><div class="wb-field"><span>保存范围</span><div class="wb-readonly-field">当前浏览器</div></div></div>
+                <label class="wb-field"><span>摘要</span><textarea id="draft-summary" class="rc-input" rows="3" maxlength="200" aria-describedby="draft-summary-help"></textarea><span id="draft-summary-help" class="wb-help">最多 200 个字符，可留空。</span></label>
+                <label class="wb-field"><span>正文 <span aria-hidden="true">*</span></span><textarea id="draft-body" class="rc-input wb-body-input" rows="13" required aria-describedby="draft-body-help draft-body-error"></textarea><span id="draft-body-help" class="wb-help">空行分段；以 # 开头的行显示为小标题。</span><span id="draft-body-error" class="wb-field-error" hidden>请输入正文。</span></label>
+                <div class="wb-editor-footer"><p class="wb-help">切换页面或调整窗口不会丢弃当前输入。</p><button id="restore-draft" class="rc-button" type="button" disabled>还原已保存内容</button></div>
+              </form>
+            </section>
+            <section id="editor-preview-panel" class="wb-preview-panel" aria-label="草稿预览" tabindex="-1"><div class="wb-panel-title"><h2>内容预览</h2><span id="preview-character-count">0 字符</span></div><article class="wb-article"><div class="wb-article-meta"><span id="preview-category">产品更新</span><span>草稿</span></div><h2 id="preview-title">标题预览</h2><p id="preview-summary" class="wb-article-summary"></p><div id="preview-body" class="wb-article-body"></div><footer><span>示例项目</span><span>尚未发布</span></footer></article></section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <dialog id="wb-item-dialog" class="wb-item-dialog" aria-labelledby="wb-detail-title"><header class="wb-dialog-heading"><div><span id="wb-detail-kind" class="wb-eyebrow">文件详情</span><h2 id="wb-detail-title">详情</h2></div><button id="close-item-detail" class="wb-icon-button" type="button" aria-label="关闭详情"><svg class="wb-icon" aria-hidden="true"><use href="#wb-close"/></svg></button></header><div id="wb-detail-body" class="wb-dialog-body"></div><footer class="wb-dialog-footer"><button id="detail-close-button" class="rc-button" type="button">关闭详情</button><button id="detail-task-action" class="rc-button rc-button--primary" type="button" hidden>继续任务</button><a id="detail-download" class="rc-button rc-button--primary" href="#" download hidden><svg class="wb-icon" aria-hidden="true"><use href="#wb-download"/></svg>下载文件</a></footer></dialog>
+  <dialog id="wb-confirm-dialog" class="wb-confirm-dialog" aria-labelledby="wb-confirm-title" aria-describedby="wb-confirm-description"><div class="wb-dialog-body"><span class="wb-confirm-symbol"><svg class="wb-icon" aria-hidden="true"><use href="#wb-alert"/></svg></span><h2 id="wb-confirm-title">确认操作</h2><p id="wb-confirm-description"></p><ul id="wb-confirm-items"></ul></div><footer class="wb-dialog-footer"><button id="wb-confirm-cancel" class="rc-button" type="button" autofocus>返回</button><button id="wb-confirm-accept" class="rc-button rc-button--danger" type="button">确认取消</button></footer></dialog>
+  <div id="wb-toast" class="wb-toast" role="status" aria-live="polite" hidden></div>
+  <noscript><p class="wb-noscript">此示例需要 JavaScript 才能显示数据和操作控件。</p></noscript>
+</body>
+</html>

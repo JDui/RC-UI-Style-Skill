@@ -1,25 +1,43 @@
 {
-  "captured_at": "2026-11-28T12:48:48+08:00",
+  "captured_at": "2026-11-28T14:28:56+08:00",
   "capture": "Original Chromium viewport PNGs, without retouching or compositing.",
+  "viewport_unit": "CSS px",
   "device_scale_factor": 1,
   "locale": "zh-CN",
   "timezone": "Asia/Shanghai",
   "reduced_motion": "no-preference",
   "source_sha256": {
-    "assets/reference.html": "62cdb82c40c32e4e5ba310439e5cfb7e4349bd6e7b9df38f8d305214cf2bd96f",
-    "assets/reference.css": "a271f49db853f9a0da927c89da27fd3c5df68bb0c97476985d74396a4956d52c",
-    "assets/reference.js": "cb1e00c41bff289ab51e2e24b7623a18ac5494e4d0552af8464f7f6c19bf704e",
+    "assets/reference.html": "95e01cd11dea81e38c9ac3e09fab173f26e45922ba245be1027b5e10fd0732b0",
+    "assets/reference.css": "79339e4fd01874617dca220d5f9543e4c8128ed0e1a131bd5ab5cd4c740e3803",
+    "assets/reference.js": "d5f9f0f2add47946c74f9bfc7a968dc209be98b23dd69a92f12e8bae0c5677ec",
     "assets/rc-ui.css": "016c678eed959c3d402e32cdbe02bf50f6393432a563d9e248e2f888e443b832",
+    "assets/workbench.html": "5c4b7d20e33a0ad69e020dfeb06b2dfb5630c455ebe3011abb8f85c14aa8678c",
+    "assets/workbench.css": "ef5fc270a814c8dc74974f208cf63df4ebe523d021aee2a6200e5d265627e7cf",
+    "assets/workbench.js": "31c35a44b898b6938dc8a93fbdf9ffb152bbcc824ec06ef4059e43af71d6c04d",
+    "assets/chat.html": "099787643e4785206ec7e26622c4a091724710e722b047faccf059dc476c337b",
+    "assets/chat.css": "3280056b8ffdd0d7de1bbaaed6376ec3e71d695ad7f310b4749845df682de533",
+    "assets/chat.js": "3d538d6b01248af45e297a65498d4e26050de2c9e67fdf73cf9013fc221f62b5",
+    "assets/asset-manager.html": "7140cbf8d40806355c460efc73123601dac3f61d2c609360d0710981dd2054ad",
+    "assets/asset-manager.css": "50cc925c84b0049a9e704eb7be1da094ade9f22272dc30041cee9f65518328dc",
+    "assets/asset-manager.js": "fa9f983035697bebe3b218750d43487ad74fb3e73a1f016f04ad59a5e373d789",
+    "assets/viewport3d.html": "616664961c9d23c8e4b27f9235b6b8bcb4895251355346e91bb3ea4150bbcbcd",
+    "assets/viewport3d.css": "e44f6438fce330eef46554c9109498c137f6360dd1faeea65c9beeaf99caa297",
+    "assets/viewport3d.js": "dd80307b52970a71e3cf5ab2e8bcace6fd472a353cbcf8f19a64ab38cbd363c3",
     "assets/reference-media/01-mountain.jpg": "12871d83a3e8cc8467eac978c1df682c2289ac27451f97cc42679922c4891ce8",
     "assets/reference-media/02-coast.jpg": "c6f9f264b520e31d415636fb6f2480bd842d1132cf762e7f70b63135d2e94eb1",
     "assets/reference-media/03-forest.jpg": "a1c9caf55c95abcd3fda917b41c95e49db21af4cc8b58311e6a4a780a1c4ba9d",
     "assets/reference-media/04-architecture.jpg": "1da4e81a12d313d7165bc1a7ea5fba56d0dba84b7c7d2cfb12d62c5453a25732",
     "assets/reference-media/05-desert.jpg": "49bbc2e14ccc97b54737e717df6c2dfe1c0fd18f1173ab7d3b7f50902c262a0e",
-    "assets/reference-media/06-lake.jpg": "969e275c8cde865cce431a59a409d0d6c3fe56a27c67c70505175fcff060f24b"
+    "assets/reference-media/06-lake.jpg": "969e275c8cde865cce431a59a409d0d6c3fe56a27c67c70505175fcff060f24b",
+    "scripts/reference_runtime.py": "da235c7c6a07b93eb0aede7d6fdb87dc492764f6095167ec5a81c37c52166496",
+    "scripts/reference_matrix.json": "0572779e4b09d430ad430e3150ac7ca467fe9871a9702ccb7a6f9044be94f564",
+    "scripts/capture_references.py": "c427f75af47dda0f430a0e4ba58a6316d4ba29ee3dead92720f9111211ab5df5",
+    "scripts/verify_references.py": "57c1b85d22c34a03f8bcc7868d4249f115b6a5f141cc33dd660f47bfe80075dd"
   },
   "screenshots": [
     {
       "file": "gallery-light.png",
+      "entry": "reference.html",
       "query": "?scene=gallery&theme=light",
       "viewport": {
         "width": 1440,
@@ -30,6 +48,13 @@
       "metrics": {
         "documentWidth": 1440,
         "viewportWidth": 1440,
+        "viewportHeight": 960,
+        "dpr": 1,
+        "visualViewport": {
+          "width": 1440,
+          "height": 960,
+          "scale": 1
+        },
         "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
         "domImageCount": 7,
         "visibleImageCount": 6
@@ -39,6 +64,7 @@
     },
     {
       "file": "settings-dark.png",
+      "entry": "reference.html",
       "query": "?scene=settings&theme=dark",
       "viewport": {
         "width": 1440,
@@ -49,6 +75,13 @@
       "metrics": {
         "documentWidth": 1440,
         "viewportWidth": 1440,
+        "viewportHeight": 960,
+        "dpr": 1,
+        "visualViewport": {
+          "width": 1440,
+          "height": 960,
+          "scale": 1
+        },
         "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
         "domImageCount": 7,
         "visibleImageCount": 0
@@ -58,19 +91,459 @@
     },
     {
       "file": "gallery-mobile.png",
+      "entry": "reference.html",
       "query": "?scene=gallery&theme=light",
       "viewport": {
         "width": 390,
         "height": 844
       },
       "touch_emulation": true,
-      "sha256": "c383dce6f03a27d5829f40309bbb74a719669ea2854b2da25131b8ce02aa55f0",
+      "sha256": "1a48c98d34f0d03a04a755ce7b7d696da2d87df4d3a3f3ae50c6482e3c1a25b9",
       "metrics": {
         "documentWidth": 390,
         "viewportWidth": 390,
+        "viewportHeight": 844,
+        "dpr": 1,
+        "visualViewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 1
+        },
         "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
         "domImageCount": 7,
         "visibleImageCount": 6
+      },
+      "javascript_errors": [],
+      "external_requests": []
+    },
+    {
+      "file": "tasks-desktop.png",
+      "entry": "workbench.html",
+      "query": "?scene=tasks&theme=light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "touch_emulation": false,
+      "sha256": "a5a12244a1ff9e396bbeaf3f98b75117038fb5041716c4adc9df5ab7e11534fd",
+      "metrics": {
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "viewportHeight": 960,
+        "dpr": 1,
+        "visualViewport": {
+          "width": 1440,
+          "height": 960,
+          "scale": 1
+        },
+        "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+        "domImageCount": 0,
+        "visibleImageCount": 0
+      },
+      "javascript_errors": [],
+      "external_requests": []
+    },
+    {
+      "file": "files-desktop.png",
+      "entry": "workbench.html",
+      "query": "?scene=files&theme=dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "touch_emulation": false,
+      "sha256": "8d7a33dc63fe4df5b940ed2b7991a60bf18b277d1056a5e8859f2e27caac067b",
+      "metrics": {
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "viewportHeight": 960,
+        "dpr": 1,
+        "visualViewport": {
+          "width": 1440,
+          "height": 960,
+          "scale": 1
+        },
+        "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+        "domImageCount": 0,
+        "visibleImageCount": 0
+      },
+      "javascript_errors": [],
+      "external_requests": []
+    },
+    {
+      "file": "editor-desktop.png",
+      "entry": "workbench.html",
+      "query": "?scene=editor&theme=light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "touch_emulation": false,
+      "sha256": "95a920278583f05a39ff9625d5fce236c66f81883987b960d96f4be85d4f4bfe",
+      "metrics": {
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "viewportHeight": 960,
+        "dpr": 1,
+        "visualViewport": {
+          "width": 1440,
+          "height": 960,
+          "scale": 1
+        },
+        "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+        "domImageCount": 0,
+        "visibleImageCount": 0
+      },
+      "javascript_errors": [],
+      "external_requests": []
+    },
+    {
+      "file": "tasks-ultrawide-5k.png",
+      "entry": "workbench.html",
+      "query": "?scene=tasks&theme=light",
+      "viewport": {
+        "width": 5120,
+        "height": 1440
+      },
+      "touch_emulation": false,
+      "sha256": "62412291322181e945f7340d0f250a26542a672418b5998f1faaf31651037117",
+      "metrics": {
+        "documentWidth": 5120,
+        "viewportWidth": 5120,
+        "viewportHeight": 1440,
+        "dpr": 1,
+        "visualViewport": {
+          "width": 5120,
+          "height": 1440,
+          "scale": 1
+        },
+        "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+        "domImageCount": 0,
+        "visibleImageCount": 0
+      },
+      "javascript_errors": [],
+      "external_requests": []
+    },
+    {
+      "file": "files-ultrawide-1080.png",
+      "entry": "workbench.html",
+      "query": "?scene=files&theme=dark",
+      "viewport": {
+        "width": 2560,
+        "height": 1080
+      },
+      "touch_emulation": false,
+      "sha256": "dcdc79654fffc3807ec5be036dc04baa760a82fc00f1378d91bf4b5efb5efe4e",
+      "metrics": {
+        "documentWidth": 2560,
+        "viewportWidth": 2560,
+        "viewportHeight": 1080,
+        "dpr": 1,
+        "visualViewport": {
+          "width": 2560,
+          "height": 1080,
+          "scale": 1
+        },
+        "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+        "domImageCount": 0,
+        "visibleImageCount": 0
+      },
+      "javascript_errors": [],
+      "external_requests": []
+    },
+    {
+      "file": "files-foldable.png",
+      "entry": "workbench.html",
+      "query": "?scene=files&theme=light",
+      "viewport": {
+        "width": 690,
+        "height": 829
+      },
+      "touch_emulation": true,
+      "sha256": "0343ddb0bdff538958708d7afb2fbb5756a500bb5edba88b689f87d55f8143c1",
+      "metrics": {
+        "documentWidth": 690,
+        "viewportWidth": 690,
+        "viewportHeight": 829,
+        "dpr": 1,
+        "visualViewport": {
+          "width": 690,
+          "height": 829,
+          "scale": 1
+        },
+        "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+        "domImageCount": 0,
+        "visibleImageCount": 0
+      },
+      "javascript_errors": [],
+      "external_requests": []
+    },
+    {
+      "file": "tasks-phone-short.png",
+      "entry": "workbench.html",
+      "query": "?scene=tasks&theme=light",
+      "viewport": {
+        "width": 390,
+        "height": 640
+      },
+      "touch_emulation": true,
+      "sha256": "406731e31a5301166e7df092f8a081512fc53aec9703cbb1e391d8ea5f2f69ed",
+      "metrics": {
+        "documentWidth": 390,
+        "viewportWidth": 390,
+        "viewportHeight": 640,
+        "dpr": 1,
+        "visualViewport": {
+          "width": 390,
+          "height": 640,
+          "scale": 1
+        },
+        "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+        "domImageCount": 0,
+        "visibleImageCount": 0
+      },
+      "javascript_errors": [],
+      "external_requests": []
+    },
+    {
+      "file": "editor-phone-long.png",
+      "entry": "workbench.html",
+      "query": "?scene=editor&theme=light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "touch_emulation": true,
+      "sha256": "7cbb3dc0100362db4a2bbafe38b4b166553ca19fa72c08e88b49d6a39d993ec0",
+      "metrics": {
+        "documentWidth": 390,
+        "viewportWidth": 390,
+        "viewportHeight": 844,
+        "dpr": 1,
+        "visualViewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 1
+        },
+        "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+        "domImageCount": 0,
+        "visibleImageCount": 0
+      },
+      "javascript_errors": [],
+      "external_requests": []
+    },
+    {
+      "file": "editor-small-window.png",
+      "entry": "workbench.html",
+      "query": "?scene=editor&theme=light",
+      "viewport": {
+        "width": 360,
+        "height": 480
+      },
+      "touch_emulation": true,
+      "sha256": "5cb8eb94b3a5bc8fc4b0547695c55e6538f9095dd206b0a631c2dd3ff453fc60",
+      "metrics": {
+        "documentWidth": 360,
+        "viewportWidth": 360,
+        "viewportHeight": 480,
+        "dpr": 1,
+        "visualViewport": {
+          "width": 360,
+          "height": 480,
+          "scale": 1
+        },
+        "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+        "domImageCount": 0,
+        "visibleImageCount": 0
+      },
+      "javascript_errors": [],
+      "external_requests": []
+    },
+    {
+      "file": "chat-desktop.png",
+      "entry": "chat.html",
+      "query": "?scene=chat&theme=dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "touch_emulation": false,
+      "sha256": "3a0fc01b341e9f1e7c32e3a4fb9d52496b82ac4cb44c964bdec02825481967f1",
+      "metrics": {
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "viewportHeight": 960,
+        "dpr": 1,
+        "visualViewport": {
+          "width": 1440,
+          "height": 960,
+          "scale": 1
+        },
+        "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+        "domImageCount": 0,
+        "visibleImageCount": 0
+      },
+      "javascript_errors": [],
+      "external_requests": []
+    },
+    {
+      "file": "chat-phone-long.png",
+      "entry": "chat.html",
+      "query": "?scene=chat&theme=light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "touch_emulation": true,
+      "sha256": "84cd9e8d1a3b04a454575d7b0d563fd38af27ee088f76841fa7300672c370ea6",
+      "metrics": {
+        "documentWidth": 390,
+        "viewportWidth": 390,
+        "viewportHeight": 844,
+        "dpr": 1,
+        "visualViewport": {
+          "width": 390,
+          "height": 844,
+          "scale": 1
+        },
+        "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+        "domImageCount": 0,
+        "visibleImageCount": 0
+      },
+      "javascript_errors": [],
+      "external_requests": []
+    },
+    {
+      "file": "assets-desktop.png",
+      "entry": "asset-manager.html",
+      "query": "?scene=assets&theme=light",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "touch_emulation": false,
+      "sha256": "94bb9bd2f4b6f6b67e6621e249c3e82f952e5facb9dcbd553c1f567d2eaac438",
+      "metrics": {
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "viewportHeight": 960,
+        "dpr": 1,
+        "visualViewport": {
+          "width": 1440,
+          "height": 960,
+          "scale": 1
+        },
+        "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+        "domImageCount": 0,
+        "visibleImageCount": 0
+      },
+      "javascript_errors": [],
+      "external_requests": []
+    },
+    {
+      "file": "assets-foldable.png",
+      "entry": "asset-manager.html",
+      "query": "?scene=assets&theme=light",
+      "viewport": {
+        "width": 836,
+        "height": 842
+      },
+      "touch_emulation": true,
+      "sha256": "ee65d04937ef7db218b42c20c6bedf1f3c5aeb9ddc6ded859645846a256d396d",
+      "metrics": {
+        "documentWidth": 836,
+        "viewportWidth": 836,
+        "viewportHeight": 842,
+        "dpr": 1,
+        "visualViewport": {
+          "width": 836,
+          "height": 842,
+          "scale": 1
+        },
+        "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+        "domImageCount": 0,
+        "visibleImageCount": 0
+      },
+      "javascript_errors": [],
+      "external_requests": []
+    },
+    {
+      "file": "viewport3d-desktop.png",
+      "entry": "viewport3d.html",
+      "query": "?scene=viewport3d&theme=dark",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "touch_emulation": false,
+      "sha256": "af11a9f230889855f105efaaa801917a542ec210d1d0dce46c52045183f5741e",
+      "metrics": {
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "viewportHeight": 960,
+        "dpr": 1,
+        "visualViewport": {
+          "width": 1440,
+          "height": 960,
+          "scale": 1
+        },
+        "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+        "domImageCount": 0,
+        "visibleImageCount": 0
+      },
+      "javascript_errors": [],
+      "external_requests": []
+    },
+    {
+      "file": "viewport3d-ultrawide.png",
+      "entry": "viewport3d.html",
+      "query": "?scene=viewport3d&theme=dark",
+      "viewport": {
+        "width": 5120,
+        "height": 1440
+      },
+      "touch_emulation": false,
+      "sha256": "88e6d017930fa9f781daa9408eddee50593e3268329bb4e89ec88075237b2886",
+      "metrics": {
+        "documentWidth": 5120,
+        "viewportWidth": 5120,
+        "viewportHeight": 1440,
+        "dpr": 1,
+        "visualViewport": {
+          "width": 5120,
+          "height": 1440,
+          "scale": 1
+        },
+        "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+        "domImageCount": 0,
+        "visibleImageCount": 0
+      },
+      "javascript_errors": [],
+      "external_requests": []
+    },
+    {
+      "file": "viewport3d-small-window.png",
+      "entry": "viewport3d.html",
+      "query": "?scene=viewport3d&theme=dark",
+      "viewport": {
+        "width": 360,
+        "height": 480
+      },
+      "touch_emulation": true,
+      "sha256": "5958eaa012054b316e905d04f5bd72e3d8b7944209e23ddd31aa3c0e3e154459",
+      "metrics": {
+        "documentWidth": 360,
+        "viewportWidth": 360,
+        "viewportHeight": 480,
+        "dpr": 1,
+        "visualViewport": {
+          "width": 360,
+          "height": 480,
+          "scale": 1
+        },
+        "declaredFontFamily": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", \"Noto Sans CJK SC\", sans-serif",
+        "domImageCount": 0,
+        "visibleImageCount": 0
       },
       "javascript_errors": [],
       "external_requests": []

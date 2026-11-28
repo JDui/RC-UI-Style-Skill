@@ -213,14 +213,16 @@
 
 @media (max-width: 700px) {
   .reference-app { padding: 0; }
-  .reference-app .app-shell { display: block; min-height: 100dvh; border: 0; border-radius: 0; box-shadow: none; }
+  .reference-app .app-shell { position: relative; display: block; min-height: 100dvh; border: 0; border-radius: 0; box-shadow: none; }
   .reference-app .sidebar { display: block; padding: 0 16px; border: 0; border-bottom: 1px solid var(--subtle-line); border-radius: 0; }
-  .reference-app .brand { height: 62px; gap: 10px; padding: 0; }
+  .reference-app .brand { height: 62px; gap: 10px; padding: 0 52px 0 0; }
   .reference-app .brand-mark { width: 31px; height: 31px; border-radius: 9px; font-size: 11px; }
   .reference-app .brand-copy { flex-direction: row; align-items: center; gap: 10px; }
   .reference-app .brand-copy strong { font-size: 14px; }
   .reference-app .brand-copy span { font-size: 10px; }
-  .reference-app .nav-heading, .reference-app .sidebar-foot, .reference-app .workspace-bar { display: none; }
+  .reference-app .nav-heading, .reference-app .sidebar-foot, .reference-app .breadcrumb { display: none; }
+  .reference-app .workspace-bar { display: contents; }
+  .reference-app #theme-shortcut { position: absolute; top: 9px; right: 16px; }
   .reference-app .primary-nav { flex-direction: row; gap: 6px; padding-bottom: 10px; }
   .reference-app .nav-item { justify-content: center; flex: 1; min-width: 0; min-height: 44px; padding: 9px 6px; gap: 7px; font-size: 12px; }
   .reference-app .nav-count { display: none; }
@@ -295,6 +297,9 @@
 @media (pointer: coarse) {
   .reference-app .icon-button { min-width: 44px; min-height: 44px; flex-basis: 44px; }
   .reference-app .nav-item, .reference-app .rc-button, .reference-app .theme-option span, .reference-app .switch, .reference-app .text-button { min-height: 44px; }
+  .reference-app .search-field { height: 46px; }
+  .reference-app .search-field input { min-height: 44px; }
+  .reference-app .sort-field select, .reference-app .select-control select { min-height: 44px; }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

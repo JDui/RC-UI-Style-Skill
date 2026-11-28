@@ -1,0 +1,429 @@
+{
+  "schema_version": 1,
+  "viewport_unit": "CSS px",
+  "basis": "Representative content viewports, not physical-device certification. Scaled desktop cases model effective CSS dimensions and DPR; they do not operate Windows display scaling or browser zoom. Foldable cases emulate rectangular viewports, not hinge occlusion or device posture.",
+  "foldable_source": "https://raw.githubusercontent.com/ChromeDevTools/devtools-frontend/main/front_end/models/emulation/EmulatedDevices.ts",
+  "foldable_source_checked": "2026-11-28",
+  "scenes": [
+    "gallery",
+    "settings",
+    "tasks",
+    "files",
+    "editor",
+    "chat",
+    "assets",
+    "viewport3d"
+  ],
+  "viewports": [
+    {
+      "id": "desktop-1080",
+      "category": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "dpr": 1,
+      "mobile": false
+    },
+    {
+      "id": "desktop-1440",
+      "category": "desktop",
+      "width": 2560,
+      "height": 1440,
+      "dpr": 1,
+      "mobile": false
+    },
+    {
+      "id": "desktop-4k",
+      "category": "desktop",
+      "width": 3840,
+      "height": 2160,
+      "dpr": 1,
+      "mobile": false
+    },
+    {
+      "id": "ultrawide-1080",
+      "category": "ultrawide",
+      "width": 2560,
+      "height": 1080,
+      "dpr": 1,
+      "mobile": false
+    },
+    {
+      "id": "superwide-1080",
+      "category": "ultrawide",
+      "width": 3840,
+      "height": 1080,
+      "dpr": 1,
+      "mobile": false
+    },
+    {
+      "id": "ultrawide-1440",
+      "category": "ultrawide",
+      "width": 3440,
+      "height": 1440,
+      "dpr": 1,
+      "mobile": false
+    },
+    {
+      "id": "superwide-5k",
+      "category": "ultrawide",
+      "width": 5120,
+      "height": 1440,
+      "dpr": 1,
+      "mobile": false
+    },
+    {
+      "id": "ultrawide-5k2k",
+      "category": "ultrawide",
+      "width": 5120,
+      "height": 2160,
+      "dpr": 1,
+      "mobile": false
+    },
+    {
+      "id": "desktop-qhd-125-equivalent",
+      "category": "scaled-equivalent",
+      "width": 2048,
+      "height": 1152,
+      "dpr": 1.25,
+      "mobile": false
+    },
+    {
+      "id": "desktop-4k-150-equivalent",
+      "category": "scaled-equivalent",
+      "width": 2560,
+      "height": 1440,
+      "dpr": 1.5,
+      "mobile": false
+    },
+    {
+      "id": "desktop-4k-200-equivalent",
+      "category": "scaled-equivalent",
+      "width": 1920,
+      "height": 1080,
+      "dpr": 2,
+      "mobile": false
+    },
+    {
+      "id": "ultrawide-5k2k-200-equivalent",
+      "category": "scaled-equivalent",
+      "width": 2560,
+      "height": 1080,
+      "dpr": 2,
+      "mobile": false
+    },
+    {
+      "id": "desktop-1080-200-reflow",
+      "category": "scaled-equivalent",
+      "width": 960,
+      "height": 540,
+      "dpr": 2,
+      "mobile": false
+    },
+    {
+      "id": "tablet-landscape",
+      "category": "tablet",
+      "width": 1024,
+      "height": 768,
+      "dpr": 1,
+      "mobile": true
+    },
+    {
+      "id": "tablet-portrait",
+      "category": "tablet",
+      "width": 768,
+      "height": 1024,
+      "dpr": 1,
+      "mobile": true
+    },
+    {
+      "id": "fold5-cover",
+      "category": "foldable-preset",
+      "width": 344,
+      "height": 882,
+      "dpr": 2.625,
+      "mobile": true
+    },
+    {
+      "id": "fold5-open",
+      "category": "foldable-preset",
+      "width": 690,
+      "height": 829,
+      "dpr": 2.625,
+      "mobile": true
+    },
+    {
+      "id": "fold5-open-landscape",
+      "category": "foldable-preset",
+      "width": 829,
+      "height": 690,
+      "dpr": 2.625,
+      "mobile": true
+    },
+    {
+      "id": "fold6-open",
+      "category": "foldable-preset",
+      "width": 744,
+      "height": 860,
+      "dpr": 2.625,
+      "mobile": true
+    },
+    {
+      "id": "fold6-open-landscape",
+      "category": "foldable-preset",
+      "width": 860,
+      "height": 744,
+      "dpr": 2.625,
+      "mobile": true
+    },
+    {
+      "id": "pixel-fold-open",
+      "category": "foldable-preset",
+      "width": 836,
+      "height": 842,
+      "dpr": 2.625,
+      "mobile": true
+    },
+    {
+      "id": "pixel-fold-open-landscape",
+      "category": "foldable-preset",
+      "width": 842,
+      "height": 836,
+      "dpr": 2.625,
+      "mobile": true
+    },
+    {
+      "id": "phone-long",
+      "category": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "mobile": true
+    },
+    {
+      "id": "phone-tall",
+      "category": "phone",
+      "width": 360,
+      "height": 900,
+      "dpr": 1,
+      "mobile": true
+    },
+    {
+      "id": "phone-large",
+      "category": "phone",
+      "width": 430,
+      "height": 932,
+      "dpr": 1,
+      "mobile": true
+    },
+    {
+      "id": "phone-short",
+      "category": "phone",
+      "width": 390,
+      "height": 640,
+      "dpr": 1,
+      "mobile": true
+    },
+    {
+      "id": "phone-compact",
+      "category": "phone",
+      "width": 320,
+      "height": 480,
+      "dpr": 1,
+      "mobile": true
+    },
+    {
+      "id": "phone-landscape",
+      "category": "phone",
+      "width": 844,
+      "height": 390,
+      "dpr": 1,
+      "mobile": true
+    },
+    {
+      "id": "phone-short-landscape",
+      "category": "phone",
+      "width": 640,
+      "height": 360,
+      "dpr": 1,
+      "mobile": true
+    },
+    {
+      "id": "small-window",
+      "category": "small-window",
+      "width": 360,
+      "height": 480,
+      "dpr": 1,
+      "mobile": true
+    },
+    {
+      "id": "small-window-short",
+      "category": "small-window",
+      "width": 320,
+      "height": 360,
+      "dpr": 1,
+      "mobile": true
+    },
+    {
+      "id": "small-window-landscape",
+      "category": "small-window",
+      "width": 480,
+      "height": 360,
+      "dpr": 1,
+      "mobile": true
+    }
+  ],
+  "captures": [
+    {
+      "name": "gallery-light",
+      "scene": "gallery",
+      "theme": "light",
+      "width": 1440,
+      "height": 960,
+      "mobile": false
+    },
+    {
+      "name": "settings-dark",
+      "scene": "settings",
+      "theme": "dark",
+      "width": 1440,
+      "height": 960,
+      "mobile": false
+    },
+    {
+      "name": "gallery-mobile",
+      "scene": "gallery",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "mobile": true
+    },
+    {
+      "name": "tasks-desktop",
+      "scene": "tasks",
+      "theme": "light",
+      "width": 1440,
+      "height": 960,
+      "mobile": false
+    },
+    {
+      "name": "files-desktop",
+      "scene": "files",
+      "theme": "dark",
+      "width": 1440,
+      "height": 960,
+      "mobile": false
+    },
+    {
+      "name": "editor-desktop",
+      "scene": "editor",
+      "theme": "light",
+      "width": 1440,
+      "height": 960,
+      "mobile": false
+    },
+    {
+      "name": "tasks-ultrawide-5k",
+      "scene": "tasks",
+      "theme": "light",
+      "width": 5120,
+      "height": 1440,
+      "mobile": false
+    },
+    {
+      "name": "files-ultrawide-1080",
+      "scene": "files",
+      "theme": "dark",
+      "width": 2560,
+      "height": 1080,
+      "mobile": false
+    },
+    {
+      "name": "files-foldable",
+      "scene": "files",
+      "theme": "light",
+      "width": 690,
+      "height": 829,
+      "mobile": true
+    },
+    {
+      "name": "tasks-phone-short",
+      "scene": "tasks",
+      "theme": "light",
+      "width": 390,
+      "height": 640,
+      "mobile": true
+    },
+    {
+      "name": "editor-phone-long",
+      "scene": "editor",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "mobile": true
+    },
+    {
+      "name": "editor-small-window",
+      "scene": "editor",
+      "theme": "light",
+      "width": 360,
+      "height": 480,
+      "mobile": true
+    },
+    {
+      "name": "chat-desktop",
+      "scene": "chat",
+      "theme": "dark",
+      "width": 1440,
+      "height": 960,
+      "mobile": false
+    },
+    {
+      "name": "chat-phone-long",
+      "scene": "chat",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "mobile": true
+    },
+    {
+      "name": "assets-desktop",
+      "scene": "assets",
+      "theme": "light",
+      "width": 1440,
+      "height": 960,
+      "mobile": false
+    },
+    {
+      "name": "assets-foldable",
+      "scene": "assets",
+      "theme": "light",
+      "width": 836,
+      "height": 842,
+      "mobile": true
+    },
+    {
+      "name": "viewport3d-desktop",
+      "scene": "viewport3d",
+      "theme": "dark",
+      "width": 1440,
+      "height": 960,
+      "mobile": false
+    },
+    {
+      "name": "viewport3d-ultrawide",
+      "scene": "viewport3d",
+      "theme": "dark",
+      "width": 5120,
+      "height": 1440,
+      "mobile": false
+    },
+    {
+      "name": "viewport3d-small-window",
+      "scene": "viewport3d",
+      "theme": "dark",
+      "width": 360,
+      "height": 480,
+      "mobile": true
+    }
+  ]
+}

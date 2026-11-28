@@ -28,9 +28,11 @@
   let activePhotoId = null;
   let detailPhotoIds = [];
   let originPhotoId = null;
-  let galleryScroll = 0;
+  const sceneContexts = { gallery: null, settings: null };
   let toastTimer;
   let searchComposition = false;
+  // Scene contexts own restoration so the browser cannot reapply stale pixel offsets.
+  if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
 
   function readSettings() {
     try {
@@ -199,10 +201,56 @@
     $('#selection-toggle span').textContent = selectionMode ? '完成选择' : '选择照片';
   }
 
+  function captureSceneContext(name) {
+    const container = $(`#${name}-scene`);
+    const active = document.activeElement;
+    const activeRect = active?.getBoundingClientRect();
+    const activeVisible = container.contains(active) && activeRect && activeRect.bottom > 0 && activeRect.top < innerHeight;
+    const focusedCard = activeVisible ? active?.closest?.('.photo-card') : null;
+    const anchorSelector = name === 'gallery' ? '.photo-card' : '.setting-row, .settings-footer';
+    const surface = name === 'gallery' ? $('#photo-grid') : $('#settings-form');
+    const anchor = (activeVisible ? active.closest(anchorSelector) : null) || (surface.getBoundingClientRect().top <= 0
+      ? [...container.querySelectorAll(anchorSelector)].find((item) => item.getBoundingClientRect().bottom > 0)
+      : null);
+    const rect = anchor?.getBoundingClientRect();
+    sceneContexts[name] = {
+      scroll: window.scrollY,
+      anchorSelector: anchor ? (name === 'gallery' ? `[data-id="${anchor.dataset.id}"]` : `#${anchor.id}`) : null,
+      offset: rect?.top || 0,
+      insetRatio: rect && rect.top < 0 ? Math.min(1, -rect.top / rect.height) : 0,
+      focusId: activeVisible ? active.id : null,
+      focusPhotoId: focusedCard?.dataset.id,
+      focusFavorite: active?.classList.contains('favorite-button'),
+      focusTheme: activeVisible && active.name === 'theme' ? active.value : null
+    };
+  }
+
+  function restoreSceneContext(name, moveFocus) {
+    const context = sceneContexts[name];
+    const container = $(`#${name}-scene`);
+    const anchor = context?.anchorSelector ? container.querySelector(context.anchorSelector) : null;
+    let top = context?.scroll || 0;
+    if (anchor) {
+      const rect = anchor.getBoundingClientRect();
+      const offset = context.offset < 0 ? -context.insetRatio * rect.height : Math.min(context.offset, Math.max(0, innerHeight - 80));
+      top = window.scrollY + rect.top - offset;
+    }
+    window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+    if (!moveFocus) return;
+    const photoFocus = context?.focusPhotoId ? container.querySelector(`[data-id="${context.focusPhotoId}"] ${context.focusFavorite ? '.favorite-button' : '.photo-open'}`) : null;
+    const controlFocus = context?.focusId ? container.querySelector(`#${context.focusId}`) : null;
+    const themeFocus = context?.focusTheme ? container.querySelector(`input[name="theme"][value="${context.focusTheme}"]`) : null;
+    const preferred = photoFocus || controlFocus || themeFocus;
+    const anchorFocus = anchor?.querySelector('input:checked') || anchor?.querySelector('button:enabled, input:enabled, select:enabled');
+    const target = preferred && !preferred.disabled ? preferred : anchorFocus || $(`#${name}-title`);
+    target.focus({ preventScroll: true });
+    const rect = target.getBoundingClientRect();
+    if (rect.bottom <= 0 || rect.top >= innerHeight) target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  }
+
   function setScene(nextScene, nextCollection = collection, pushHistory = true, moveFocus = true) {
-    const leavingGallery = scene === 'gallery' && nextScene !== 'gallery';
-    if (leavingGallery) galleryScroll = window.scrollY;
-    const returningGallery = scene !== 'gallery' && nextScene === 'gallery';
+    const changingScene = scene !== nextScene;
+    if (changingScene) captureSceneContext(scene);
     scene = nextScene;
     collection = nextCollection;
     $('#gallery-scene').hidden = scene !== 'gallery';
@@ -224,9 +272,8 @@
       try { window.history.pushState({ scene, collection }, '', url); } catch { /* The same view remains usable where file URLs restrict history. */ }
     }
     renderGallery();
-    if (moveFocus) (scene === 'settings' ? $('#settings-title') : $('#gallery-title')).focus({ preventScroll: true });
-    if (returningGallery) window.scrollTo({ top: galleryScroll, behavior: 'instant' });
-    else if (leavingGallery) window.scrollTo({ top: 0, behavior: 'instant' });
+    if (changingScene) restoreSceneContext(scene, moveFocus);
+    else if (moveFocus) (scene === 'settings' ? $('#settings-title') : $('#gallery-title')).focus({ preventScroll: true });
   }
 
   function openDetail(id) {
@@ -339,6 +386,7 @@
   $('#close-detail').addEventListener('click', () => $('#photo-dialog').close());
   $('#photo-dialog').addEventListener('close', () => {
     activePhotoId = null;
+    if (scene !== 'gallery') return;
     const origin = document.querySelector(`[data-id="${originPhotoId}"] .photo-open`);
     (origin || $('#gallery-title')).focus({ preventScroll: true });
   });
