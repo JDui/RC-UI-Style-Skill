@@ -5,7 +5,7 @@
   --rc-panel: rgba(255,255,255,.82);
   --rc-solid: #fafbfc;
   --rc-line: rgba(110,126,148,.24);
-  --rc-text: #1d1d1f;
+  --rc-text: #26313d;
   --rc-muted: #586779;
   --rc-accent: #1765ca;
   --rc-accent-soft: rgba(23,101,202,.1);
@@ -21,7 +21,16 @@
   --rc-shadow: 0 8px 24px rgba(22,34,55,.08);
   color: var(--rc-text);
   background: var(--rc-bg);
-  font: 14px/1.5 "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --rc-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --rc-font-ja: "Hiragino Sans", "Yu Gothic UI", "Noto Sans CJK JP", "Noto Sans JP", system-ui, sans-serif;
+  --rc-font-zh-hant: "PingFang TC", "Microsoft JhengHei UI", "Noto Sans CJK TC", "Noto Sans TC", system-ui, sans-serif;
+  --rc-font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font: 400 .875rem/1.6 var(--rc-font-ui);
+  font-synthesis-weight: none;
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  text-rendering: auto;
+  letter-spacing: normal;
   color-scheme: light;
 }
 .rc-ui[data-theme="dark"] {
@@ -29,7 +38,7 @@
   --rc-panel: rgba(17,25,38,.92);
   --rc-solid: #111926;
   --rc-line: #344358;
-  --rc-text: #f8fafc;
+  --rc-text: #e7edf5;
   --rc-muted: #a6b4c7;
   --rc-accent: #77d2ff;
   --rc-accent-soft: rgba(119,210,255,.12);
@@ -50,7 +59,7 @@
 .rc-ui .rc-stack { display: grid; gap: var(--rc-gap); }
 .rc-ui .rc-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .rc-ui .rc-muted { color: var(--rc-muted); }
-.rc-ui .rc-number { font-variant-numeric: tabular-nums; }
+.rc-ui .rc-number { font-variant-numeric: lining-nums tabular-nums; }
 .rc-ui .rc-button, .rc-ui .rc-input {
   min-height: 36px;
   border: 1px solid var(--rc-line);
@@ -79,7 +88,7 @@
 }
 .rc-ui .rc-button:not(:disabled):active { transform: scale(.98); box-shadow: none; }
 .rc-ui .rc-button:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
-.rc-ui .rc-badge { border-radius: 999px; padding: 2px 8px; background: var(--rc-accent-soft); color: var(--rc-accent); font-size: 12px; }
+.rc-ui .rc-badge { border-radius: 999px; padding: 2px 8px; background: var(--rc-accent-soft); color: var(--rc-accent); font-size: .75rem; }
 .rc-ui .rc-filters { position: relative; display: inline-flex; flex-wrap: nowrap; padding: 4px; gap: 4px; max-width: 100%; overflow: auto; border: 1px solid var(--rc-line); border-radius: 13px; background: var(--rc-accent-soft); }
 .rc-ui .rc-filter { position: relative; z-index: 1; flex: 0 0 auto; border: 0; background: transparent; color: var(--rc-muted); border-radius: 9px; padding: 7px 12px; font: inherit; cursor: pointer; }
 .rc-ui .rc-filter[aria-pressed="true"] { color: var(--rc-accent); }
@@ -99,3 +108,12 @@
   .rc-ui .rc-reveal { animation: none; }
   .rc-ui .rc-button:not(:disabled):hover, .rc-ui .rc-button:not(:disabled):active { transform: none; }
 }
+
+/* Apply explicit language after control shorthands; code keeps its mono role. */
+.rc-ui:lang(ja), .rc-ui :is([lang|="ja"]) { font-family: var(--rc-font-ja); }
+.rc-ui:lang(zh-Hant), .rc-ui:lang(zh-TW), .rc-ui:lang(zh-HK),
+.rc-ui :is([lang|="zh-Hant"], [lang|="zh-TW"], [lang|="zh-HK"]) { font-family: var(--rc-font-zh-hant); }
+.rc-ui :is([lang|="zh-CN"], [lang|="zh-Hans"]) { font-family: var(--rc-font-ui); }
+.rc-ui :is(code, pre, kbd, samp),
+.rc-ui :is(code, pre, kbd, samp)[lang],
+.rc-ui :where(code, pre, kbd, samp) [lang] { font-family: var(--rc-font-mono); }

@@ -28,6 +28,7 @@ def matrix():
 def source_hashes():
     paths = [ASSETS / name for name in (
         "reference.html", "reference.css", "reference.js", "rc-ui.css",
+        "rc-typography.css", "typography.html", "typography.css", "typography.js",
         "workbench.html", "workbench.css", "workbench.js",
         "chat.html", "chat.css", "chat.js",
         "asset-manager.html", "asset-manager.css", "asset-manager.js",

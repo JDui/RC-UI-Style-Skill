@@ -1,0 +1,898 @@
+{
+  "checked_at": "2026-12-01T00:37:43+08:00",
+  "version": "2.4",
+  "base_commit": "f1c90b5f97e36d480cfaef81eedd565c8a480ced",
+  "scope": "Static source review, syntax, local references, delimiter checks and explicit solid-color contrast calculations. No browser-rendering result.",
+  "static_checks": {
+    "html": {
+      "files": 8,
+      "local_links_checked": 37,
+      "duplicate_ids": 0
+    },
+    "markdown_links": {
+      "checked": 262,
+      "scope": "File targets only; anchor and external HTTP availability are separate."
+    },
+    "javascript_syntax": [
+      {
+        "file": "assets/asset-manager.js",
+        "passed": true
+      },
+      {
+        "file": "assets/chat.js",
+        "passed": true
+      },
+      {
+        "file": "assets/rc-effects.js",
+        "passed": true
+      },
+      {
+        "file": "assets/reference.js",
+        "passed": true
+      },
+      {
+        "file": "assets/typography.js",
+        "passed": true
+      },
+      {
+        "file": "assets/viewport3d.js",
+        "passed": true
+      },
+      {
+        "file": "assets/workbench.js",
+        "passed": true
+      },
+      {
+        "file": "assets/asset-manager.html#inline-0",
+        "passed": true
+      },
+      {
+        "file": "assets/chat.html#inline-0",
+        "passed": true
+      },
+      {
+        "file": "assets/components.html#inline-0",
+        "passed": true
+      },
+      {
+        "file": "assets/effects.html#inline-0",
+        "passed": true
+      },
+      {
+        "file": "assets/reference.html#inline-0",
+        "passed": true
+      },
+      {
+        "file": "assets/typography.html#inline-0",
+        "passed": true
+      },
+      {
+        "file": "assets/viewport3d.html#inline-0",
+        "passed": true
+      },
+      {
+        "file": "assets/workbench.html#inline-0",
+        "passed": true
+      }
+    ],
+    "python_syntax": {
+      "file": "scripts/reference_runtime.py",
+      "passed": true
+    },
+    "css_delimiters": {
+      "scope": "Balanced delimiters only; not a full CSS parser or browser validity test.",
+      "results": [
+        {
+          "file": "assets/asset-manager.css",
+          "passed": true
+        },
+        {
+          "file": "assets/chat.css",
+          "passed": true
+        },
+        {
+          "file": "assets/rc-effects.css",
+          "passed": true
+        },
+        {
+          "file": "assets/rc-typography.css",
+          "passed": true
+        },
+        {
+          "file": "assets/rc-ui.css",
+          "passed": true
+        },
+        {
+          "file": "assets/reference.css",
+          "passed": true
+        },
+        {
+          "file": "assets/typography.css",
+          "passed": true
+        },
+        {
+          "file": "assets/viewport3d.css",
+          "passed": true
+        },
+        {
+          "file": "assets/workbench.css",
+          "passed": true
+        },
+        {
+          "file": "assets/components.html#style-0",
+          "passed": true
+        },
+        {
+          "file": "assets/effects.html#style-0",
+          "passed": true
+        }
+      ]
+    },
+    "solid_color_contrast": {
+      "scope": "Explicit token combinations only; translucent/image/gradient states and rendered thin strokes require browser review.",
+      "results": [
+        {
+          "file": "typography.css",
+          "theme_selector": ".typography-app",
+          "foreground_token": "--type-text",
+          "background_token": "--type-paper",
+          "foreground": "#273341",
+          "background": "#fcfdfd",
+          "ratio": 12.595327,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "typography.css",
+          "theme_selector": ".typography-app",
+          "foreground_token": "--type-text",
+          "background_token": "--type-soft",
+          "foreground": "#273341",
+          "background": "#f4f6f8",
+          "ratio": 11.847719,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "typography.css",
+          "theme_selector": ".typography-app",
+          "foreground_token": "--type-text",
+          "background_token": "--type-bg",
+          "foreground": "#273341",
+          "background": "#f1f3f5",
+          "ratio": 11.538768,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "typography.css",
+          "theme_selector": ".typography-app",
+          "foreground_token": "--type-muted",
+          "background_token": "--type-paper",
+          "foreground": "#5e6c7d",
+          "background": "#fcfdfd",
+          "ratio": 5.260932,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "typography.css",
+          "theme_selector": ".typography-app",
+          "foreground_token": "--type-muted",
+          "background_token": "--type-soft",
+          "foreground": "#5e6c7d",
+          "background": "#f4f6f8",
+          "ratio": 4.948664,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "typography.css",
+          "theme_selector": ".typography-app",
+          "foreground_token": "--type-muted",
+          "background_token": "--type-bg",
+          "foreground": "#5e6c7d",
+          "background": "#f1f3f5",
+          "ratio": 4.819619,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "typography.css",
+          "theme_selector": ".typography-app[data-theme=\"dark\"]",
+          "foreground_token": "--type-text",
+          "background_token": "--type-paper",
+          "foreground": "#dfe7ee",
+          "background": "#18212b",
+          "ratio": 13.012495,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "typography.css",
+          "theme_selector": ".typography-app[data-theme=\"dark\"]",
+          "foreground_token": "--type-text",
+          "background_token": "--type-soft",
+          "foreground": "#dfe7ee",
+          "background": "#1d2834",
+          "ratio": 11.956184,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "typography.css",
+          "theme_selector": ".typography-app[data-theme=\"dark\"]",
+          "foreground_token": "--type-text",
+          "background_token": "--type-bg",
+          "foreground": "#dfe7ee",
+          "background": "#10161d",
+          "ratio": 14.55351,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "typography.css",
+          "theme_selector": ".typography-app[data-theme=\"dark\"]",
+          "foreground_token": "--type-muted",
+          "background_token": "--type-paper",
+          "foreground": "#a8b7c6",
+          "background": "#18212b",
+          "ratio": 7.940903,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "typography.css",
+          "theme_selector": ".typography-app[data-theme=\"dark\"]",
+          "foreground_token": "--type-muted",
+          "background_token": "--type-soft",
+          "foreground": "#a8b7c6",
+          "background": "#1d2834",
+          "ratio": 7.296287,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "typography.css",
+          "theme_selector": ".typography-app[data-theme=\"dark\"]",
+          "foreground_token": "--type-muted",
+          "background_token": "--type-bg",
+          "foreground": "#a8b7c6",
+          "background": "#10161d",
+          "ratio": 8.881311,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "viewport3d.css",
+          "theme_selector": ".studio-app",
+          "foreground_token": "--studio-text",
+          "background_token": "--studio-panel",
+          "foreground": "#e6edf6",
+          "background": "#121b27",
+          "ratio": 14.696478,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "viewport3d.css",
+          "theme_selector": ".studio-app",
+          "foreground_token": "--studio-text",
+          "background_token": "--studio-panel-alt",
+          "foreground": "#e6edf6",
+          "background": "#162131",
+          "ratio": 13.741463,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "viewport3d.css",
+          "theme_selector": ".studio-app",
+          "foreground_token": "--studio-text",
+          "background_token": "--studio-accent-soft",
+          "foreground": "#e6edf6",
+          "background": "#233e55",
+          "ratio": 9.414352,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "viewport3d.css",
+          "theme_selector": ".studio-app",
+          "foreground_token": "--studio-muted",
+          "background_token": "--studio-panel",
+          "foreground": "#a6b5c7",
+          "background": "#121b27",
+          "ratio": 8.298184,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "viewport3d.css",
+          "theme_selector": ".studio-app",
+          "foreground_token": "--studio-muted",
+          "background_token": "--studio-panel-alt",
+          "foreground": "#a6b5c7",
+          "background": "#162131",
+          "ratio": 7.758946,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "viewport3d.css",
+          "theme_selector": ".studio-app",
+          "foreground_token": "--studio-muted",
+          "background_token": "--studio-accent-soft",
+          "foreground": "#a6b5c7",
+          "background": "#233e55",
+          "ratio": 5.315697,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "viewport3d.css",
+          "theme_selector": ".studio-app[data-theme=\"light\"]",
+          "foreground_token": "--studio-text",
+          "background_token": "--studio-panel",
+          "foreground": "#263446",
+          "background": "#f9fbfe",
+          "ratio": 12.188547,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "viewport3d.css",
+          "theme_selector": ".studio-app[data-theme=\"light\"]",
+          "foreground_token": "--studio-text",
+          "background_token": "--studio-panel-alt",
+          "foreground": "#263446",
+          "background": "#f1f5fa",
+          "ratio": 11.540896,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "viewport3d.css",
+          "theme_selector": ".studio-app[data-theme=\"light\"]",
+          "foreground_token": "--studio-text",
+          "background_token": "--studio-accent-soft",
+          "foreground": "#263446",
+          "background": "#e5eefb",
+          "ratio": 10.802579,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "viewport3d.css",
+          "theme_selector": ".studio-app[data-theme=\"light\"]",
+          "foreground_token": "--studio-muted",
+          "background_token": "--studio-panel",
+          "foreground": "#56667b",
+          "background": "#f9fbfe",
+          "ratio": 5.655101,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "viewport3d.css",
+          "theme_selector": ".studio-app[data-theme=\"light\"]",
+          "foreground_token": "--studio-muted",
+          "background_token": "--studio-panel-alt",
+          "foreground": "#56667b",
+          "background": "#f1f5fa",
+          "ratio": 5.354612,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "viewport3d.css",
+          "theme_selector": ".studio-app[data-theme=\"light\"]",
+          "foreground_token": "--studio-muted",
+          "background_token": "--studio-accent-soft",
+          "foreground": "#56667b",
+          "background": "#e5eefb",
+          "ratio": 5.012056,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "asset-manager.css",
+          "theme_selector": ".asset-app",
+          "foreground_token": "--rc-muted",
+          "background_token": "--am-page",
+          "foreground": "#5d6b81",
+          "background": "#f7f9fc",
+          "ratio": 5.124368,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "asset-manager.css",
+          "theme_selector": ".asset-app",
+          "foreground_token": "--rc-muted",
+          "background_token": "--am-sidebar",
+          "foreground": "#5d6b81",
+          "background": "#f1f5fa",
+          "ratio": 4.936692,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "asset-manager.css",
+          "theme_selector": ".asset-app",
+          "foreground_token": "--rc-muted",
+          "background_token": "--am-thumb",
+          "foreground": "#5d6b81",
+          "background": "#edf2f7",
+          "ratio": 4.798562,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "asset-manager.css",
+          "theme_selector": ".asset-app",
+          "foreground_token": "--am-faint",
+          "background_token": "--am-page",
+          "foreground": "#5b6c82",
+          "background": "#f7f9fc",
+          "ratio": 5.089408,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "asset-manager.css",
+          "theme_selector": ".asset-app",
+          "foreground_token": "--am-faint",
+          "background_token": "--am-sidebar",
+          "foreground": "#5b6c82",
+          "background": "#f1f5fa",
+          "ratio": 4.903013,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "asset-manager.css",
+          "theme_selector": ".asset-app",
+          "foreground_token": "--am-faint",
+          "background_token": "--am-thumb",
+          "foreground": "#5b6c82",
+          "background": "#edf2f7",
+          "ratio": 4.765825,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "asset-manager.css",
+          "theme_selector": ".asset-app[data-theme=\"dark\"]",
+          "foreground_token": "--rc-muted",
+          "background_token": "--am-page",
+          "foreground": "#a4b3c7",
+          "background": "#141c29",
+          "ratio": 8.023069,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "asset-manager.css",
+          "theme_selector": ".asset-app[data-theme=\"dark\"]",
+          "foreground_token": "--rc-muted",
+          "background_token": "--am-sidebar",
+          "foreground": "#a4b3c7",
+          "background": "#101825",
+          "ratio": 8.352763,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "asset-manager.css",
+          "theme_selector": ".asset-app[data-theme=\"dark\"]",
+          "foreground_token": "--rc-muted",
+          "background_token": "--am-thumb",
+          "foreground": "#a4b3c7",
+          "background": "#202c3b",
+          "ratio": 6.634545,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "asset-manager.css",
+          "theme_selector": ".asset-app[data-theme=\"dark\"]",
+          "foreground_token": "--am-faint",
+          "background_token": "--am-page",
+          "foreground": "#91a0b5",
+          "background": "#141c29",
+          "ratio": 6.433532,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "asset-manager.css",
+          "theme_selector": ".asset-app[data-theme=\"dark\"]",
+          "foreground_token": "--am-faint",
+          "background_token": "--am-sidebar",
+          "foreground": "#91a0b5",
+          "background": "#101825",
+          "ratio": 6.697907,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "asset-manager.css",
+          "theme_selector": ".asset-app[data-theme=\"dark\"]",
+          "foreground_token": "--am-faint",
+          "background_token": "--am-thumb",
+          "foreground": "#91a0b5",
+          "background": "#202c3b",
+          "ratio": 5.320103,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "chat.css",
+          "theme_selector": ".chat-app",
+          "foreground_token": "--rc-muted",
+          "background_token": "--chat-surface",
+          "foreground": "#5c6b7c",
+          "background": "#f4f7f9",
+          "ratio": 5.070898,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "chat.css",
+          "theme_selector": ".chat-app",
+          "foreground_token": "--rc-muted",
+          "background_token": "--chat-selected",
+          "foreground": "#5c6b7c",
+          "background": "#e8f3f2",
+          "ratio": 4.814928,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "chat.css",
+          "theme_selector": ".chat-app",
+          "foreground_token": "--rc-muted",
+          "background_token": "--chat-mine",
+          "foreground": "#5c6b7c",
+          "background": "#e2f0ed",
+          "ratio": 4.655702,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "chat.css",
+          "theme_selector": ".chat-app[data-theme=\"dark\"]",
+          "foreground_token": "--rc-muted",
+          "background_token": "--chat-surface",
+          "foreground": "#9caec0",
+          "background": "#101a25",
+          "ratio": 7.713438,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "chat.css",
+          "theme_selector": ".chat-app[data-theme=\"dark\"]",
+          "foreground_token": "--rc-muted",
+          "background_token": "--chat-selected",
+          "foreground": "#9caec0",
+          "background": "#1b3439",
+          "ratio": 5.779493,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "chat.css",
+          "theme_selector": ".chat-app[data-theme=\"dark\"]",
+          "foreground_token": "--rc-muted",
+          "background_token": "--chat-mine",
+          "foreground": "#9caec0",
+          "background": "#21433f",
+          "ratio": 4.759004,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "reference.css",
+          "theme_selector": ".reference-app",
+          "foreground_token": "--rc-text",
+          "background_token": "--surface",
+          "foreground": "#202936",
+          "background": "#fbfcfd",
+          "ratio": 14.278207,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "reference.css",
+          "theme_selector": ".reference-app",
+          "foreground_token": "--rc-text",
+          "background_token": "--soft-surface",
+          "foreground": "#202936",
+          "background": "#f0f3f7",
+          "ratio": 13.177535,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "reference.css",
+          "theme_selector": ".reference-app",
+          "foreground_token": "--rc-text",
+          "background_token": "--rc-accent-soft",
+          "foreground": "#202936",
+          "background": "#e8f0fc",
+          "ratio": 12.781184,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "reference.css",
+          "theme_selector": ".reference-app",
+          "foreground_token": "--rc-muted",
+          "background_token": "--surface",
+          "foreground": "#5c697c",
+          "background": "#fbfcfd",
+          "ratio": 5.427606,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "reference.css",
+          "theme_selector": ".reference-app",
+          "foreground_token": "--rc-muted",
+          "background_token": "--soft-surface",
+          "foreground": "#5c697c",
+          "background": "#f0f3f7",
+          "ratio": 5.009205,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "reference.css",
+          "theme_selector": ".reference-app",
+          "foreground_token": "--rc-muted",
+          "background_token": "--rc-accent-soft",
+          "foreground": "#5c697c",
+          "background": "#e8f0fc",
+          "ratio": 4.858539,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "reference.css",
+          "theme_selector": ".reference-app[data-theme=\"dark\"]",
+          "foreground_token": "--rc-text",
+          "background_token": "--surface",
+          "foreground": "#edf2f8",
+          "background": "#121a26",
+          "ratio": 15.528718,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "reference.css",
+          "theme_selector": ".reference-app[data-theme=\"dark\"]",
+          "foreground_token": "--rc-text",
+          "background_token": "--soft-surface",
+          "foreground": "#edf2f8",
+          "background": "#1a2534",
+          "ratio": 13.73737,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "reference.css",
+          "theme_selector": ".reference-app[data-theme=\"dark\"]",
+          "foreground_token": "--rc-text",
+          "background_token": "--rc-accent-soft",
+          "foreground": "#edf2f8",
+          "background": "#23384f",
+          "ratio": 10.661043,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "reference.css",
+          "theme_selector": ".reference-app[data-theme=\"dark\"]",
+          "foreground_token": "--rc-muted",
+          "background_token": "--surface",
+          "foreground": "#a1afc1",
+          "background": "#121a26",
+          "ratio": 7.838305,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "reference.css",
+          "theme_selector": ".reference-app[data-theme=\"dark\"]",
+          "foreground_token": "--rc-muted",
+          "background_token": "--soft-surface",
+          "foreground": "#a1afc1",
+          "background": "#1a2534",
+          "ratio": 6.934101,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "reference.css",
+          "theme_selector": ".reference-app[data-theme=\"dark\"]",
+          "foreground_token": "--rc-muted",
+          "background_token": "--rc-accent-soft",
+          "foreground": "#a1afc1",
+          "background": "#23384f",
+          "ratio": 5.381288,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "rc-ui.css",
+          "theme_selector": ".rc-ui",
+          "foreground_token": "--rc-text",
+          "background_token": "--rc-bg",
+          "foreground": "#26313d",
+          "background": "#f0f1f4",
+          "ratio": 11.700478,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "rc-ui.css",
+          "theme_selector": ".rc-ui",
+          "foreground_token": "--rc-text",
+          "background_token": "--rc-solid",
+          "foreground": "#26313d",
+          "background": "#fafbfc",
+          "ratio": 12.755037,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "rc-ui.css",
+          "theme_selector": ".rc-ui",
+          "foreground_token": "--rc-muted",
+          "background_token": "--rc-bg",
+          "foreground": "#586779",
+          "background": "#f0f1f4",
+          "ratio": 5.120575,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "rc-ui.css",
+          "theme_selector": ".rc-ui",
+          "foreground_token": "--rc-muted",
+          "background_token": "--rc-solid",
+          "foreground": "#586779",
+          "background": "#fafbfc",
+          "ratio": 5.58209,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "rc-ui.css",
+          "theme_selector": ".rc-ui[data-theme=\"dark\"]",
+          "foreground_token": "--rc-text",
+          "background_token": "--rc-bg",
+          "foreground": "#e7edf5",
+          "background": "#0b1018",
+          "ratio": 16.186473,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "rc-ui.css",
+          "theme_selector": ".rc-ui[data-theme=\"dark\"]",
+          "foreground_token": "--rc-text",
+          "background_token": "--rc-solid",
+          "foreground": "#e7edf5",
+          "background": "#111926",
+          "ratio": 14.972168,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "rc-ui.css",
+          "theme_selector": ".rc-ui[data-theme=\"dark\"]",
+          "foreground_token": "--rc-muted",
+          "background_token": "--rc-bg",
+          "foreground": "#a6b4c7",
+          "background": "#0b1018",
+          "ratio": 9.055183,
+          "minimum": 4.5,
+          "passed": true
+        },
+        {
+          "file": "rc-ui.css",
+          "theme_selector": ".rc-ui[data-theme=\"dark\"]",
+          "foreground_token": "--rc-muted",
+          "background_token": "--rc-solid",
+          "foreground": "#a6b4c7",
+          "background": "#111926",
+          "ratio": 8.375866,
+          "minimum": 4.5,
+          "passed": true
+        }
+      ]
+    },
+    "skill_validation": {
+      "tool": "skill-creator/scripts/quick_validate.py",
+      "result": "passed"
+    },
+    "independent_review": {
+      "scope": "Source, CSS cascade, font boundaries and explicit contrast math",
+      "first_pass_issues": 3,
+      "runtime_score": null,
+      "final_recheck": "All three findings statically resolved; complete font module and runtime remain unverified."
+    }
+  },
+  "runtime": {
+    "status": "not_verified",
+    "reason": "Local Chromium executable unavailable; official browser download returned HTTP 403. Connected browser context unavailable. Cloud browser rejected local-file navigation; no workaround attempted."
+  },
+  "not_verified": [
+    "Rendered font family and face",
+    "Actual antialiasing and CJK visual quality",
+    "Windows 11 at 2560x1440 and 100% scaling",
+    "macOS and mobile devices",
+    "Browser zoom and user font-size layout",
+    "Controls, keyboard, touch, IME and animation frames",
+    "Updated reference-scene layout and 3D interactions"
+  ],
+  "issues_fixed": [
+    {
+      "id": "FNT-05/FNT-12",
+      "issue": "Explicit language font lost to control shorthand",
+      "resolution": "Language selectors have sufficient specificity; rc-ui language rules follow control shorthands; code retains monospace role.",
+      "verification": "Independent static cascade review; runtime pending"
+    },
+    {
+      "id": "FNT-04/FNT-10",
+      "issue": "Preview initialization replaced relative font size with fixed px",
+      "resolution": "Slider stores rem and exposes actual computed CSS pixel size.",
+      "verification": "JavaScript source review; user-font-size runtime pending"
+    },
+    {
+      "id": "FNT-07",
+      "issue": "Selected 3D item caption contrast below 4.5:1",
+      "resolution": "Both theme foreground tokens adjusted.",
+      "verification": "Exact solid-color contrast recalculation"
+    },
+    {
+      "id": "FNT-07",
+      "issue": "Asset faint text token fell below 4.5:1 against a palette thumbnail surface",
+      "resolution": "Faint text token changed to #5b6c82.",
+      "verification": "Static palette combination calculation; rendered uses remain unverified."
+    }
+  ],
+  "source_sha256": {
+    "README.md": "60526d75cd02d2902a1dff4602c1d9d772087cabe67977462439720b15537226",
+    "skills/rc-ui-style/SKILL.md": "a0df573067729c28d3410e89138a89a575056009198a2dddd6eda9ec72b675c0",
+    "skills/rc-ui-style/agents/openai.yaml": "451690fbb7947953f8475247275b3c9198654a060b7b6fee723d477a7a11be4c",
+    "skills/rc-ui-style/assets/asset-manager.css": "fbbb4ebed44d171c10c6b75815901e4597157c5d039abe79183d77c195eac8ac",
+    "skills/rc-ui-style/assets/chat.css": "0649e07c0cd253f7e6085a38b9be403279810624aa092fca7c16e5d88df7bec3",
+    "skills/rc-ui-style/assets/effects.html": "fe44e1a27840e8109ec244a42878c9d53b614f6b9eecc9b9ab3e891d0c2b041e",
+    "skills/rc-ui-style/assets/rc-typography.css": "d233f10d9623be83916c6f506b38158feb7ad101bf477ec0d88001c33bf4b8e7",
+    "skills/rc-ui-style/assets/rc-ui.css": "9cb6ff7a0f1b67e82ad4c2ced76caa837557f5409833c689835265124b49dd91",
+    "skills/rc-ui-style/assets/reference.css": "b64e4bdeabc7759790e5f8632d55bfa7986ac5091051d2997523cdc2438c2f48",
+    "skills/rc-ui-style/assets/typography.css": "aab72c9bb694f52ff25dbc694d2d8aec4bdce9d22249d2d1487460065cdcba33",
+    "skills/rc-ui-style/assets/typography.html": "fe47bfece26a1fd1eda56a1f1720649c307a3fff15248563089ac301126831b9",
+    "skills/rc-ui-style/assets/typography.js": "921d072c53a8cd4df9246a1b8ebb735b55e69fcd9c8fc5fc0bd92834d63a94a4",
+    "skills/rc-ui-style/assets/viewport3d.css": "350ed58d2d8c435bb3bc4fb1a675341ae82bc699dcfbb17d57765aab883bda5e",
+    "skills/rc-ui-style/assets/workbench.css": "3f65bbd53e3a82b613d08b0db571edfb9a0e97b8f20dc4c5b4493f7f4860dea4",
+    "skills/rc-ui-style/references/acceptance.md": "1093c183b4de338d74f686bf7deab7c2015b3bb5a8b7c7066b38bd9dc1ab9534",
+    "skills/rc-ui-style/references/audit-report-template.md": "ee8b701870cbf62a4874bab590f5e318cf5944357d45e956a1ce0c6998dee20c",
+    "skills/rc-ui-style/references/audit-workflow.md": "437d73442fa259695fefc2f60149e2919b0ee8eaa2a2e193f4a6ce8425ec4293",
+    "skills/rc-ui-style/references/example-prompts.md": "0540d0e446c51e44775cc3e5f0573eb8a09b12f72faadcb53af2c7e993178d1c",
+    "skills/rc-ui-style/references/typography.md": "b6dad9690edb8545b31a8cce6ca5164b830922cdc2f16e10db3b65dfcbef2298",
+    "skills/rc-ui-style/references/visual-reference.md": "010287b51dcbc9b27781d68cb68b7768ad4fc0dfe5b13d6b73351b36f8969616",
+    "skills/rc-ui-style/references/visual-system.md": "370b2689b46cf216c178771c24d1e199753e3e9bbfcd567bc7da20101cab765c",
+    "skills/rc-ui-style/scripts/reference_runtime.py": "0ac472a6ce4dcd31030c1884a561b36ebbc910692414b1c927a6ab5dd69b43eb"
+  },
+  "errors": [],
+  "summary": {
+    "static_status": "passed",
+    "runtime_status": "not_verified",
+    "screenshots_created": 0
+  }
+}

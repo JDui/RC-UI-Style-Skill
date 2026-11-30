@@ -1,0 +1,35 @@
+/* Opt in with .rc-type. This file does not load fonts or replace the rasterizer.
+   rc-ui.css includes the same core defaults so its existing standalone use works. */
+.rc-type {
+  --rc-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --rc-font-ja: "Hiragino Sans", "Yu Gothic UI", "Noto Sans CJK JP", "Noto Sans JP", system-ui, sans-serif;
+  --rc-font-zh-hant: "PingFang TC", "Microsoft JhengHei UI", "Noto Sans CJK TC", "Noto Sans TC", system-ui, sans-serif;
+  --rc-font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --rc-type-ui: .875rem;
+  --rc-type-reading: .9375rem;
+  --rc-type-label: .8125rem;
+  --rc-type-caption: .75rem;
+  --rc-type-leading: 1.6;
+  --rc-type-reading-leading: 1.7;
+  font: 400 var(--rc-type-ui)/var(--rc-type-leading) var(--rc-font-ui);
+  font-synthesis-weight: none;
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  text-rendering: auto;
+  letter-spacing: normal;
+}
+.rc-type :where(button, input, select, textarea) { font: inherit; letter-spacing: inherit; }
+.rc-type:lang(ja), .rc-type :is([lang|="ja"]) { font-family: var(--rc-font-ja); }
+.rc-type:lang(zh-Hant), .rc-type:lang(zh-TW), .rc-type:lang(zh-HK),
+.rc-type :is([lang|="zh-Hant"], [lang|="zh-TW"], [lang|="zh-HK"]) { font-family: var(--rc-font-zh-hant); }
+.rc-type :is([lang|="zh-CN"], [lang|="zh-Hans"]) { font-family: var(--rc-font-ui); }
+.rc-type .rc-type-reading { font-size: var(--rc-type-reading); line-height: var(--rc-type-reading-leading); overflow-wrap: anywhere; }
+.rc-type .rc-type-label { font-size: var(--rc-type-label); line-height: 1.6; }
+.rc-type .rc-type-caption { font-size: var(--rc-type-caption); line-height: 1.6; }
+.rc-type .rc-type-heading { font-size: 1.5rem; font-weight: 600; line-height: 1.4; letter-spacing: normal; overflow-wrap: anywhere; }
+.rc-type .rc-type-numeric { font-variant-numeric: lining-nums tabular-nums; }
+.rc-type :is(code, pre, kbd, samp),
+.rc-type :is(code, pre, kbd, samp)[lang],
+.rc-type :where(code, pre, kbd, samp) [lang] { font-family: var(--rc-font-mono); font-variant-ligatures: none; }
+/* Axis values belong in a verified project's font-face and tokens, not a global
+   font-variation-settings declaration. Native antialiasing remains the default. */

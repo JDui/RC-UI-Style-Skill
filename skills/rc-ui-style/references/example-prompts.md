@@ -5,7 +5,7 @@
 | 示例 | 适用问题 |
 |---|---|
 | [1. 按钮、文案与描述](#prompt-1) | 动作含糊、提示冗余、说明缺失、状态不实、术语不一致 |
-| [2. 布局、分辨率衔接与操作一致性](#prompt-2) | 对齐、留白、宽高断点、折叠/小窗、状态保持与跨布局动作问题 |
+| [2. 布局、分辨率衔接与操作一致性](#prompt-2) | 字体、对齐、留白、宽高断点、折叠/小窗、状态保持与跨布局动作问题 |
 | [3. 往返逻辑与动画连续性](#prompt-3) | 返回错误、上下文丢失、闪帧、跳变、错帧、竞争与卡顿 |
 
 如环境已经安装并支持显式调用，可同时指定 `$rc-ui-style`。仍应核对实际加载的版本与文件，不凭仓库名字假定已经读取规范。当前参考图由 HTML 实际渲染截图，仅用于视觉方向，不能代替真实项目验收。
@@ -17,7 +17,7 @@
 ```text
 使用【https://github.com/JDui/RC-UI-Style-Skill】的审查流程，检查当前目标项目全部 GUI 部分的按钮、文案、描述规则，并直接完成有依据的修正。
 
-先读取该仓库当前可访问版本的 skills/rc-ui-style/SKILL.md；以下 references/ 路径均相对于 skills/rc-ui-style/。同时读取 references/audit-workflow.md、references/content-style.md、references/components.md、references/audit-components.md、references/audit-navigation.md、references/audit-responsive.md、references/acceptance.md 和 references/audit-report-template.md。记录所用版本或提交；无法读取的文件明确说明，不凭印象声称已经应用。遵循目标项目 AGENTS.md 和本次会话已经确定的业务约束。
+先读取该仓库当前可访问版本的 skills/rc-ui-style/SKILL.md；以下 references/ 路径均相对于 skills/rc-ui-style/。同时读取 references/audit-workflow.md、references/typography.md、references/content-style.md、references/components.md、references/audit-components.md、references/audit-navigation.md、references/audit-responsive.md、references/acceptance.md 和 references/audit-report-template.md。记录所用版本或提交；无法读取的文件明确说明，不凭印象声称已经应用。遵循目标项目 AGENTS.md 和本次会话已经确定的业务约束。
 
 一、建立覆盖清单
 1. 扫描全部可达页面、路由、导航、工具栏、公共组件、业务组件、菜单、右键菜单、弹窗、抽屉、通知、设置、表单及动态创建的控件。
@@ -40,7 +40,7 @@
 
 四、实施与复验
 1. 按影响分级，优先处理对象错误、危险动作误导、假成功、缺少恢复入口和可访问性阻断，再处理一致性与冗余。修正公共组件和状态源中的共同原因。
-2. 在实际支持的桌面、最小窗口、主题、缩放和语言中检查长文案、换行、截断及名称；验证相关状态和按钮操作，涉及副作用时使用隔离测试数据。
+2. 在实际支持的桌面、最小窗口、主题、缩放和语言中检查长文案、换行、截断及名称；按 FNT-01～FNT-16 核对说明文字、输入和按钮的实际字面、字重、中日文回退及明暗可读性，不用缩小字体或模糊掩盖布局问题。验证相关状态和按钮操作，涉及副作用时使用隔离测试数据。
 3. 持续完成已授权的修改与必要验证，不停留在建议清单。无法运行的部分仍完成可验证的静态修正，并单列未验证项及最小补验步骤。
 4. 保留既有业务、权限、数据和交互习惯；不为统一文案擅自重设计。按会话与项目约定提交或推送，未经明确要求不创建分支，推送前重新审阅最终 diff 和验证结果。
 
@@ -54,13 +54,14 @@
 ```text
 使用【https://github.com/JDui/RC-UI-Style-Skill】的规范，对当前目标项目全部 GUI 进行布局、层级、对齐、视觉重心、留白、各种分辨率之间的衔接与操作逻辑一致性审查，并完成有证据支持的修复。
 
-先读取该仓库当前可访问版本的 skills/rc-ui-style/SKILL.md；以下 references/ 路径均相对于 skills/rc-ui-style/。同时读取 references/audit-workflow.md、references/visual-system.md、references/visual-reference.md、references/components.md、references/content-style.md、references/audit-layout.md、references/audit-responsive.md、references/audit-navigation.md、references/audit-components.md、references/acceptance.md 和 references/audit-report-template.md。记录所用版本或提交；读取失败明确说明。当前参考图是配套 HTML 的实际渲染截图，仅用于构图和材质方向，真实业务、用户要求与正文规则优先。遵循目标项目 AGENTS.md。
+先读取该仓库当前可访问版本的 skills/rc-ui-style/SKILL.md；以下 references/ 路径均相对于 skills/rc-ui-style/。同时读取 references/audit-workflow.md、references/visual-system.md、references/typography.md、references/visual-reference.md、references/components.md、references/content-style.md、references/audit-layout.md、references/audit-responsive.md、references/audit-navigation.md、references/audit-components.md、references/acceptance.md 和 references/audit-report-template.md。记录所用版本或提交；读取失败明确说明。当前参考图是配套 HTML 的实际渲染截图，仅用于构图和材质方向，真实业务、用户要求与正文规则优先。遵循目标项目 AGENTS.md。
 
 一、固定基线与范围
 1. 列出页面、框架容器、主要区域、工具栏、网格、列表、表单、浮层和动态状态；关联共享组件、设计 token、样式覆盖和定位根。
 2. 确认项目用途、现有主题、密度、表现强度和必须保留的例外。局部修复延续既有语言，不自动扩展成整体重设计或新增双主题。
 3. 记录实际支持的视口、断点、缩放、DPR、输入方式和数据规模；常用桌面可参考 2560×1440，但区分物理分辨率与实际 CSS 视口。按用户要求和产品范围覆盖常规 1080P～4K、5K 高宽视口、1080P 高度带鱼屏、折叠内外屏形态、手机长/短竖屏和小窗；使用 audit-responsive.md 的矩阵起点。用户点名的尺寸不能自行省略，无法测试则单列未验证。
 4. 收集 CSS、container query 和脚本中的宽高阈值及容器切换条件；分别记录系统缩放、浏览器缩放和 visual viewport，不把设置 DPR 或 CSS transform 当作真实页面缩放。
+5. 记录 DOM/Canvas/原生/自绘路径、字体来源、真实字重与变量轴、语言覆盖和加载策略。支持 Windows 的项目重点检查 Win11、2560×1440 显示器、系统/浏览器 100% 与有效 CSS 视口；缺少该环境单列未验证，不能用 Linux 截图代替。
 
 二、从外到内检查
 1. 检查页面层级、主操作、分组与阅读顺序；内容密度由任务决定，避免无意义的大标题、大空白和层层套框。
@@ -68,10 +69,11 @@
 3. 检查圆角层级、嵌套圆角、细描边、阴影、材质和强调色；玻璃不能破坏实际叠底可读性，照片、视频和画布保持原色及亮度。
 4. 检查默认、hover、press、focus、selected、disabled、loading 和 error 状态，避免反馈改变布局、边框挤占尺寸或焦点指示被裁掉。
 5. 检查动态浮层的锚点、层叠上下文、裁切、命中区及指针路径；覆盖容器滚动、贴边、缩放、长内容和锚点消失，不用盲目提高 z-index 修复。
+6. 按 FNT-01～FNT-16 固定样本比较字体笔画、字腔、基线、字距、行高与数字宽度；核对实际采用字面和静态/变量字重，用原尺寸截图与字体工具证据验收。CSS 字体栈、document.fonts.ready 或 document.fonts.check() 都不能单独证明命中；不使用文字 blur、阴影描边、全局透明度或强制 GPU 层制造柔和效果。
 
 三、检查响应式衔接与内容边界
 1. 在同一页面实例建立非默认查询、选择、草稿、错误或已开浮层，执行宽→窄→宽、短高变化、横竖与适用折叠/小窗往返。双向经过每个断点 b-1 / b / b+1，并连续拖动或密集采样中间区间；记录步长和范围，不能每到一个尺寸就刷新页面。
-2. 覆盖空、单项、常见量、大量、长标题、数字位数变化、不同媒体比例、缺图、加载与错误说明。检查滚动条出现后和异步内容加入后的对齐。
+2. 覆盖空、单项、常见量、大量、长标题、数字位数变化、不同媒体比例、缺图、加载与错误说明。检查滚动条出现后和异步内容加入后的对齐；字体冷/暖加载、延迟、失败与缺字回退另查可见性、换行和控件尺寸，不能先等待字体就绪再宣称首帧稳定。
 3. 工具栏允许合理换行或收纳，列表与网格利用可用宽度，表单保持可读行长；分别检查超宽与短高度，固定底栏与悬浮导航预留安全区，不遮挡最后一项、关闭入口及关键操作。
 4. 同时检查鼠标和键盘可达性；触控目标、扩大的命中区与相邻操作不冲突，视觉排列和阅读 / 焦点顺序符合实际任务。
 5. 在实际浏览器缩放、真实 IME 和软键盘路径中验证可访问性，具备设备时再验证折叠姿态和系统旋转；视口/触控模拟与真机结论分开。没有相应条件时保留未验证，不用缩小字号、锁死高度、隐藏滚动或裁掉内容掩盖问题。
@@ -88,7 +90,7 @@
 3. 复验受影响的组件类别、宿主容器、现有主题和双向断点路径；改动布局影响动画或焦点时补查对应路径，不把两个端点截图正常等同于衔接过程通过。
 4. 持续完成已授权实现与必要复验；没有运行条件时交付静态结论并标明视觉未验证。按会话与项目约定提交或推送，未经明确要求不创建分支，推送前再次审阅最终 diff。
 
-最终交付：分级问题与修复、关键布局决策及保留例外、视口矩阵和双向变化记录、跨布局动作契约、前后证据、实际覆盖范围、未验证项和残余风险。不能只给“更高级、更协调”等主观评价，不能把参考截图当作目标项目运行截图，也不能声称有限采样证明全部分辨率和设备已通过。
+最终交付：分级问题与修复、关键布局决策及保留例外、字体与 FNT 证据、视口矩阵和双向变化记录、跨布局动作契约、前后证据、实际覆盖范围、未验证项和残余风险。不能只给“更高级、更协调”等主观评价，不能把参考截图当作目标项目运行截图，也不能声称有限采样证明全部分辨率和设备已通过。
 ```
 
 ## Prompt 3
@@ -98,7 +100,7 @@
 ```text
 使用【https://github.com/JDui/RC-UI-Style-Skill】的审查流程，检查当前目标项目所有适用的 GUI 操作往返、层级衔接、动画连续性与状态竞争，并修复已确认的问题。
 
-先读取该仓库当前可访问版本的 skills/rc-ui-style/SKILL.md；以下 references/ 路径均相对于 skills/rc-ui-style/。同时读取 references/audit-workflow.md、references/audit-navigation.md、references/audit-responsive.md、references/audit-motion.md、references/audit-components.md、references/motion.md、references/motion-v2.md、references/content-style.md、references/acceptance.md 和 references/audit-report-template.md。记录所用版本或提交；缺少读取或运行条件时明确说明。遵循目标项目 AGENTS.md，保留既有业务、输入习惯、媒体行为和主题。
+先读取该仓库当前可访问版本的 skills/rc-ui-style/SKILL.md；以下 references/ 路径均相对于 skills/rc-ui-style/。同时读取 references/audit-workflow.md、references/typography.md、references/audit-navigation.md、references/audit-responsive.md、references/audit-motion.md、references/audit-components.md、references/motion.md、references/motion-v2.md、references/content-style.md、references/acceptance.md 和 references/audit-report-template.md。记录所用版本或提交；缺少读取或运行条件时明确说明。遵循目标项目 AGENTS.md，保留既有业务、输入习惯、媒体行为和主题。
 
 一、建立完整路径与状态表
 1. 枚举路由、同级 Tab、上一项 / 下一项、卡片展开、详情、编辑器、抽屉、菜单、二次确认、筛选、排序、拖拽、主题及媒体切换。
@@ -117,6 +119,7 @@
 2. 定位白 / 黑闪、透明空洞、无模糊首帧、黑边、旧页面露出、标题与媒体错配、重影、突然换行、位置回跳和速度不连续。已捕获问题记录证据，不以最终截图正常或平均 FPS 掩盖。
 3. 同级方向、层级进退和反馈有明确原因；高频操作立即响应，标题、按钮、内容与业务对象一致，退出渲染层不残留可操作的旧对象。
 4. 录屏采样率、显示刷新率、rAF 间隔和性能 trace 分别记录；慢速动画与正常速度测试分开，静态截图不能证明没有闪帧。
+5. 检查字体加载与缩放/位移动画中的换行、字重闪变和基线跳动，特别复验结束、中断及层清理后的静止字形。按字体专题区分正常运动采样与残留模糊，不用永久 transform、文字 blur、固定延时或关闭全部动画掩盖问题。
 
 四、覆盖中断、竞争与生命周期
 1. 检查快速 A→B→C→B、打开中关闭、关闭中重开、拖拽中止、连续点击、返回途中再进入、冷暖加载、慢响应、失败、乱序和后台恢复；在任务进行中双向跨断点、缩短高度和切换窗口形态，随后继续原动作。

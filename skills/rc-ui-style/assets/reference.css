@@ -6,7 +6,7 @@
   --rc-bg: #edf1f6;
   --rc-line: #d7dfe8;
   --rc-text: #202936;
-  --rc-muted: #667286;
+  --rc-muted: #5c697c;
   --rc-accent: #2367c5;
   --rc-accent-soft: #e8f0fc;
   --rc-on-accent: #fff;
@@ -15,8 +15,7 @@
   min-width: 280px;
   min-height: 100vh;
   padding: 24px;
-  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Noto Sans CJK SC", sans-serif;
-  -webkit-font-smoothing: antialiased;
+  font-family: var(--rc-font-ui);
 }
 
 .reference-app[data-theme="dark"] {
@@ -47,39 +46,39 @@
 .reference-app .app-shell { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); min-height: calc(100vh - 48px); border: 1px solid var(--rc-line); border-radius: 22px; background: var(--surface); box-shadow: 0 14px 40px rgba(24, 43, 68, .055), 0 1px 3px rgba(24, 43, 68, .04); }
 .reference-app .sidebar { display: flex; flex-direction: column; min-width: 0; padding: 30px 16px 24px; border-right: 1px solid var(--subtle-line); border-radius: 22px 0 0 22px; background: var(--sidebar); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .reference-app .brand { display: flex; align-items: center; gap: 12px; padding: 0 12px; }
-.reference-app .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 11px; background: var(--rc-accent); color: var(--rc-on-accent); font-size: 13px; font-weight: 750; letter-spacing: -.7px; }
+.reference-app .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 11px; background: var(--rc-accent); color: var(--rc-on-accent); font-size: 13px; font-weight:700; letter-spacing:normal; }
 .reference-app .brand-copy { display: flex; flex-direction: column; gap: 2px; }
-.reference-app .brand-copy strong { font-size: 15px; line-height: 1.5; font-weight: 650; }
-.reference-app .brand-copy span { color: var(--rc-muted); font-size: 11px; }
-.reference-app .nav-heading { margin: 44px 14px 10px; color: var(--rc-muted); font-size: 11px; }
+.reference-app .brand-copy strong { font-size: 15px; line-height: 1.5; font-weight:600; }
+.reference-app .brand-copy span { color: var(--rc-muted); font-size:12px; }
+.reference-app .nav-heading { margin: 44px 14px 10px; color: var(--rc-muted); font-size:12px; }
 .reference-app .primary-nav { display: flex; flex-direction: column; gap: 6px; }
 .reference-app .nav-item { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 10px 12px; border: 1px solid transparent; border-radius: 10px; color: var(--rc-muted); text-decoration: none; font-size: 13px; transition: background-color var(--rc-fast), color var(--rc-fast); }
 .reference-app .nav-item[aria-current="page"] { border-color: rgba(35, 103, 197, .06); background: var(--rc-accent-soft); color: var(--rc-accent); font-weight: 600; }
-.reference-app .nav-count { margin-left: auto; font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.reference-app .nav-count { margin-left: auto; font-size:12px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .reference-app .settings-nav { margin-top: 20px; }
 .reference-app .sidebar-foot { margin-top: auto; padding: 60px 12px 0; }
 .reference-app .sidebar-rule { height: 1px; background: var(--subtle-line); margin-bottom: 18px; }
-.reference-app .source-label { display: flex; gap: 8px; align-items: center; color: var(--rc-muted); font-size: 11px; }
+.reference-app .source-label { display: flex; gap: 8px; align-items: center; color: var(--rc-muted); font-size:12px; }
 .reference-app .source-label .icon { width: 15px; height: 15px; flex-basis: 15px; }
-.reference-app .source-detail { display: block; margin-top: 8px; color: var(--rc-muted); font-size: 10px; }
+.reference-app .source-detail { display: block; margin-top: 8px; color: var(--rc-muted); font-size:12px; }
 .reference-app .workspace { min-width: 0; }
 .reference-app .workspace-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 58px; padding: 0 28px; border-bottom: 1px solid var(--subtle-line); }
-.reference-app .breadcrumb { display: flex; align-items: center; gap: 10px; color: var(--rc-muted); font-size: 11px; }
+.reference-app .breadcrumb { display: flex; align-items: center; gap: 10px; color: var(--rc-muted); font-size:12px; }
 .reference-app .breadcrumb .icon { width: 12px; height: 12px; flex-basis: 12px; }
 .reference-app #breadcrumb-current { color: var(--rc-text); }
 .reference-app .main-content { padding: 28px 32px 30px; outline: none; }
 .reference-app .page-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 24px; min-height: 62px; }
-.reference-app h1 { margin: 0; font-size: 26px; font-weight: 650; letter-spacing: -.7px; line-height: 1.4; outline: none; }
+.reference-app h1 { margin: 0; font-size: 26px; font-weight:600; letter-spacing:normal; line-height: 1.4; outline: none; }
 .reference-app .page-description { margin: 7px 0 0; color: var(--rc-muted); font-size: 12px; }
-.reference-app .favorite-scope { margin: 5px 0 0; color: var(--rc-muted); font-size: 11px; }
-.reference-app .rc-button { min-height: 38px; padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 550; line-height: 1.5; background: var(--surface); box-shadow: 0 1px 2px rgba(16, 30, 48, .035); text-decoration: none; }
+.reference-app .favorite-scope { margin: 5px 0 0; color: var(--rc-muted); font-size:12px; }
+.reference-app .rc-button { min-height: 38px; padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight:500; line-height: 1.5; background: var(--surface); box-shadow: 0 1px 2px rgba(16, 30, 48, .035); text-decoration: none; }
 .reference-app .rc-button--primary { border-color: var(--rc-accent); background: var(--rc-accent); color: var(--rc-on-accent); }
 .reference-app .rc-button .icon { width: 16px; height: 16px; flex-basis: 16px; }
 .reference-app .icon-button { display: inline-flex; justify-content: center; align-items: center; width: 34px; height: 34px; flex: 0 0 34px; border: 1px solid transparent; border-radius: 9px; color: var(--rc-muted); background: transparent; cursor: pointer; transition: color var(--rc-fast), background-color var(--rc-fast); }
 .reference-app .icon-button:disabled { cursor: default; opacity: .45; }
 .reference-app .gallery-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
 .reference-app .toolbar-control { display: grid; gap: 7px; min-width: 0; }
-.reference-app .toolbar-label { color: var(--rc-muted); font-size: 11px; }
+.reference-app .toolbar-label { color: var(--rc-muted); font-size:12px; }
 .reference-app .search-control { width: min(350px, 100%); }
 .reference-app .sort-control { flex-shrink: 0; }
 .reference-app .search-field { display: flex; align-items: center; gap: 9px; min-width: 0; width: min(350px, 100%); height: 39px; padding: 0 12px; border: 1px solid var(--rc-line); border-radius: 10px; background: var(--surface); color: var(--rc-muted); }
@@ -102,8 +101,8 @@
 .reference-app .selection-check .icon { width: 15px; height: 15px; }
 .reference-app .photo-caption { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 10px 0 0 2px; }
 .reference-app .photo-caption-copy { min-width: 0; }
-.reference-app .photo-caption h2 { overflow: hidden; margin: 0; color: var(--rc-text); font-size: 13px; font-weight: 550; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
-.reference-app .photo-caption p { margin: 3px 0 0; color: var(--rc-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.reference-app .photo-caption h2 { overflow: hidden; margin: 0; color: var(--rc-text); font-size: 13px; font-weight:500; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+.reference-app .photo-caption p { margin: 3px 0 0; color: var(--rc-muted); font-size:12px; font-variant-numeric: tabular-nums; }
 .reference-app .favorite-button { width: 30px; height: 30px; flex-basis: 30px; }
 .reference-app .favorite-button .icon { width: 16px; height: 16px; flex-basis: 16px; }
 .reference-app .favorite-button[aria-pressed="true"] { color: var(--rc-accent); }
@@ -123,8 +122,8 @@
 .reference-app .settings-group h2 .icon { color: var(--rc-muted); width: 16px; height: 16px; flex-basis: 16px; }
 .reference-app .setting-row { display: flex; justify-content: space-between; align-items: center; gap: 28px; min-height: 87px; padding: 20px 0; }
 .reference-app .setting-copy { min-width: 0; }
-.reference-app .setting-copy h3, .reference-app .setting-copy label { display: block; margin: 0; font-size: 13px; font-weight: 550; }
-.reference-app .setting-copy p { margin: 7px 0 0; color: var(--rc-muted); font-size: 11px; line-height: 1.6; }
+.reference-app .setting-copy h3, .reference-app .setting-copy label { display: block; margin: 0; font-size: 13px; font-weight:500; }
+.reference-app .setting-copy p { margin: 7px 0 0; color: var(--rc-muted); font-size:12px; line-height: 1.6; }
 .reference-app .theme-options { display: flex; flex-shrink: 0; gap: 4px; padding: 4px; border: 1px solid var(--rc-line); border-radius: 11px; background: var(--soft-surface); }
 .reference-app .theme-option { position: relative; cursor: pointer; }
 .reference-app .theme-option input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
@@ -141,17 +140,17 @@
 .reference-app .switch input:checked + .switch-track .switch-thumb { transform: translateX(16px); background: var(--rc-on-accent); }
 .reference-app .switch input:focus-visible + .switch-track { outline: 2px solid var(--rc-accent); outline-offset: 4px; }
 .reference-app .settings-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 96px; padding: 20px 0; }
-.reference-app .save-copy p { margin: 0; color: var(--rc-muted); font-size: 11px; }
+.reference-app .save-copy p { margin: 0; color: var(--rc-muted); font-size:12px; }
 .reference-app .save-copy .settings-status:not(:empty) { margin-top: 5px; color: var(--rc-text); }
 .reference-app .save-copy .settings-status.is-error { color: #b72d3d; }
 .reference-app[data-theme="dark"] .save-copy .settings-status.is-error { color: #ffafb9; }
 .reference-app .settings-actions { display: flex; gap: 8px; flex-shrink: 0; }
-.reference-app .text-button { padding: 7px 0; border: 0; color: var(--rc-muted); background: transparent; cursor: pointer; font-size: 11px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: transparent; }
+.reference-app .text-button { padding: 7px 0; border: 0; color: var(--rc-muted); background: transparent; cursor: pointer; font-size:12px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: transparent; }
 .reference-app .reset-settings { margin-top: 17px; }
 .reference-app .photo-dialog { width: min(1080px, calc(100vw - 80px)); max-height: calc(100dvh - 80px); padding: 0; border: 1px solid var(--rc-line); border-radius: 22px; color: var(--rc-text); background: var(--surface); box-shadow: 0 24px 80px rgba(3, 12, 26, .25); }
 .reference-app .photo-dialog::backdrop { background: rgba(12, 22, 37, .42); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
 .reference-app .detail-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 24px; border-bottom: 1px solid var(--subtle-line); }
-.reference-app .eyebrow { display: block; margin-bottom: 4px; color: var(--rc-muted); font-size: 10px; }
+.reference-app .eyebrow { display: block; margin-bottom: 4px; color: var(--rc-muted); font-size:12px; }
 .reference-app .detail-heading h2 { margin: 0; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
 .reference-app .detail-body { display: grid; grid-template-columns: minmax(0, 1fr) 260px; }
 .reference-app .detail-media { display: flex; position: relative; align-items: center; justify-content: center; min-width: 0; min-height: 420px; padding: 24px; border-right: 1px solid var(--subtle-line); background: var(--soft-surface); }
@@ -159,12 +158,12 @@
 .reference-app .detail-image-error { position: absolute; color: var(--rc-muted); font-size: 12px; }
 .reference-app .detail-info { display: flex; flex-direction: column; padding: 26px 22px; }
 .reference-app .detail-info h3 { margin: 0 0 22px; font-size: 12px; font-weight: 600; }
-.reference-app .detail-info dl { margin: 0; font-size: 11px; }
+.reference-app .detail-info dl { margin: 0; font-size:12px; }
 .reference-app .detail-info dl div { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .reference-app .detail-info dt { color: var(--rc-muted); }
 .reference-app .detail-info dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
 .reference-app .detail-navigation { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 20px; margin-top: auto; }
-.reference-app .detail-navigation span { color: var(--rc-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.reference-app .detail-navigation span { color: var(--rc-muted); font-size:12px; font-variant-numeric: tabular-nums; }
 .reference-app .icon-back { transform: rotate(180deg); }
 .reference-app .detail-actions { display: grid; gap: 10px; margin-top: 20px; }
 .reference-app .toast { position: fixed; bottom: 30px; left: 50%; z-index: 10; max-width: calc(100vw - 40px); padding: 12px 18px; border: 1px solid var(--rc-line); border-radius: 11px; color: var(--rc-text); background: var(--surface); box-shadow: 0 6px 24px rgba(10,20,40,.12); transform: translateX(-50%); font-size: 12px; }
@@ -216,10 +215,10 @@
   .reference-app .app-shell { position: relative; display: block; min-height: 100dvh; border: 0; border-radius: 0; box-shadow: none; }
   .reference-app .sidebar { display: block; padding: 0 16px; border: 0; border-bottom: 1px solid var(--subtle-line); border-radius: 0; }
   .reference-app .brand { height: 62px; gap: 10px; padding: 0 52px 0 0; }
-  .reference-app .brand-mark { width: 31px; height: 31px; border-radius: 9px; font-size: 11px; }
+  .reference-app .brand-mark { width: 31px; height: 31px; border-radius: 9px; font-size:12px; }
   .reference-app .brand-copy { flex-direction: row; align-items: center; gap: 10px; }
   .reference-app .brand-copy strong { font-size: 14px; }
-  .reference-app .brand-copy span { font-size: 10px; }
+  .reference-app .brand-copy span { font-size:12px; }
   .reference-app .nav-heading, .reference-app .sidebar-foot, .reference-app .breadcrumb { display: none; }
   .reference-app .workspace-bar { display: contents; }
   .reference-app #theme-shortcut { position: absolute; top: 9px; right: 16px; }
@@ -230,7 +229,7 @@
   .reference-app .main-content { padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
   .reference-app .page-heading { min-height: 57px; gap: 10px; margin-bottom: 18px; }
   .reference-app h1 { font-size: 23px; }
-  .reference-app .page-description { margin-top: 5px; font-size: 11px; }
+  .reference-app .page-description { margin-top: 5px; font-size:12px; }
   .reference-app .rc-button { min-height: 44px; padding: 10px 12px; font-size: 13px; }
   .reference-app .icon-button { width: 44px; height: 44px; flex-basis: 44px; }
   .reference-app .gallery-toolbar { gap: 10px; margin-bottom: 20px; }
@@ -245,7 +244,7 @@
   .reference-app .photo-open { border-radius: 12px; }
   .reference-app .photo-caption, .reference-app[data-density="compact"] .photo-caption { min-height: 45px; gap: 1px; padding-top: 4px; padding-left: 0; }
   .reference-app .photo-caption h2 { font-size: 13px; }
-  .reference-app .photo-caption p { margin-top: 2px; font-size: 11px; }
+  .reference-app .photo-caption p { margin-top: 2px; font-size:12px; }
   .reference-app .favorite-button { margin-right: -5px; }
   .reference-app .favorite-button .icon { width: 16px; height: 16px; }
   .reference-app .selection-check { width: 24px; height: 24px; top: 8px; left: 8px; }
@@ -259,7 +258,7 @@
   .reference-app .settings-group h2 { font-size: 12px; }
   .reference-app .setting-row { gap: 20px; padding-block: 18px; }
   .reference-app .setting-copy h3, .reference-app .setting-copy label { font-size: 13px; }
-  .reference-app .setting-copy p { font-size: 11px; }
+  .reference-app .setting-copy p { font-size:12px; }
   .reference-app .theme-options { width: 100%; }
   .reference-app .theme-option { flex: 1; }
   .reference-app .theme-option span { min-width: 0; min-height: 44px; gap: 6px; padding: 8px 6px; font-size: 13px; }
@@ -285,7 +284,7 @@
 }
 
 @media (max-width: 355px) {
-  .reference-app .nav-item { font-size: 11px; gap: 5px; }
+  .reference-app .nav-item { font-size:12px; gap: 5px; }
   .reference-app .nav-item .icon { width: 16px; height: 16px; flex-basis: 16px; }
   .reference-app .gallery-toolbar { flex-wrap: wrap; }
   .reference-app .search-control { flex-basis: 100%; }

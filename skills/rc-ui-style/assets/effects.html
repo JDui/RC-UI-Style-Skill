@@ -11,7 +11,7 @@
     .lab { container: rc-lab / inline-size; max-width: 1200px; margin: 0 auto; padding: 36px 24px 28px; }
     .lab[data-compact="true"] { max-width: 438px; }
     .lab h1, .lab h2, .lab p { margin: 0; }
-    .lab h1 { font-size: clamp(24px, 3vw, 34px); letter-spacing: -.03em; line-height: 1.2; }
+    .lab h1 { font-size: clamp(24px, 3vw, 34px); letter-spacing: normal; line-height: 1.2; }
     .lab h2 { font-size: 17px; line-height: 1.4; }
     .lab a { color: var(--rc-accent); text-underline-offset: 3px; }
     .lab button, .lab select, .lab input { font: inherit; }
@@ -25,13 +25,13 @@
     .lab-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
     .lab-tile { min-width: 0; height: 100%; }
     .lab-tile > .rc-surface { height: 100%; }
-    .lab-number { display: block; font-size: 11px; letter-spacing: .08em; color: var(--rc-muted); font-weight: 600; }
-    .lab-display { font-size: clamp(28px, 4vw, 42px); line-height: 1.1; letter-spacing: -.03em; font-weight: 650; }
+    .lab-number { display: block; font-size: 12px; letter-spacing: .08em; color: var(--rc-muted); font-weight: 600; }
+    .lab-display { font-size: clamp(28px, 4vw, 42px); line-height: 1.1; letter-spacing: normal; font-weight: 600; }
     .lab-copy { color: var(--rc-muted); max-width: 62ch; }
     .lab-swatch-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .lab-swatch { min-height: 68px; padding: 12px; border: 1px solid var(--rc-line); border-radius: var(--rc-radius-control); background: var(--rc-solid); display: grid; align-content: center; }
     .lab-swatch strong { font-weight: 600; font-variant-numeric: tabular-nums; }
-    .lab-swatch span { color: var(--rc-muted); font-size: 11px; }
+    .lab-swatch span { color: var(--rc-muted); font-size: 12px; }
     .lab-action { align-self: start; justify-self: start; }
     .lab-slide { display: grid; gap: 12px; align-content: start; }
     .lab-slide-title { font-size: 25px; font-weight: 600; line-height: 1.3; }

@@ -1,8 +1,18 @@
-# RC UI Style Skill 2.3
+# RC UI Style Skill 2.4
 
 RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描边、紧凑对齐，并融合 [Kiseki](https://kiseki.blog/) 的氛围、导航、卡片与内容动效模式。
 
-这是可复制到不同 Agent 工作流的文件型 Skill。2.3 加入跨分辨率衔接与操作一致性审查，提供 SNS 聊天、数字资产管理、3D 视窗、任务队列、项目文件、内容编辑、图库和设置八种可运行场景，并通过真实浏览器截图与状态迁移检查记录证据。
+这是可复制到不同 Agent 工作流的文件型 Skill。2.4 补齐柔和清晰的字体渲染标准，提供可复用排版基线与实际 HTML 对照；保留跨分辨率衔接、操作一致性及 SNS 聊天、资产管理、3D 工作区等八种可运行场景。
+
+## 2.4 更新
+
+- **字体有明确标准**：新增 [字体渲染规范与 FNT-01～FNT-16](skills/rc-ui-style/references/typography.md)，从真实字面、字重、中日文回退、字号/行高/字距，到对比度、加载、缩放和动画终态逐项验收。
+- **区分实现能力**：网页保留平台原生抗锯齿，落实字体选择和排版；原生或自绘界面单独检查覆盖率、颜色空间、DPI 和字形缓存。可变字重、光学尺寸与 Grade 只在字体真实支持时使用，不以 CSS 声明冒充渲染算法。
+- **柔和同时保持清晰**：工具正文从 14px、约 1.6 行高起步，阅读正文 15–16px、1.65–1.75，辅助信息 12–13px；保留有依据的密集界面例外，禁止用模糊、描边、重影或降低文字不透明度制造质感。
+- **实际页面对照**：新增 [字体预览](skills/rc-ui-style/assets/typography.html) 和 [局部字体基线](skills/rc-ui-style/assets/rc-typography.css)，统一现有示例的字体请求与排版规则。对照页支持明暗、字样及排版参数检查，不额外下载字体。
+- **进入审查闭环**：主流程、三个示例 prompt、验收与报告模板均纳入字体证据。支持 Windows 的桌面项目重点检查 Win11、2560×1440 显示器、系统/浏览器 100%，并单列实际可用视口；Linux 截图与 DPR 模拟不能代替该平台实测。
+
+本次 [2.4 检查记录](skills/rc-ui-style/assets/screenshots/typography-review.json) 覆盖源码审阅、脚本语法、本地链接、CSS 括号配对和明确实色组合的对比度计算。独立审查发现的语言继承、预览相对字号、3D 选中态文字对比度问题已修正并完成静态复验。当前环境未完成浏览器渲染、交互和 Windows 实测，也未生成新的截图；因此 2.4 的字体视觉效果及更新后的场景布局保持“未验证”。
 
 ## 2.3 更新
 
@@ -11,7 +21,7 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 - **覆盖具体屏幕形态**：矩阵包含 5K 与 1080P 高度带鱼屏、1080P～4K 常规显示器、折叠内外屏、手机长短竖屏和小窗。物理像素、CSS 视口、DPR、缩放与真实设备证据分别记录。
 - **图库外示例**：新增 SNS 聊天、数字资产管理、真实 3D 视窗，以及任务队列、项目文件和内容编辑器，保留可操作状态、桌面与触控布局及截图源码；三个完整 prompt 同步加入上述审查要求。
 
-本轮 [运行记录](skills/rc-ui-style/assets/screenshots/verification-report.json) 包含 **312 个配置用例，312 通过、0 失败**：280 个布局用例与 32 个同实例操作流程，后者记录 4,588 次尺寸切换。另提供 19 张原始浏览器截图。通过结果限于记录的源码、环境和路径，视口模拟与真机验证分别说明。
+2.3 的历史 [运行记录](skills/rc-ui-style/assets/screenshots/verification-report.json) 包含 **312 个配置用例，312 通过、0 失败**：280 个布局用例与 32 个同实例操作流程，后者记录 4,588 次尺寸切换；另有 19 张原始浏览器截图。这些记录只对其源码哈希、环境和路径有效，不能用于声明 2.4 修改后的字体或全部示例已经通过。
 
 ## 2.2 更新
 
@@ -28,6 +38,7 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 | [动效逐帧审查](skills/rc-ui-style/references/audit-motion.md) | 来源与目标、层级进退、上下媒体切换、首末帧、交接、中断反向、闪帧/跳变/错帧、加载竞争与合成性能 |
 | [分辨率衔接与操作一致性](skills/rc-ui-style/references/audit-responsive.md) | 同实例双向变形、断点/短高度/折叠、状态与焦点保持、动作契约、单次副作用与下一步操作 |
 | [布局与留白审查](skills/rc-ui-style/references/audit-layout.md) | 边缘/中心/基线与光学重心、容器与网格、分组留白、密度、浮层锚点、响应式与字体/媒体边界 |
+| [字体渲染与排版](skills/rc-ui-style/references/typography.md) | 实际字面与字重、中日文回退、明暗笔画与对比度、加载、DPI/缩放、动效终态和原生合成 |
 | [组件状态审查](skills/rc-ui-style/references/audit-components.md) | 命中与点穿、二次确认、浮层焦点、表单/IME、列表虚拟化、播放器、拖拽、状态和生命周期 |
 | [按钮、文案与描述审查](skills/rc-ui-style/references/content-style.md) | 动作与真实副作用、危险确认、默认值和生效范围、可访问名称、结果未知与部分完成 |
 | [审查报告模板](skills/rc-ui-style/references/audit-report-template.md) | 环境、过渡关系、检查账本、问题卡、相邻采样帧、几何值、修复与复验；覆盖率和通过比例分开 |
@@ -42,6 +53,7 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 
 | 场景 | 本地入口参数 | 可以实际操作 |
 |---|---|---|
+| 字体对照 | [typography.html](skills/rc-ui-style/assets/typography.html) | 明暗切换、中日英与数字字样、字号/行高对照和恢复默认 |
 | SNS 聊天 | [chat.html](skills/rc-ui-style/assets/chat.html) | 会话切换、独立消息草稿、本地发送、资料与返回 |
 | 数字资产管理 | [asset-manager.html](skills/rc-ui-style/assets/asset-manager.html) | 目录与分类、筛选多选、资产属性、审核状态与清单导出 |
 | 3D 视窗 | [viewport3d.html](skills/rc-ui-style/assets/viewport3d.html) | 实际渲染场景、相机操作、对象选择、变换与显示设置 |
@@ -52,6 +64,10 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 | 内容编辑 | `workbench.html?scene=editor` | 草稿输入、排版预览、校验、保存与还原 |
 
 入口均支持 `theme=light` / `theme=dark`。示例记录与业务状态的作用范围见 [参考说明](skills/rc-ui-style/references/visual-reference.md)。
+
+### 2.3 历史场景截图
+
+以下场景截图及屏幕形态表来自 2.3 的捕获清单，用于保留布局与任务结构参考。2.4 已调整排版，字体效果应打开当前 HTML 并按 [字体规范](skills/rc-ui-style/references/typography.md) 验收，不将这些旧图视为当前像素结果。
 
 ### SNS 聊天
 
@@ -127,19 +143,19 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 
 > 使用【https://github.com/JDui/RC-UI-Style-Skill】的审查流程，检查当前目标项目全部 GUI 部分的按钮、文案、描述规则，并直接完成有依据的修正。
 
-[复制完整 prompt 1](skills/rc-ui-style/references/example-prompts.md#prompt-1)。重点核对动作与副作用、危险确认、描述事实、状态反馈、可访问名称和跨布局语义。
+[复制完整 prompt 1](skills/rc-ui-style/references/example-prompts.md#prompt-1)。重点核对动作与副作用、危险确认、描述事实、状态反馈、可访问名称、字体可读性和跨布局语义。
 
 ### 2. 布局、分辨率衔接与操作一致性
 
 > 使用【https://github.com/JDui/RC-UI-Style-Skill】的规范，对当前目标项目全部 GUI 进行布局、层级、对齐、视觉重心、留白与响应式审查，并完成有证据支持的修复。
 
-[复制完整 prompt 2](skills/rc-ui-style/references/example-prompts.md#prompt-2)。覆盖实际支持的屏幕形态、缩放与短高度，在同一实例双向跨断点并继续操作，用状态、对象和几何证据复验。
+[复制完整 prompt 2](skills/rc-ui-style/references/example-prompts.md#prompt-2)。覆盖字体渲染、实际支持的屏幕形态、缩放与短高度，在同一实例双向跨断点并继续操作，用字面、状态、对象和几何证据复验。
 
 ### 3. 往返逻辑与动画连续性
 
 > 使用【https://github.com/JDui/RC-UI-Style-Skill】的审查流程，检查当前目标项目所有适用的 GUI 操作往返、层级衔接、动画连续性与状态竞争，并修复已确认的问题。
 
-[复制完整 prompt 3](skills/rc-ui-style/references/example-prompts.md#prompt-3)。覆盖真实来源、上下文恢复、首末帧、交接、中断、乱序、快速往返与降级。
+[复制完整 prompt 3](skills/rc-ui-style/references/example-prompts.md#prompt-3)。覆盖真实来源、上下文恢复、首末帧、交接、中断、乱序、快速往返、字体加载与动画终态清晰度。
 
 不支持自动发现 skills 的 Agent，可让它先阅读 `skills/rc-ui-style/SKILL.md`。本仓库本身不向个人技能目录安装任何东西。
 
@@ -159,6 +175,7 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 
 - `SKILL.md`：工作入口、风格原则与引用路由。
 - `references/visual-system.md`：配色、材质、圆角、密度与排版。
+- `references/typography.md`：字体、字重与变量轴、中日文混排、平台渲染边界、原生合成和 FNT-01～FNT-16 验收。
 - `references/components.md`：按钮、导航、输入、卡片、状态与布局细节。
 - `references/motion.md`：基础动效节奏与项目例外。
 - `references/motion-v2.md`：2.0 场景连续性、中断、状态与性能验收。
@@ -177,6 +194,8 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 - `references/kiseki-effects.md`：Kiseki 效果目录、证据等级、适用场景与融合矩阵。
 - `references/effects-recipes.md`：增强效果的实现配方、接口、生命周期与降级约定。
 - `assets/rc-ui.css`：可选、局部作用域的 CSS 起始模板。
+- `assets/rc-typography.css`：显式启用的字体与排版基线，映射到目标项目 token 后使用。
+- `assets/typography.html`、`assets/typography.css`、`assets/typography.js`：真实 HTML 字样、明暗与排版对照，无网络字体依赖。
 - `assets/components.html`：无需依赖的组件状态示例，直接用浏览器打开。
 - `assets/rc-effects.css`、`assets/rc-effects.js`：显式启用的增强效果；接入方式见实现配方。
 - `assets/effects.html`：增强效果交互示例，配合基础资产直接使用。
@@ -187,7 +206,8 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 - `assets/viewport3d.html`、`assets/viewport3d.css`、`assets/viewport3d.js`：真实 3D 渲染、相机和对象操作。
 - `assets/reference-media/`：离线示例照片及来源说明。
 - `assets/screenshots/`：参考 HTML 的原始浏览器截图和捕获清单。
-- `assets/screenshots/verification-report.json`：最终配置用例、状态摘要、尺寸路径和源码校验值。
+- `assets/screenshots/verification-report.json`：2.3 历史配置用例、状态摘要、尺寸路径和源码校验值。
+- `assets/screenshots/typography-review.json`：2.4 字体静态检查、修正记录与运行验证限制。
 - `scripts/capture_references.py`：按矩阵生成原始浏览器截图。
 - `scripts/verify_references.py`：多视口布局、同实例双向缩放、折叠尺寸迁移和真实操作检查。
 - `scripts/reference_matrix.json`：32 组代表性视口与 19 个截图场景。
