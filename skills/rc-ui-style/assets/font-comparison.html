@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>简体中文字面对照</title>
+<link rel="stylesheet" href="rc-typography.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #202833; background: white; font: 14px/1.6 system-ui, sans-serif; }
+  main { max-width: 800px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  h2 { margin: 0; padding: 12px 20px; font: 600 16px/24px system-ui, sans-serif; border-bottom: 1px solid #ccd3dc; }
+  .sample { padding: 16px 20px; font-size: 14px; line-height: 1.6; font-synthesis: none; }
+  .reference { font-family: "Noto Sans CJK SC", sans-serif; }
+  .dark { background: #202833; color: #eff3f6; }
+  h3 { margin: 0; font-size: 18px; }
+  p { margin: 6px 0; }
+  small { font-size: 12px; }
+  @media (max-width: 520px) { main { grid-template-columns: 1fr; } }
+</style>
+<main>
+  <section><h2>Noto Sans CJK SC</h2><div class="reference" id="reference"></div></section>
+  <section><h2>HarmonyOS Sans SC</h2><div class="rc-type" id="harmony"></div></section>
+</main>
+<template>
+  <div class="sample">
+    <h3>照片导出设置</h3>
+    <p>调整曝光与锐度，保留暗部纹理。</p>
+    <p>RAW 024 · 1/125 s · ISO 1600</p>
+    <small>辅助信息　影像预览 · Il1 / O0 · 100%</small>
+  </div>
+</template>
+<script>
+  const specimen = document.querySelector('template').content.firstElementChild;
+  for (const column of document.querySelectorAll('section > div')) {
+    for (const theme of ['light', 'dark']) {
+      const sample = specimen.cloneNode(true);
+      sample.classList.add(theme);
+      column.append(sample);
+    }
+  }
+</script>
+</html>

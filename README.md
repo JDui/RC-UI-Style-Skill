@@ -4,6 +4,16 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 
 这是可复制到不同 Agent 工作流的文件型 Skill。2.4 补齐柔和清晰的字体渲染标准，提供可复用排版基线与实际 HTML 对照；保留跨分辨率衔接、操作一致性及 SNS 聊天、资产管理、3D 工作区等八种可运行场景。
 
+## 字体渲染对比
+
+每次 UI 审查都将项目现有方案与 **HarmonyOS Sans** 在同一目标环境下对照。现有方案有可复核的可读性优势且布局稳定时保留；持平、效果较差或缺少对比证据时，采用 HarmonyOS Sans 并核对实际命中的字面。
+
+![简体中文字面对比，左栏为 Noto Sans CJK SC，右栏为 HarmonyOS Sans SC。上下分别为浅色与深色，含标题、正文、数字和小字号辅助信息。](skills/rc-ui-style/assets/screenshots/font-comparison.png)
+
+两栏使用相同的文案、颜色和行高，标题 18 px 粗体、正文 14 px、辅助信息 12 px。图片截自 Linux Chromium 131 的 1280 × 720 视口，DPR 1、页面缩放 100%，按原尺寸裁取。浏览器实际字面记录确认两栏分别使用标注字体的 Regular 和 Bold。可点开原图查看小字，Windows、macOS 和串流终端需在各自环境复验。
+
+[HTML 对照样本](skills/rc-ui-style/assets/font-comparison.html) · [审查与选用规则](skills/rc-ui-style/references/typography.md#字体选择与字形覆盖) · [截图使用的 HarmonyOS 字库](https://github.com/openharmony/resources/tree/0d79cad76b37ba0f3ccb1323c83833c78e0860de/fonts)
+
 ## 2.4 更新
 
 - **字体有明确标准**：新增 [字体渲染规范与 FNT-01～FNT-16](skills/rc-ui-style/references/typography.md)，从真实字面、字重、中日文回退、字号/行高/字距，到对比度、加载、缩放和动画终态逐项验收。
@@ -12,7 +22,7 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 - **实际页面对照**：新增 [字体预览](skills/rc-ui-style/assets/typography.html) 和 [局部字体基线](skills/rc-ui-style/assets/rc-typography.css)，统一现有示例的字体请求与排版规则。对照页支持明暗、字样及排版参数检查，不额外下载字体。
 - **进入审查闭环**：主流程、三个示例 prompt、验收与报告模板均纳入字体证据。支持 Windows 的桌面项目重点检查 Win11、2560×1440 显示器、系统/浏览器 100%，并单列实际可用视口；Linux 截图与 DPR 模拟不能代替该平台实测。
 
-本次 [2.4 检查记录](skills/rc-ui-style/assets/screenshots/typography-review.json) 覆盖源码审阅、脚本语法、本地链接、CSS 括号配对和明确实色组合的对比度计算。独立审查发现的语言继承、预览相对字号、3D 选中态文字对比度问题已修正并完成静态复验。当前环境未完成浏览器渲染、交互和 Windows 实测，也未生成新的截图；因此 2.4 的字体视觉效果及更新后的场景布局保持“未验证”。
+本次 [2.4 检查记录](skills/rc-ui-style/assets/screenshots/typography-review.json) 覆盖源码审阅、脚本语法、本地链接、CSS 括号配对和明确实色组合的对比度计算。独立审查发现的语言继承、预览相对字号、3D 选中态文字对比度问题已修正并完成静态复验。该次检查未完成浏览器渲染、交互和 Windows 实测，也未生成新的截图；因此 2.4 的字体视觉效果及更新后的场景布局保持“未验证”。
 
 ## 2.3 更新
 

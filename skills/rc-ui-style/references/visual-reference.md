@@ -111,7 +111,7 @@ Win11、2560×1440 显示器、系统与浏览器 100% 是支持 Windows 的项�
 
 ## 重新截图与复验
 
-环境需要 Python 3.9+、Python Playwright、Chromium 和完整中文字库。页面使用系统字体，不下载网络字体；建议安装 Noto Sans CJK SC 或目标系统原生中文字体。不同系统和字体版本可能改变换行，截图后仍需目视检查。
+环境需要 Python 3.9+、Python Playwright、Chromium 和完整中文字库。页面使用系统字体，不下载网络字体；验证 RC 基线时安装 HarmonyOS Sans SC，核对实际命中，并单独检查缺字库回退。不同系统和字体版本可能改变换行，截图后仍需目视检查。
 
 首次准备：
 
