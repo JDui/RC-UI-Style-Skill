@@ -2,7 +2,7 @@
 
 RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描边、紧凑对齐，并融合 [Kiseki](https://kiseki.blog/) 的氛围、导航、卡片与内容动效模式。
 
-这是可复制到不同 Agent 工作流的文件型 Skill。2.5 将字体基线切换为 MiSans，并新增 Liquid Glass 3.0 与扫掠动画规范。2.4 补齐柔和清晰的字体渲染标准，提供可复用排版基线与实际 HTML 对照；保留跨分辨率衔接、操作一致性及 SNS 聊天、资产管理、3D 工作区等八种可运行场景。
+这是可复制到不同 Agent 工作流的文件型 Skill。2.5 将字体基线切换为 MiSans，新增 Liquid Glass 3.0 与扫掠动画规范，并将可运行 HTML 范例扩展为按产品任务区分的场景设计库。此前版本的跨分辨率衔接、操作一致性与八种可操作场景继续保留。
 
 ## 字体渲染对比
 
@@ -10,7 +10,7 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 
 历史截图仍展示旧字体对照，不能作为 MiSans 已命中的证据；请使用当前字体预览页在目标环境复验。
 
-两栏使用相同的文案、颜色和行高，标题 18 px 粗体、正文 14 px、辅助信息 12 px。图片截自 Linux Chromium 131 的 1280 × 720 视口，DPR 1、页面缩放 100%，按原尺寸裁取。浏览器实际字面记录确认两栏分别使用标注字体的 Regular 和 Bold。可点开原图查看小字，Windows、macOS 和串流终端需在各自环境复验。
+历史截图来自 Linux Chromium 131 的 1280 × 720 视口、DPR 1；它记录的是旧字体对照，不代表当前 MiSans 页面已完成浏览器截图或真实字体命中验证。请打开当前 HTML，在目标环境检查 Rendered Fonts 与实际字形。
 
 [HTML 对照样本](skills/rc-ui-style/assets/font-comparison.html) · [审查与选用规则](skills/rc-ui-style/references/typography.md#字体选择与字形覆盖) · [MiSans 字体规范](skills/rc-ui-style/references/typography.md#字体选择与字形覆盖)
 
@@ -19,6 +19,7 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 - 字体基线切换为 MiSans，地区字形与代码字体按实际覆盖回退。
 - 新增 Liquid Glass 3.0 分层材质、折射/高光、性能与无障碍降级规范。
 - 新增扫掠动画的单次触发、时长、节流、中断与验收指导。
+- 更新全部可操作 HTML 范例，按图库、SNS、资产管理、3D、工作台和展示首页采用不同材质密度；新增场景总览与统一扫掠事件桥。
 
 ## 2.4 更新
 
@@ -84,9 +85,9 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 
 入口均支持 `theme=light` / `theme=dark`。示例记录与业务状态的作用范围见 [参考说明](skills/rc-ui-style/references/visual-reference.md)。
 
-### 2.3 历史场景截图
+### 历史场景截图（2.3 捕获）
 
-以下场景截图及屏幕形态表来自 2.3 的捕获清单，用于保留布局与任务结构参考。2.4 已调整排版，字体效果应打开当前 HTML 并按 [字体规范](skills/rc-ui-style/references/typography.md) 验收，不将这些旧图视为当前像素结果。
+以下场景截图及屏幕形态表来自 2.3 的捕获清单，用于保留布局与任务结构参考。2.4/2.5 已调整字体与材质，当前视觉效果应打开最新 HTML 并按 [字体规范](skills/rc-ui-style/references/typography.md) 验收，不将这些旧图视为当前像素结果。
 
 ### SNS 聊天
 
