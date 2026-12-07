@@ -7,9 +7,12 @@
   <title>资产管理 · RC UI 参考</title>
   <link rel="stylesheet" href="rc-ui.css">
   <link rel="stylesheet" href="asset-manager.css">
+  <link rel="stylesheet" href="rc-effects.css">
   <script src="asset-manager.js" defer></script>
+  <script src="rc-effects.js" defer></script>
+  <script src="rc-effects-boot.js" defer></script>
 </head>
-<body class="rc-ui asset-app" data-theme="light">
+<body class="rc-ui rc-effects asset-app" data-theme="light" data-effect-profile="restrained" data-performance="normal" data-transparency="standard">
   <script>
     (() => {
       const theme = new URLSearchParams(location.search).get('theme');
@@ -50,12 +53,12 @@
       <div class="am-side-footer"><span><svg class="am-icon" aria-hidden="true"><use href="#am-info"/></svg>示例参数与几何预览</span><p>属性更改仅在本次打开期间保留。</p></div>
     </aside>
     <div class="am-workspace">
-      <header class="am-topbar"><div class="am-breadcrumb"><span>室内场景</span><svg class="am-icon" aria-hidden="true"><use href="#am-chevron"/></svg><span id="asset-breadcrumb">全部资产</span></div><span class="am-local-status"><i aria-hidden="true"></i>本地示例</span></header>
+      <header class="am-topbar rc-liquid-glass" data-rc-sweep><div class="am-breadcrumb"><span>室内场景</span><svg class="am-icon" aria-hidden="true"><use href="#am-chevron"/></svg><span id="asset-breadcrumb">全部资产</span></div><span class="am-local-status"><i aria-hidden="true"></i>本地示例</span></header>
       <div class="am-main-layout">
         <main id="asset-main" class="am-main" tabindex="-1">
           <div class="am-page-heading"><div><h1 id="asset-page-title" tabindex="-1">全部资产</h1><p id="asset-result-count" aria-live="polite">9 个资产</p></div><button id="asset-export" class="rc-button rc-button--primary" type="button" disabled aria-describedby="asset-export-help"><svg class="am-icon" aria-hidden="true"><use href="#am-download"/></svg>导出所选清单</button></div>
           <p id="asset-export-help" class="am-export-help">选择资产后可导出属性清单，不包含源文件。</p>
-          <div class="am-toolbar"><label class="am-field am-search"><span>搜索资产</span><span class="am-search-input"><svg class="am-icon" aria-hidden="true"><use href="#am-search"/></svg><input id="asset-search" class="rc-input" type="search" placeholder="名称或标签" autocomplete="off" spellcheck="false"></span></label><label class="am-field"><span>审核状态</span><select id="asset-status-filter" class="rc-input"><option value="all">全部状态</option><option value="review">待检查</option><option value="approved">已通过</option><option value="changes">需调整</option></select></label><label class="am-field"><span>排序</span><select id="asset-sort" class="rc-input"><option value="default">默认顺序</option><option value="name">按名称排序</option><option value="size">按大小排序</option></select></label></div>
+          <div class="am-toolbar rc-liquid-glass"><label class="am-field am-search"><span>搜索资产</span><span class="am-search-input"><svg class="am-icon" aria-hidden="true"><use href="#am-search"/></svg><input id="asset-search" class="rc-input" type="search" placeholder="名称或标签" autocomplete="off" spellcheck="false"></span></label><label class="am-field"><span>审核状态</span><select id="asset-status-filter" class="rc-input"><option value="all">全部状态</option><option value="review">待检查</option><option value="approved">已通过</option><option value="changes">需调整</option></select></label><label class="am-field"><span>排序</span><select id="asset-sort" class="rc-input"><option value="default">默认顺序</option><option value="name">按名称排序</option><option value="size">按大小排序</option></select></label></div>
           <div class="am-result-tools"><label class="am-select-label"><input id="asset-select-all" type="checkbox"><span>选择当前结果</span></label><span id="asset-selection-count" aria-live="polite">未选择资产</span><button id="asset-clear-selection" class="am-text-button" type="button" hidden>清除选择</button></div>
           <div id="asset-grid" class="am-grid" aria-label="资产列表"></div>
           <div id="asset-empty" class="am-empty" hidden><svg class="am-icon" aria-hidden="true"><use href="#am-search"/></svg><h2>无匹配资产</h2><p>调整分类或状态，或清除搜索。</p><button id="asset-clear-filters" class="rc-button" type="button">清除筛选</button></div>
