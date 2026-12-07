@@ -34,7 +34,7 @@
 
 - 在目标表面添加 `.rc-liquid-glass`，内容层保持清晰；CSS 提供 tint、背景模糊/饱和、方向性边缘高光与阴影。它不实现真实位移折射，真实折射必须另有受控采样管线。
 - 在需要扫掠的表面添加 `data-rc-sweep`。加载 `rc-effects-boot.js` 后，悬停、键盘聚焦或触屏点按会触发一次 780 ms 扫掠。每个表面的普通触发间隔为 1200 ms。重播按钮使用 `data-rc-sweep-replay`，并将 `aria-controls` 指向表面 ID。每次明确重播都从头开始。
-- 减少动效会关闭扫掠并保留静态玻璃。减少透明度、低性能模式或强制颜色会关闭扫掠并使用实色。
+- 减少动效会停止播放。材质样本可通过“高光位置”查看静帧；实现时调用 `RCSweep.seek(surface, 0.5)` 可将反射停在中心，`RCSweep.clear(surface)` 恢复原表面。减少透明度、低性能模式或强制颜色会关闭扫掠并使用实色。
 - 普通页面让 boot 脚本自动初始化一个 `.rc-ui.rc-effects` root。页面需要手动管理生命周期时设置 `data-rc-manual-effects="true"`，再由宿主显式调用 `RCEffects.init(root)`，避免重复初始化。
 
 

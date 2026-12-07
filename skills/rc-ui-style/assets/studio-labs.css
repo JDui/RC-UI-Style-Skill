@@ -253,7 +253,7 @@ html[data-studio] .type-shell .topbar {
   box-shadow: none;
   backdrop-filter: none;
 }
-html[data-studio] .type-shell .topbar::before, html[data-studio] .type-shell .topbar::after,
+html[data-studio] .type-shell .topbar::before, html[data-studio] .type-shell .topbar > .rc-sweep-reflection,
 html[data-studio] .type-shell :is(.brand,.header-links,.eyebrow,.section-index,.status-dot) { display: none; }
 html[data-studio] .type-shell .intro { display: block; padding: 0 0 14px; }
 html[data-studio] .type-shell .intro h1 { margin: 0; }
@@ -318,6 +318,7 @@ html[data-studio-motion="off"] .rc-effects [data-rc-reveal] { opacity: 1 !import
 }
 .glass-stage > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .rc-effects .glass-stage .glass-pane {
+  --rc-sweep-duration: 1450ms;
   position: absolute;
   top: 50%;
   left: 25%;
@@ -333,6 +334,9 @@ html[data-studio-motion="off"] .rc-effects [data-rc-reveal] { opacity: 1 !import
   touch-action: pan-y;
 }
 .glass-pane:active { cursor: grabbing; }
+.rc-effects .glass-stage [data-sweep-active] > .rc-sweep-reflection > .rc-sweep-band {
+  animation-timing-function: linear;
+}
 .rc-effects .glass-pane > canvas {
   position: absolute;
   inset: 0;
@@ -358,21 +362,20 @@ html[data-studio-motion="off"] .rc-effects [data-rc-reveal] { opacity: 1 !import
 }
 .rc-effects .glass-stage .glass-pane[data-material="outline"] { background: transparent; border: 2px solid white; }
 .rc-effects .glass-stage .glass-pane:not([data-material="glass"])::before { display: none; }
-.glass-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.glass-controls label { display: inline-flex; align-items: center; gap: 10px; margin-inline-start: auto; }
-.glass-controls input { width: clamp(78px, 18vw, 220px); margin: 0; accent-color: var(--rc-accent); }
+.glass-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.glass-sliders { display: flex; flex: 1 1 18rem; flex-wrap: wrap; gap: 4px 14px; margin-inline-start: 6px; }
+.glass-sliders label { display: flex; align-items: center; flex: 1 1 8.5rem; gap: 6px; white-space: nowrap; }
+.glass-sliders input { width: 0; min-width: 34px; flex: 1; margin: 0; accent-color: var(--rc-accent); }
 .glass-controls button[aria-pressed="true"] { color: var(--rc-accent); background: var(--rc-accent-soft); border-color: var(--rc-accent); }
 #glass-status:empty, #component-state:empty, .lab-live:empty { display: none; }
 @media (max-width: 480px) {
-  .glass-controls label { flex-basis: 100%; margin: 0; }
-  .glass-controls input { flex: 1; }
+  .glass-sliders { flex-basis: 100%; margin-inline-start: 0; }
 }
 @media (pointer: coarse) { .glass-controls input { min-height: 38px; } }
 @media (forced-colors: active) { .rc-effects .glass-stage .glass-pane { border: 2px solid CanvasText; } }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .rc-effects .glass-stage .glass-pane { background: var(--rc-solid); box-shadow: none; }
-  .rc-effects .glass-stage .glass-pane::before { display: none; }
+  .rc-effects .glass-pane[data-material="glass"]::before { display: block; }
 }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   .rc-effects .glass-stage .glass-pane {

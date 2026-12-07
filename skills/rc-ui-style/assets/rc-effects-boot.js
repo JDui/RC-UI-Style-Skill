@@ -3,7 +3,7 @@
 
   const root = document.body?.matches('.rc-ui.rc-effects')
     ? document.body
-    : document.querySelector('.rc-ui.rc-effects');
+    : document.querySelector('.rc-ui.rc-effects, [data-rc-sweep-root]');
   if (!root) return;
 
   const finePointer = matchMedia('(any-hover: hover) and (any-pointer: fine)');
@@ -16,51 +16,88 @@
   const playing = new Map();
   let lastInput = 'pointer';
 
-  function canPlay(surface) {
+  const layers = new WeakMap();
+  const pinned = new Set();
+
+  function canPaint(surface) {
     if (!(surface instanceof Element) || !surface.isConnected || !surface.matches('[data-rc-sweep]') ||
-        surface.closest('.rc-effects') !== root) return false;
+        surface.closest('.rc-effects') !== root || surface.closest('[hidden]')) return false;
     const material = surface.closest('[data-surface]')?.dataset.surface;
-    const page = document.documentElement.dataset;
-    return (!material || material === 'glass') && backdropSupported &&
-      !document.hidden && page.studioActive !== 'false' && page.studioMotion !== 'off' &&
-      !reducedMotion.matches && !reducedTransparency.matches && !forcedColors.matches &&
-      root.dataset.motion !== 'reduced' && root.dataset.performance !== 'low' &&
-      root.dataset.transparency !== 'reduced' && root.dataset.rcEffectsActive !== 'false' &&
-      (window.RCEffects?.isActive?.(root) !== false);
+    const sampledPhoto = surface.dataset.material === 'glass' && surface.closest('[data-glass-specimen]');
+    return (!material || material === 'glass') && (backdropSupported || sampledPhoto) &&
+      !document.hidden && document.documentElement.dataset.studioActive !== 'false' &&
+      !reducedTransparency.matches && !forcedColors.matches &&
+      root.dataset.performance !== 'low' && root.dataset.transparency !== 'reduced' &&
+      root.dataset.rcEffectsActive !== 'false' && window.RCEffects?.isActive?.(root) !== false;
+  }
+
+  function canPlay(surface) {
+    return canPaint(surface) && !reducedMotion.matches && root.dataset.motion !== 'reduced' &&
+      document.documentElement.dataset.studioMotion !== 'off';
+  }
+
+  function bandFor(surface) {
+    let band = layers.get(surface);
+    if (!band || !surface.contains(band)) {
+      const layer = document.createElement('span');
+      layer.className = 'rc-sweep-reflection';
+      layer.setAttribute('aria-hidden', 'true');
+      band = document.createElement('span');
+      band.className = 'rc-sweep-band';
+      layer.append(band);
+      surface.append(layer);
+      layers.set(surface, band);
+    }
+    return band;
+  }
+
+  function clear(surface) {
+    playing.get(surface)?.();
+    if (pinned.delete(surface)) {
+      surface.removeAttribute('data-sweep-position');
+      surface.style.removeProperty('--rc-sweep-x');
+    }
+  }
+
+  function seek(surface, phase) {
+    if (!canPaint(surface) || !Number.isFinite(phase)) return false;
+    playing.get(surface)?.();
+    bandFor(surface);
+    const progress = Math.max(0, Math.min(1, phase));
+    surface.style.setProperty('--rc-sweep-x', (154 * progress - 77) + '%');
+    surface.setAttribute('data-sweep-position', '');
+    pinned.add(surface);
+    return true;
   }
 
   function play(surface, explicit = false) {
     if (!canPlay(surface)) return false;
     const now = performance.now();
-    if (!explicit && now - (lastSweep.get(surface) ?? -Infinity) < 1200) return false;
+    if (!explicit && (pinned.has(surface) || now - (lastSweep.get(surface) ?? -Infinity) < 1200)) return false;
 
-    const previous = playing.get(surface);
-    if (previous) {
-      previous();
-      // Commit the removal of the previous pseudo-element animation before restarting it.
-      void getComputedStyle(surface, '::after').animationName;
-    }
+    const band = bandFor(surface);
+    const restarting = playing.has(surface);
+    clear(surface);
+    if (restarting) void band.offsetWidth;
     lastSweep.set(surface, now);
     surface.dataset.sweepActive = 'true';
 
-    // A cancelled animation can settle after its replacement has started.
-    // Only the owner of the current run may clear its marker.
     function finish() {
       if (playing.get(surface) !== finish) return;
       clearTimeout(timeout);
       playing.delete(surface);
       surface.removeAttribute('data-sweep-active');
     }
-    const timeout = setTimeout(finish, 1100);
+    // Use the actual band animation so a cancelled replay cannot finish a later pass.
+    const animation = band.getAnimations?.().find(item => item.animationName === 'rc-liquid-sweep');
+    const duration = parseFloat(getComputedStyle(band).animationDuration) * 1000;
+    const timeout = setTimeout(finish, duration + 160);
     playing.set(surface, finish);
-    const reflection = surface.getAnimations?.({ subtree: true }).find(animation =>
-      animation.animationName === 'rc-liquid-sweep' && animation.effect?.target === surface
-    );
-    reflection?.finished.then(finish, finish);
+    animation?.finished.then(finish, finish);
     return true;
   }
 
-  window.RCSweep = Object.freeze({ canPlay, play: surface => play(surface, true) });
+  window.RCSweep = Object.freeze({ canPlay, play: surface => play(surface, true), seek, clear });
 
   root.addEventListener('pointerover', event => {
     if (!finePointer.matches || event.pointerType === 'touch') return;
@@ -89,9 +126,13 @@
     for (const [surface, finish] of playing) {
       if (!canPlay(surface)) finish();
     }
+    for (const surface of pinned) {
+      if (!canPaint(surface)) clear(surface);
+    }
   }
   function stopAll() {
     for (const finish of playing.values()) finish();
+    for (const surface of pinned) clear(surface);
   }
   root.addEventListener('rc:effects-destroy', stopAll);
   document.addEventListener('visibilitychange', cancelUnavailable);
@@ -103,15 +144,15 @@
     attributes: true,
     attributeFilter: ['data-motion', 'data-performance', 'data-transparency', 'data-rc-effects-active', 'data-surface']
   });
-  if (document.documentElement.hasAttribute('data-studio')) {
-    preferences.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-studio-active', 'data-studio-motion']
-    });
-  }
+  preferences.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-studio-active', 'data-studio-motion']
+  });
 
   let effectsApi;
-  if (root.dataset.rcManualEffects !== 'true' && window.RCEffects) effectsApi = window.RCEffects.init(root);
+  if (root.matches('.rc-ui.rc-effects') && root.dataset.rcManualEffects !== 'true' && window.RCEffects) {
+    effectsApi = window.RCEffects.init(root);
+  }
   window.addEventListener('pagehide', event => {
     stopAll();
     if (event.persisted) return;

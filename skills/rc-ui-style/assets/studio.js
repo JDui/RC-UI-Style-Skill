@@ -138,6 +138,26 @@
     ['06-lake','山峰与小屋在湖中的倒影'],
   ];
   const background = document.getElementById('photo-background');
+  const photoGlass = document.getElementById('overview-photo-glass');
+  const photoFeature = photoGlass.closest('[data-rc-sweep-root]');
+  let photoVisible = !('IntersectionObserver' in window);
+  function syncPhotoGlass() {
+    const active = current?.id === 'overview' && photoVisible && !document.hidden && motionOn();
+    const entering = active && photoFeature.dataset.rcEffectsActive !== 'true';
+    photoFeature.dataset.rcEffectsActive = String(active);
+    if (entering && background.lastElementChild?.naturalWidth) window.RCSweep?.play(photoGlass);
+  }
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      photoVisible = entry.intersectionRatio >= .5;
+      syncPhotoGlass();
+    }, {threshold: .5});
+    observer.observe(photoGlass);
+  }
+  const firstPhoto = background.firstElementChild;
+  if (!firstPhoto.complete) {
+    firstPhoto.addEventListener('load',() => window.RCSweep?.play(photoGlass),{once:true});
+  }
   let photoIndex = 0, photoVersion = 0;
   async function stepPhoto(step) {
     photoIndex = (photoIndex + step + photos.length) % photos.length;
@@ -151,6 +171,7 @@
     const prev = background.lastElementChild;
     background.replaceChildren(prev,image);
     document.getElementById('photo-counter').textContent = String(pos+1).padStart(2,'0')+' / 06';
+    window.RCSweep?.play(photoGlass);
     if (motionOn() && image.animate) {
       const animation = image.animate([{opacity:0,transform:'scale(1.035)'},{opacity:1,transform:'scale(1)'}],{duration:510,easing:'cubic-bezier(.2,.7,.2,1)'});
       animation.finished.then(() => prev.remove(),() => prev.remove());
@@ -175,6 +196,7 @@
     btn.title = media.matches ? '跟随系统减少动效设置' : on ? '关闭展示动效' : '打开展示动效';
     if (!on) document.getAnimations?.().forEach(a => {try { a.finish(); } catch { a.cancel(); }});
     frames.forEach(syncFrame);
+    syncPhotoGlass();
     window.dispatchEvent(new Event('studio:motion'));
   }
   document.getElementById('motion-toggle').addEventListener('click',() => {
@@ -194,7 +216,10 @@
     syncTheme();
   });
   media.addEventListener('change',syncMotion);
-  document.addEventListener('visibilitychange',() => frames.forEach(syncFrame));
+  document.addEventListener('visibilitychange',() => {
+    frames.forEach(syncFrame);
+    syncPhotoGlass();
+  });
   function ensureFrame(scene, panel) {
     if (frames.has(scene.file)) return;
     const url = new URL('assets/'+scene.file,location.href);
@@ -248,6 +273,7 @@
     }
     if (focusPanel || focusWasInside) activeTab.focus({preventScroll:true});
     hasMounted = true;
+    syncPhotoGlass();
     window.dispatchEvent(new CustomEvent('studio:scene',{detail:{id:next.id}}));
   }
   function go(id,focusPanel = false) {

@@ -180,39 +180,47 @@
 .rc-effects [data-rc-sweep]:focus-visible { outline: 2px solid var(--rc-accent); outline-offset: 3px; }
 .rc-effects [data-rc-sweep]:focus-within { border-color: var(--rc-accent); }
 .rc-effects [data-rc-sweep] > * { position: relative; z-index: 2; }
-/* The pseudo-element stays inside the rounded pane. Only its painted reflection moves. */
-.rc-effects [data-rc-sweep]::after {
-  content: "";
+/* Move a clipped reflection above the glass texture and below the controls. */
+.rc-effects [data-rc-sweep] {
+  --rc-sweep-opacity: .9;
+  --rc-sweep-duration: 780ms;
+}
+.rc-effects[data-effect-profile="restrained"] [data-rc-sweep] { --rc-sweep-opacity: .56; }
+.rc-effects [data-rc-sweep] > .rc-sweep-reflection {
+  display: none;
   position: absolute;
-  z-index: 1;
   inset: 0;
+  z-index: 1;
+  overflow: hidden;
   border-radius: inherit;
   pointer-events: none;
-  opacity: 0;
-  background-image: linear-gradient(106deg,
-    transparent 40%, rgba(44,69,87,.16) 45%, rgba(205,231,242,.46) 47.5%,
-    rgba(255,255,255,.88) 50%, rgba(255,251,236,.50) 52.5%, transparent 59%);
-  background-size: 200% 100%;
-  background-position: 116% 0;
-  background-repeat: no-repeat;
 }
-.rc-effects [data-rc-sweep] { --rc-sweep-opacity: .82; }
-.rc-effects[data-effect-profile="restrained"] [data-rc-sweep] { --rc-sweep-opacity: .52; }
-.rc-effects [data-rc-sweep][data-sweep-active="true"]::after {
-  animation: rc-liquid-sweep 780ms cubic-bezier(.35,.15,.65,.85) both;
+.rc-effects [data-rc-sweep]:is([data-sweep-active], [data-sweep-position]) > .rc-sweep-reflection {
+  display: block;
+}
+.rc-effects .rc-sweep-band {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(108deg, transparent 27%, rgba(12,42,58,.22) 37%,
+    rgba(159,225,247,.44) 43%, rgba(237,252,255,.88) 48%, #fff 50%,
+    rgba(255,252,227,.82) 52%, rgba(223,244,247,.34) 59%, transparent 70%);
+  transform: translateX(var(--rc-sweep-x, -77%));
+  opacity: var(--rc-sweep-opacity);
+}
+.rc-effects [data-sweep-active] > .rc-sweep-reflection > .rc-sweep-band {
+  animation: rc-liquid-sweep var(--rc-sweep-duration) cubic-bezier(.35,.15,.65,.85) both;
 }
 @keyframes rc-liquid-sweep {
-  0% { opacity: 0; background-position: 116% 0; }
-  15%, 85% { opacity: var(--rc-sweep-opacity); }
-  100% { opacity: 0; background-position: -16% 0; }
+  from { transform: translateX(-77%); }
+  to { transform: translateX(77%); }
 }
 .rc-effects:is([data-surface="outline"], [data-surface="flat"], [data-surface="solid"])
-  :is(.rc-liquid-glass, [data-rc-sweep]):not([data-surface])::after,
-.rc-effects [data-rc-sweep]:is([data-surface="solid"], [data-surface="outline"], [data-surface="flat"])::after,
+  [data-rc-sweep]:not([data-surface]) > .rc-sweep-reflection,
+.rc-effects [data-rc-sweep]:is([data-surface="solid"], [data-surface="outline"], [data-surface="flat"]) > .rc-sweep-reflection,
 .rc-effects:is([data-surface="outline"], [data-surface="flat"], [data-surface="solid"]) .rc-liquid-glass:not([data-surface])::before,
 .rc-effects .rc-liquid-glass:is([data-surface="solid"], [data-surface="outline"], [data-surface="flat"])::before,
 .rc-effects:is([data-performance="low"], [data-transparency="reduced"]) .rc-liquid-glass::before,
-.rc-effects:is([data-performance="low"], [data-transparency="reduced"]) [data-rc-sweep]::after {
+.rc-effects:is([data-performance="low"], [data-transparency="reduced"]) [data-rc-sweep] > .rc-sweep-reflection {
   display: none;
 }
 .rc-effects:is([data-performance="low"], [data-transparency="reduced"]) .rc-liquid-glass {
@@ -222,7 +230,7 @@
   box-shadow: none;
 }
 @media (prefers-reduced-transparency: reduce) {
-  .rc-effects .rc-liquid-glass::before, .rc-effects [data-rc-sweep]::after { display: none; }
+  .rc-effects .rc-liquid-glass::before, .rc-effects [data-rc-sweep] > .rc-sweep-reflection { display: none; }
   .rc-effects .rc-liquid-glass {
     background: var(--rc-solid);
     -webkit-backdrop-filter: none;
@@ -301,7 +309,7 @@
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .rc-effects :is(.rc-surface, .rc-island, .rc-liquid-glass) { background: var(--rc-solid); }
-  .rc-effects .rc-liquid-glass::before, .rc-effects [data-rc-sweep]::after { display: none; }
+  .rc-effects .rc-liquid-glass::before { display: none; }
 }
 .rc-effects[data-performance="low"] :is(.rc-surface, .rc-island, .rc-liquid-glass) {
   background: var(--rc-solid);
@@ -322,14 +330,14 @@
 .rc-effects[data-motion="reduced"] :is([data-rc-tilt], .rc-lift, [data-rc-reveal], .rc-button) { transform: none !important; }
 .rc-effects[data-motion="reduced"] [data-rc-reveal] { opacity: 1 !important; }
 .rc-effects[data-motion="reduced"] .rc-ripple-wave,
-.rc-effects[data-motion="reduced"] [data-rc-sweep]::after,
+.rc-effects[data-motion="reduced"] [data-sweep-active] > .rc-sweep-reflection,
 .rc-effects[data-motion="reduced"] [data-rc-spotlight]::before { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .rc-effects *, .rc-effects *::before, .rc-effects *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .rc-effects :is([data-rc-tilt], .rc-lift, [data-rc-reveal], .rc-button) { transform: none !important; }
   .rc-effects [data-rc-reveal] { opacity: 1 !important; }
   .rc-effects .rc-ripple-wave,
-  .rc-effects [data-rc-sweep]::after,
+  .rc-effects [data-sweep-active] > .rc-sweep-reflection,
   .rc-effects [data-rc-spotlight]::before { display: none; }
 }
 @media (forced-colors: active) {
@@ -337,7 +345,7 @@
   .rc-effects .rc-atmosphere,
   .rc-effects .rc-liquid-glass::before,
   .rc-effects .rc-ripple-wave,
-  .rc-effects [data-rc-sweep]::after,
+  .rc-effects [data-rc-sweep] > .rc-sweep-reflection,
   .rc-effects [data-rc-spotlight]::before { display: none; }
   .rc-effects [data-rc-option][aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -3px; }
 }

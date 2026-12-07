@@ -42,6 +42,10 @@
     .lab [data-rc-slide] { min-height: 134px; }
     .lab .rc-media img { aspect-ratio: 16 / 9; object-fit: contain; background: #f3f4f7; }
     .lab noscript { display: block; padding: 12px; margin-bottom: 18px; border: 1px solid var(--rc-line); }
+    @container rc-lab (min-width: 741px) {
+      .optics-bench > .rc-surface.glass-demo { display: flex; flex-direction: column; }
+      .optics-bench .glass-stage { flex: 1; min-height: clamp(195px, 26vh, 390px); }
+    }
     @container rc-lab (max-width: 800px) {
       .lab .rc-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .lab .rc-span-4 { grid-column: 1 / -1; }
@@ -74,20 +78,13 @@
   </header>
   <noscript>JavaScript 未启用：所有内容与轮播条目仍可阅读，增强控件保持禁用。</noscript>
   <div class="optics-bench">
-    <figure class="optic-figure">
-      <div class="optic-field" id="optic-field">
-        <img class="optic-source" src="reference-media/05-desert.jpg" width="1200" height="795" alt="荒漠中的岩柱与砂岩纹理，用于镜片取样">
-        <button type="button" class="optic-lens" id="optic-lens" aria-label="移动取样镜片" aria-describedby="optic-help">
-          <span class="optic-crop" aria-hidden="true"></span><span class="optic-cross" aria-hidden="true"></span>
-        </button>
-      </div>
-      <figcaption class="optic-console">
-        <span id="optic-help">拖动镜片，或用方向键微调</span>
-        <label for="optic-zoom">倍率 <output id="optic-scale" for="optic-zoom">1.6×</output></label>
-        <input type="range" id="optic-zoom" min="1" max="3" step=".1" value="1.6">
-        <button class="optic-replay" id="optic-replay" type="button">重播镜片移动</button>
-      </figcaption>
-    </figure>
+    <section class="rc-surface glass-demo" data-glass-specimen>
+      <h2>Liquid Glass 3.0 与扫掠高光</h2>
+      <figure class="glass-stage">
+        <img src="reference-media/03-forest.jpg" width="1200" height="799" alt="阳光穿过林间的树干">
+        <div id="glass-pane" class="glass-pane rc-liquid-glass" data-rc-sweep data-material="glass" aria-hidden="true"></div>
+      </figure>
+    </section>
     <section class="rc-surface lab-settings" aria-label="效果设置">
     <h2 class="bench-heading">材质参数</h2>
     <label class="rc-field">表现强度
@@ -132,15 +129,20 @@
     <p class="lab-status" id="filter-status" role="status">显示 8 组效果</p>
   </div>
   <div class="rc-bento" id="tiles">
-    <div class="lab-tile glass-tile" data-kind="material" data-rc-reveal>
-      <section class="rc-surface glass-demo" data-glass-specimen>
-        <h2>Liquid Glass 3.0 与扫掠高光</h2>
-        <figure class="glass-stage">
-          <img src="reference-media/03-forest.jpg" width="1200" height="799" alt="阳光穿过林间的树干">
-          <div id="glass-pane" class="glass-pane rc-liquid-glass" data-rc-sweep data-material="glass" aria-hidden="true"></div>
-        </figure>
-      </section>
-    </div>
+    <figure class="optic-figure lab-tile rc-span-2" data-kind="interaction">
+      <div class="optic-field" id="optic-field">
+        <img class="optic-source" src="reference-media/05-desert.jpg" width="1200" height="795" alt="荒漠中的岩柱与砂岩纹理，用于镜片取样">
+        <button type="button" class="optic-lens" id="optic-lens" aria-label="移动取样镜片" aria-describedby="optic-help">
+          <span class="optic-crop" aria-hidden="true"></span><span class="optic-cross" aria-hidden="true"></span>
+        </button>
+      </div>
+      <figcaption class="optic-console">
+        <span id="optic-help">拖动镜片，或用方向键微调</span>
+        <label for="optic-zoom">倍率 <output id="optic-scale" for="optic-zoom">1.6×</output></label>
+        <input type="range" id="optic-zoom" min="1" max="3" step=".1" value="1.6">
+        <button class="optic-replay" id="optic-replay" type="button">重播镜片移动</button>
+      </figcaption>
+    </figure>
     <div class="lab-tile rc-span-2" data-kind="material" data-rc-reveal>
       <section class="rc-surface rc-edge">
         <h2>过渡时长</h2>

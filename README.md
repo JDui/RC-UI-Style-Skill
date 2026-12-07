@@ -15,7 +15,7 @@ RedialC 的界面设计与审查技能包。用 MiSans、细描边和紧凑的�
 | [图库][gallery] | 搜索照片、切换排序，打开大图后回到原来的位置。 |
 | [聊天][chat] | 在两个会话里分别留下草稿，再切回来继续输入。 |
 | [3D 视窗][viewport] | 旋转相机、选择对象，调整窗口比例后继续操作。 |
-| [效果实验室][effects] | 切换材质和表现强度，触发一次扫光，比较不同表面的反馈。 |
+| [Liquid Glass 3.0 · 扫掠高光][effects] | 拖动高光位置，或切换原图对照。[查看扫光实录][sweep-recording] |
 
 同页还有资产管理、任务队列、项目文件、内容编辑、设置、组件与字体样本。
 
@@ -43,6 +43,7 @@ RedialC 的界面设计与审查技能包。用 MiSans、细描边和紧凑的�
 [gallery]: https://jdui.github.io/RC-UI-Style-Skill/#gallery
 [chat]: https://jdui.github.io/RC-UI-Style-Skill/#chat
 [viewport]: https://jdui.github.io/RC-UI-Style-Skill/#viewport3d
+[sweep-recording]: skills/rc-ui-style/assets/screenshots/glass-sweep.webp
 [effects]: https://jdui.github.io/RC-UI-Style-Skill/#effects
 [folder]: skills/rc-ui-style/
 [skill]: skills/rc-ui-style/SKILL.md

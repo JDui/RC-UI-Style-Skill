@@ -36,8 +36,12 @@
     host.insertAdjacentHTML('beforeend',
       '<div class="glass-controls">' +
         '<button type="button" id="glass-replay" class="rc-button rc-button--primary" data-rc-sweep-replay aria-controls="glass-pane" aria-describedby="glass-status">重播高光</button>' +
+        '<button type="button" id="glass-auto" class="rc-button" aria-controls="glass-pane">暂停演示</button>' +
         '<button type="button" id="glass-compare" class="rc-button" aria-pressed="false">原图对照</button>' +
-        '<label for="glass-position">玻璃位置<input id="glass-position" type="range" min="0" max="100" value="50"></label>' +
+        '<div class="glass-sliders">' +
+          '<label for="glass-phase">高光位置<input id="glass-phase" type="range" min="0" max="100" value="50"></label>' +
+          '<label for="glass-position">玻璃位置<input id="glass-position" type="range" min="0" max="100" value="50"></label>' +
+        '</div>' +
       '</div><p id="glass-status" class="rc-muted" role="status"></p>');
     const pane = host.querySelector('#glass-pane');
     const canvas = document.createElement('canvas');
@@ -45,15 +49,19 @@
     pane.append(canvas);
     const ctx = canvas.getContext('2d');
     const replayButton = host.querySelector('#glass-replay');
+    const autoButton = host.querySelector('#glass-auto');
     const compare = host.querySelector('#glass-compare');
+    const phase = host.querySelector('#glass-phase');
     const position = host.querySelector('#glass-position');
     const status = host.querySelector('#glass-status');
     const highContrast = matchMedia('(forced-colors: active)');
     const backdropAvailable = CSS.supports('backdrop-filter: blur(1px)') ||
       CSS.supports('-webkit-backdrop-filter: blur(1px)');
     let raw = false;
-    let inView = false;
-    let entryObserver;
+    let inView = !('IntersectionObserver' in window);
+    let auto = true;
+    let pinned = false;
+    let nextSweep = 0;
     let queued = 0;
     let drag = null;
 
@@ -104,10 +112,6 @@
           photoWidth * magnification, photoHeight * magnification);
         ctx.restore();
       }
-      if (entryObserver && inView && window.RCSweep?.play(pane)) {
-        entryObserver.disconnect();
-        entryObserver = null;
-      }
     }
 
     function scheduleDraw() {
@@ -116,9 +120,43 @@
       }
     }
 
+    function stopTimer() {
+      clearTimeout(nextSweep);
+      nextSweep = 0;
+    }
+
+    function scheduleNextSweep() {
+      stopTimer();
+      // Each pass has a short rest. Only this visible exhibit repeats.
+      nextSweep = setTimeout(() => {
+        nextSweep = 0;
+        syncPlayback();
+      }, 2350);
+    }
+
+    function syncPlayback() {
+      const sweep = window.RCSweep;
+      const visible = inView && !document.hidden && page.dataset.studioActive !== 'false';
+      if (!visible || raw || phase.disabled) {
+        pinned = !auto;
+        stopTimer();
+        sweep?.clear(pane);
+      } else if (pinned || !sweep?.canPlay(pane)) {
+        stopTimer();
+        sweep?.seek(pane, Number(phase.value) / 100);
+      } else if (auto && !nextSweep && sweep.play(pane)) {
+        scheduleNextSweep();
+      }
+    }
+
+    function updateAutoLabel() {
+      autoButton.textContent = auto && !autoButton.disabled ? '暂停演示' : '继续演示';
+    }
+
     function sync() {
       let mode = body.dataset.surface || 'glass';
       let reason = '';
+      const runtimeAvailable = body.dataset.rcEffectsActive !== 'false' && window.RCEffects?.isActive?.(body) !== false;
       if (highContrast.matches) {
         mode = 'solid';
         reason = '系统高对比度已启用，当前显示实色。';
@@ -128,29 +166,63 @@
       } else if (body.dataset.transparency === 'reduced' || reducedTransparency.matches) {
         mode = 'solid';
         reason = '已减少透明度，当前显示实色。';
-      } else if (!backdropAvailable) {
+      } else if (!backdropAvailable && !ctx) {
         mode = 'solid';
         reason = '此浏览器使用实色材质。';
       } else if (mode !== 'glass') {
         reason = '将表面材质切换为“玻璃”可播放高光。';
-      } else if (body.dataset.rcEffectsActive === 'false') {
+      } else if (!runtimeAvailable) {
         reason = '加载增强后可播放高光。';
       } else if (reduced.matches) {
-        reason = '系统已启用减少动效。';
+        reason = '系统已启用减少动效，可拖动高光位置。';
       } else if (page.dataset.studioMotion === 'off' || body.dataset.motion === 'reduced') {
-        reason = '当前已关闭动效。';
+        reason = '当前已关闭动效，可拖动高光位置。';
       }
       if (raw) reason = '当前显示原图，再按“原图对照”可返回。';
       pane.hidden = raw;
       pane.dataset.material = mode;
       canvas.hidden = mode !== 'glass';
       replayButton.disabled = Boolean(reason) || !window.RCSweep?.canPlay(pane);
+      autoButton.disabled = replayButton.disabled;
+      phase.disabled = raw || mode !== 'glass' || !runtimeAvailable || !window.RCSweep;
       compare.setAttribute('aria-pressed', String(raw));
       position.disabled = raw;
       status.textContent = reason;
+      updateAutoLabel();
       scheduleDraw();
+      syncPlayback();
     }
 
+    autoButton.addEventListener('click', () => {
+      auto = !auto;
+      pinned = !auto;
+      if (pinned) {
+        const moving = pane.getAnimations?.({ subtree: true }).find(a => a.animationName === 'rc-liquid-sweep');
+        const progress = moving?.effect?.getComputedTiming().progress;
+        if (typeof progress === 'number') phase.value = String(Math.round(progress * 100));
+      }
+      updateAutoLabel();
+      syncPlayback();
+    });
+    phase.addEventListener('input', () => {
+      auto = false;
+      pinned = true;
+      updateAutoLabel();
+      syncPlayback();
+    });
+    replayButton.addEventListener('click', () => {
+      // The shared replay handler starts this pass after the click bubbles.
+      pinned = false;
+      if (auto) scheduleNextSweep();
+    });
+    const replayEnd = new MutationObserver(() => {
+      // A one-shot replay while paused returns to the selected frame, even if cancelled.
+      if (!auto && !pinned && !pane.hasAttribute('data-sweep-active')) {
+        pinned = true;
+        syncPlayback();
+      }
+    });
+    replayEnd.observe(pane, { attributes: true, attributeFilter: ['data-sweep-active'] });
     compare.addEventListener('click', () => {
       raw = !raw;
       sync();
@@ -169,13 +241,15 @@
       scheduleDraw();
     });
     pane.addEventListener('lostpointercapture', () => { drag = null; });
-    image.addEventListener('load', scheduleDraw);
+    image.addEventListener('load', () => { scheduleDraw(); syncPlayback(); });
+    image.addEventListener('error', syncPlayback);
     if ('IntersectionObserver' in window) {
-      entryObserver = new IntersectionObserver(entries => {
-        inView = entries[0].intersectionRatio >= .4;
+      const observer = new IntersectionObserver(entries => {
+        inView = entries[entries.length - 1].intersectionRatio >= .15;
         if (inView) scheduleDraw();
-      }, { threshold: .4 });
-      entryObserver.observe(stage);
+        syncPlayback();
+      }, { threshold: .15 });
+      observer.observe(stage);
     }
     if ('ResizeObserver' in window) {
       const observer = new ResizeObserver(scheduleDraw);
@@ -188,7 +262,16 @@
     ] });
     preferences.observe(page, { attributes: true, attributeFilter: ['data-studio-motion','data-studio-active'] });
     for (const query of [reduced, reducedTransparency, highContrast]) query.addEventListener('change', sync);
+    body.addEventListener('rc:effects-destroy', () => {
+      stopTimer();
+      // A synchronous reinitialization replaces the instance before this check.
+      queueMicrotask(sync);
+    });
     document.addEventListener('visibilitychange', sync);
+    window.addEventListener('pagehide', () => {
+      stopTimer();
+      window.RCSweep?.clear(pane);
+    });
     window.addEventListener('pageshow', sync);
     sync();
   }
