@@ -20,7 +20,8 @@
       !reducedTransparency.matches &&
       root.dataset.motion !== 'reduced' &&
       root.dataset.performance !== 'low' &&
-      root.dataset.transparency !== 'reduced';
+      root.dataset.transparency !== 'reduced' &&
+      root.dataset.rcEffectsActive !== 'false';
   }
 
   function stopSweep(element) {
@@ -98,7 +99,7 @@
   });
   preferenceObserver.observe(root, {
     attributes: true,
-    attributeFilter: ['data-motion', 'data-performance', 'data-transparency']
+    attributeFilter: ['data-motion', 'data-performance', 'data-transparency', 'data-rc-effects-active']
   });
 
   let effectsApi = null;
