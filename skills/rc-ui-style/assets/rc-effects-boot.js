@@ -1,0 +1,102 @@
+(() => {
+  'use strict';
+
+  const root = document.body;
+  if (!root || !root.matches('.rc-ui.rc-effects')) return;
+
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const lastSweep = new WeakMap();
+  const cleanupByElement = new WeakMap();
+  const activeElements = new Set();
+
+  function enabled() {
+    return !document.hidden &&
+      !reducedMotion.matches &&
+      root.dataset.motion !== 'reduced' &&
+      root.dataset.performance !== 'low' &&
+      root.dataset.transparency !== 'reduced';
+  }
+
+  function stopSweep(element) {
+    const cleanup = cleanupByElement.get(element);
+    if (cleanup) cleanup();
+  }
+
+  function triggerSweep(element, source) {
+    if (!element || !element.isConnected || !enabled()) return false;
+    if (source === 'pointer' && !finePointer.matches) return false;
+
+    const now = performance.now();
+    const previous = lastSweep.get(element) ?? -Infinity;
+    if (now - previous < 1200) return false;
+
+    stopSweep(element);
+    lastSweep.set(element, now);
+    element.setAttribute('data-sweep-active', 'true');
+
+    let timeoutId = 0;
+    const cleanup = () => {
+      window.clearTimeout(timeoutId);
+      element.removeEventListener('animationend', onAnimationEnd);
+      element.removeEventListener('animationcancel', onAnimationEnd);
+      if (element.getAttribute('data-sweep-active') === 'true') {
+        element.removeAttribute('data-sweep-active');
+      }
+      cleanupByElement.delete(element);
+      activeElements.delete(element);
+    };
+    const onAnimationEnd = event => {
+      if (event.target === element && event.animationName === 'rc-liquid-sweep') cleanup();
+    };
+
+    element.addEventListener('animationend', onAnimationEnd);
+    element.addEventListener('animationcancel', onAnimationEnd);
+    timeoutId = window.setTimeout(cleanup, 1100);
+    cleanupByElement.set(element, cleanup);
+    activeElements.add(element);
+    return true;
+  }
+
+  root.addEventListener('pointerover', event => {
+    if (event.pointerType && event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+    const target = event.target instanceof Element ? event.target.closest('[data-rc-sweep]') : null;
+    if (!target || (event.relatedTarget instanceof Node && target.contains(event.relatedTarget))) return;
+    triggerSweep(target, 'pointer');
+  }, true);
+
+  root.addEventListener('focusin', event => {
+    const target = event.target instanceof Element ? event.target.closest('[data-rc-sweep]') : null;
+    if (target) triggerSweep(target, 'focus');
+  }, true);
+
+  function stopAllSweeps() {
+    for (const element of [...activeElements]) stopSweep(element);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopAllSweeps();
+  });
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) stopAllSweeps();
+  });
+
+  const preferenceObserver = new MutationObserver(() => {
+    if (!enabled()) stopAllSweeps();
+  });
+  preferenceObserver.observe(root, {
+    attributes: true,
+    attributeFilter: ['data-motion', 'data-performance', 'data-transparency']
+  });
+
+  let effectsApi = null;
+  if (root.dataset.rcManualEffects !== 'true' && window.RCEffects) {
+    effectsApi = window.RCEffects.init(root);
+  }
+
+  window.addEventListener('pagehide', () => {
+    stopAllSweeps();
+    effectsApi?.destroy();
+    preferenceObserver.disconnect();
+  }, { once: true });
+})();
