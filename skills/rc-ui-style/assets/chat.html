@@ -7,9 +7,12 @@
   <title>消息 · RC UI 参考</title>
   <link rel="stylesheet" href="rc-ui.css">
   <link rel="stylesheet" href="chat.css">
+  <link rel="stylesheet" href="rc-effects.css">
   <script src="chat.js" defer></script>
+  <script src="rc-effects.js" defer></script>
+  <script src="rc-effects-boot.js" defer></script>
 </head>
-<body class="rc-ui chat-app" data-theme="light" data-mobile-pane="conversation" data-profile-closed="false">
+<body class="rc-ui rc-effects chat-app" data-theme="light" data-mobile-pane="conversation" data-profile-closed="false" data-effect-profile="expressive" data-performance="normal" data-transparency="standard">
   <script>
     (() => {
       const theme = new URLSearchParams(location.search).get('theme');
@@ -31,7 +34,7 @@
   </svg>
   <a class="chat-skip" href="#message-input">跳到消息输入</a>
   <div class="chat-shell">
-    <header class="chat-app-header">
+    <header class="chat-app-header rc-liquid-glass" data-rc-sweep>
       <div class="chat-brand"><span class="chat-brand-mark" aria-hidden="true">RC</span><strong>消息</strong><span class="chat-example-label">本地示例</span></div>
       <div class="chat-header-actions"><a class="chat-icon-button" href="workbench.html" aria-label="打开工作台" title="打开工作台"><svg class="chat-icon" aria-hidden="true"><use href="#chat-icon-folder"/></svg></a><button id="chat-theme" class="chat-icon-button" type="button" aria-label="切换为深色"><svg class="chat-icon" aria-hidden="true"><use href="#chat-icon-moon"/></svg></button></div>
     </header>
@@ -55,7 +58,7 @@
         <div id="chat-messages" class="chat-messages" tabindex="0" aria-label="消息记录">
           <div id="chat-threads" class="chat-threads"></div>
         </div>
-        <form id="message-form" class="message-composer">
+        <form id="message-form" class="message-composer rc-liquid-glass" data-rc-sweep>
           <div class="composer-label"><label for="message-input">消息</label><span>仅添加到本地会话</span></div>
           <textarea id="message-input" rows="2" maxlength="2000" placeholder="输入消息" aria-describedby="message-help chat-send-status"></textarea>
           <div class="composer-footer"><p id="message-help">Enter 发送，Shift + Enter 换行</p><span id="message-length" class="message-length">0 / 2000</span><button id="send-message" class="rc-button rc-button--primary" type="submit" disabled><svg class="chat-icon" aria-hidden="true"><use href="#chat-icon-send"/></svg>发送</button></div>
