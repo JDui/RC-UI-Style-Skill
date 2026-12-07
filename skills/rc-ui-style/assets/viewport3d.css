@@ -220,7 +220,6 @@
   border-radius: 0;
   border-top: 0;
   border-inline: 0;
-  background: var(--studio-panel);
 }
 .studio-app .viewport-presets.rc-liquid-glass,
 .studio-app .viewport-zoom.rc-liquid-glass,
