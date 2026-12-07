@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>RC UI · 组件示例</title>
   <link rel="stylesheet" href="rc-ui.css">
+  <link rel="stylesheet" href="rc-effects.css">
+  <script src="rc-effects.js" defer></script>
+  <script src="rc-effects-boot.js" defer></script>
   <style>
     .rc-ui { margin: 0; min-height: 100vh; padding: 24px; }
     .rc-ui .demo-wrap { max-width: 1000px; margin: auto; }
@@ -18,7 +21,7 @@
     @media (max-width: 640px) { .rc-ui { padding: 12px; } .rc-ui .demo-columns { grid-template-columns: 1fr; } }
   </style>
 </head>
-<body class="rc-ui" data-theme="light">
+<body class="rc-ui rc-effects" data-theme="light" data-effect-profile="expressive" data-performance="normal" data-transparency="standard">
 <main class="demo-wrap rc-stack">
   <header class="rc-row demo-toolbar">
     <div><h1>RC UI · 组件示例</h1><p class="rc-muted">本地示例。无网络请求或文件操作。</p></div>
@@ -60,6 +63,12 @@
       <p class="rc-muted">支持主题与性能切换；通过系统设置测试减少动效。</p>
     </section>
   </div>
+  <section class="rc-card rc-liquid-glass rc-stack" data-rc-sweep>
+    <h2>Liquid Glass 3.0 与扫掠高光</h2>
+    <p>玻璃只作用于表面；文字、控件与媒体保持清晰。鼠标悬停或键盘聚焦此面板可触发一次扫掠。</p>
+    <div class="rc-row"><span class="rc-badge">16–24px blur</span><span class="rc-badge">135–175% saturation</span><span class="rc-badge">780ms sweep</span></div>
+    <button class="rc-button rc-button--primary" type="button">表面操作示例</button>
+  </section>
 </main>
 <script>
 (() => {
