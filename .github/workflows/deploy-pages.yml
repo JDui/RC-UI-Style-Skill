@@ -7,6 +7,7 @@ on:
     paths:
       - "skills/rc-ui-style/**"
       - ".github/workflows/deploy-pages.yml"
+      - ".github/scripts/prepare-pages.py"
   workflow_dispatch:
 
 permissions:
@@ -33,10 +34,13 @@ jobs:
         with:
           enablement: true
 
+      - name: Prepare versioned showroom assets
+        run: python3 .github/scripts/prepare-pages.py skills/rc-ui-style "$RUNNER_TEMP/rc-ui-showcase" "$GITHUB_SHA"
+
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: skills/rc-ui-style
+          path: ${{ runner.temp }}/rc-ui-showcase
 
       - name: Deploy to GitHub Pages
         id: deployment

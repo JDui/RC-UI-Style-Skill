@@ -9,6 +9,7 @@
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   const mobile = matchMedia('(max-width:700px)');
   const origin = location.origin === 'null' ? '*' : location.origin;
+  const release = new URL(document.currentScript.src).searchParams.get('v');
   const frames = new Map();
   let current = null;
   let transition = null;
@@ -201,6 +202,7 @@
     if (!hasMounted) for (const key of ['theme','collection','conversation','view']) {
       if (initialParams.has(key)) url.searchParams.set(key,initialParams.get(key));
     }
+    if (release) url.searchParams.set('v',release);
     url.searchParams.set('studio','1');
     url.searchParams.set('scene',scene.id);
     url.searchParams.set('motion',motionOn() ? 'on' : 'off');
