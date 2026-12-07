@@ -67,6 +67,10 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 
 新增 [场景设计总览](skills/rc-ui-style/assets/scenarios.html)：以统一的 MiSans 基线展示图库、SNS、资产管理、3D 工作区、任务工作台与展示首页六种不同设计策略。每张预览卡都链接到可实际操作的独立范例。
 
+### 在线预览
+
+仓库已配置 GitHub Pages 工作流，发布目录为 `skills/rc-ui-style/`，入口为 `skills/rc-ui-style/index.html`。首次启用需在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**；启用后由 Actions 自动发布，后续 `skills/rc-ui-style/` 的更新会自动部署。
+
 完整下载仓库后，本地打开下表对应 HTML，并保留配套 CSS、JavaScript 和素材。页面不需要构建或联网；GitHub 文件页只展示源码。
 
 | 场景 | 本地入口参数 | 可以实际操作 |
