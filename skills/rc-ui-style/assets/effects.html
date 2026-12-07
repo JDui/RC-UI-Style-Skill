@@ -63,7 +63,7 @@
     }
   </style>
 </head>
-<body class="rc-ui rc-effects" data-theme="light" data-effect-profile="expressive" data-surface="glass" data-performance="normal" data-motion="system" data-atmosphere="off">
+<body class="rc-ui rc-effects" data-theme="light" data-effect-profile="expressive" data-surface="glass" data-performance="normal" data-motion="system" data-atmosphere="off" data-transparency="standard" data-rc-manual-effects="true">
 <main class="lab rc-scene" id="lab">
   <div class="rc-atmosphere" aria-hidden="true"></div>
   <header class="lab-header">
@@ -209,12 +209,26 @@
         </label>
       </section>
     </div>
+    <div class="lab-tile rc-span-2" data-kind="material" data-rc-reveal>
+      <section class="rc-surface rc-liquid-glass" data-rc-sweep>
+        <span class="lab-number">08 / LIQUID GLASS 3.0</span>
+        <h2>液态玻璃与扫掠高光</h2>
+        <p class="lab-copy">悬停或用键盘聚焦这块表面，观察一次性的方向性反射。内容层保持锐利，扫掠不会代替加载状态。</p>
+        <div class="lab-swatch-row" aria-label="液态玻璃参数">
+          <div class="lab-swatch"><strong>22 px</strong><span>背景模糊</span></div>
+          <div class="lab-swatch"><strong>165%</strong><span>色彩饱和</span></div>
+          <div class="lab-swatch"><strong>780 ms</strong><span>单次扫掠</span></div>
+        </div>
+        <p class="lab-status">低性能、减少透明度或减少动效时自动回退为实色表面。</p>
+      </section>
+    </div>
   </div>
   <footer class="lab-footer">
     <p class="lab-status" id="mode-status" role="status">离线示例；未连接业务服务。</p>
     <div class="rc-row">
       <button type="button" class="rc-button" id="runtime-toggle" disabled>卸载增强</button>
       <button type="button" class="rc-button" id="runtime-reinit" disabled>重新初始化</button>
+      <a href="scenarios.html">场景设计总览</a>
       <a href="components.html">基础组件示例</a>
       <a href="../references/kiseki-effects.md">效果与来源目录</a>
       <a href="../references/effects-recipes.md">接入配方</a>
@@ -223,6 +237,7 @@
   </footer>
 </main>
 <script src="rc-effects.js"></script>
+<script src="rc-effects-boot.js"></script>
 <script>
 (() => {
   if (!window.RCEffects) return;
