@@ -208,12 +208,10 @@
   border-radius: 0;
   border-top: 0;
   border-inline: 0;
-  background: var(--am-page);
 }
 .asset-app .am-toolbar.rc-liquid-glass {
   padding: 13px;
   border-radius: 14px;
-  background: var(--am-page);
 }
 .asset-app[data-performance="low"] .am-toolbar.rc-liquid-glass {
   background: var(--rc-solid);
