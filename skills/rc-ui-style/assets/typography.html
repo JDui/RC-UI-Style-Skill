@@ -7,9 +7,12 @@
   <title>字体与阅读 · RC UI</title>
   <link rel="stylesheet" href="rc-typography.css">
   <link rel="stylesheet" href="typography.css">
+  <link rel="stylesheet" href="rc-effects.css">
   <script src="typography.js" defer></script>
+  <script src="rc-effects.js" defer></script>
+  <script src="rc-effects-boot.js" defer></script>
 </head>
-<body class="rc-type typography-app" data-theme="light">
+<body class="rc-ui rc-effects rc-type typography-app" data-theme="light" data-effect-profile="restrained" data-performance="normal" data-transparency="standard">
   <script>
     (() => {
       const requested = new URLSearchParams(location.search).get('theme');
@@ -18,7 +21,7 @@
   </script>
   <a href="#main" class="skip-link">跳转到字样</a>
   <div class="type-shell">
-    <header class="topbar">
+    <header class="topbar rc-liquid-glass" data-rc-sweep>
       <a class="brand" href="reference.html"><span class="brand-mark" aria-hidden="true">RC</span><span>UI 字体规范</span></a>
       <nav class="header-links" aria-label="参考页面"><a href="reference.html">图库</a><a href="chat.html">聊天</a><a href="workbench.html">工作台</a></nav>
       <fieldset class="theme-control"><legend class="sr-only">页面主题</legend><label><input type="radio" name="theme" value="light" checked><span>浅色</span></label><label><input type="radio" name="theme" value="dark"><span>深色</span></label></fieldset>
