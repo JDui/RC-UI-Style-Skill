@@ -8,9 +8,7 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 
 每次 UI 审查都将项目现有方案与 **MiSans** 在同一目标环境下对照。现有方案有可复核的可读性优势且布局稳定时保留；持平、效果较差或缺少对比证据时，采用 MiSans 并核对实际命中的字面。
 
-历史截图仍展示旧字体对照，不能作为 MiSans 已命中的证据；请使用当前字体预览页在目标环境复验。
-
-历史截图来自 Linux Chromium 131 的 1280 × 720 视口、DPR 1；它记录的是旧字体对照，不代表当前 MiSans 页面已完成浏览器截图或真实字体命中验证。请打开当前 HTML，在目标环境检查 Rendered Fonts 与实际字形。
+历史截图来自 Linux Chromium 131 的 1280 × 720 视口、DPR 1，记录的是旧字体对照；它不能证明当前 MiSans 页面已完成浏览器截图或真实字体命中验证。请打开当前 HTML，在目标环境检查 Rendered Fonts 与实际字形。
 
 [HTML 对照样本](skills/rc-ui-style/assets/font-comparison.html) · [审查与选用规则](skills/rc-ui-style/references/typography.md#字体选择与字形覆盖) · [MiSans 字体规范](skills/rc-ui-style/references/typography.md#字体选择与字形覆盖)
 
