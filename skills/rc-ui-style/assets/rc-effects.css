@@ -308,6 +308,7 @@
 .rc-effects[data-motion="reduced"] :is([data-rc-tilt], .rc-lift, [data-rc-reveal], .rc-button) { transform: none !important; }
 .rc-effects[data-motion="reduced"] [data-rc-reveal] { opacity: 1 !important; }
 .rc-effects[data-motion="reduced"] .rc-ripple-wave,
+.rc-effects[data-motion="reduced"] [data-rc-sweep]::after,
 .rc-effects[data-motion="reduced"] [data-rc-spotlight]::before { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .rc-effects *, .rc-effects *::before, .rc-effects *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
@@ -321,6 +322,7 @@
   .rc-effects :is(.rc-surface, .rc-island, .rc-edge, .rc-liquid-glass) { background: Canvas; border: 1px solid CanvasText; box-shadow: none; backdrop-filter: none; }
   .rc-effects .rc-atmosphere,
   .rc-effects .rc-ripple-wave,
+  .rc-effects [data-rc-sweep]::after,
   .rc-effects [data-rc-spotlight]::before { display: none; }
   .rc-effects [data-rc-option][aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -3px; }
 }
