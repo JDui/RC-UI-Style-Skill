@@ -203,3 +203,18 @@
   .asset-app .am-card-check input { width:18px; height:18px; }
 }
 @media (prefers-reduced-motion:reduce) { .asset-app * { scroll-behavior:auto !important; transition:none !important; animation:none !important; } }
+
+.asset-app .am-topbar.rc-liquid-glass {
+  border-radius: 0;
+  border-top: 0;
+  border-inline: 0;
+  background: var(--am-page);
+}
+.asset-app .am-toolbar.rc-liquid-glass {
+  padding: 13px;
+  border-radius: 14px;
+  background: var(--am-page);
+}
+.asset-app[data-performance="low"] .am-toolbar.rc-liquid-glass {
+  background: var(--rc-solid);
+}
