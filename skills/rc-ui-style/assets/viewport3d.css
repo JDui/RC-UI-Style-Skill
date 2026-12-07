@@ -212,3 +212,27 @@
   .studio-app .pointer-help { display:none; }.studio-app .touch-help { display:inline; }
 }
 @media (prefers-reduced-motion:reduce) { .studio-app *, .studio-app *::before, .studio-app *::after { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
+
+.studio-app .studio-viewport-toolbar.rc-liquid-glass {
+  --rc-line: var(--studio-border);
+  --rc-solid: var(--studio-panel);
+  --rc-shadow: 0 8px 24px rgba(0,0,0,.2);
+  border-radius: 0;
+  border-top: 0;
+  border-inline: 0;
+  background: var(--studio-panel);
+}
+.studio-app .viewport-presets.rc-liquid-glass,
+.studio-app .viewport-zoom.rc-liquid-glass,
+.studio-app #viewport-selection.rc-liquid-glass {
+  --rc-line: rgba(143,169,192,.24);
+  --rc-solid: #101a27;
+  --rc-shadow: 0 8px 22px rgba(0,0,0,.2);
+  border-radius: 10px;
+  color: var(--studio-text);
+  background: rgba(16,26,39,.72);
+}
+.studio-app[data-theme="light"] :is(.viewport-presets.rc-liquid-glass, .viewport-zoom.rc-liquid-glass, #viewport-selection.rc-liquid-glass) {
+  --rc-solid: rgba(249,251,254,.96);
+  color: var(--studio-text);
+}
