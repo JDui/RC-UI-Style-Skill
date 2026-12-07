@@ -255,6 +255,7 @@
   let cardCount = 0;
   for (const control of document.querySelectorAll('button[disabled], select[disabled], input[disabled]')) control.disabled = false;
   api = window.RCEffects.init(root);
+  root.dataset.rcEffectsActive = 'true';
   const accents = {
     blue: { light: ['#1765ca', 'rgba(23,101,202,.1)', '#fff'], dark: ['#77d2ff', 'rgba(119,210,255,.12)', '#0b1018'] },
     rose: { light: ['#a22c61', 'rgba(162,44,97,.1)', '#fff'], dark: ['#f6a8ce', 'rgba(246,168,206,.12)', '#24121c'] },
@@ -310,6 +311,7 @@
     if (api) {
       api.destroy();
       api = null;
+      root.dataset.rcEffectsActive = 'false';
       for (const tile of tiles) tile.hidden = false;
       document.getElementById('filter-status').textContent = `显示 ${tiles.length} 组效果`;
       for (const control of runtimeControls) control.disabled = true;
@@ -319,6 +321,7 @@
     } else {
       for (const control of runtimeControls) control.disabled = false;
       api = window.RCEffects.init(root);
+      root.dataset.rcEffectsActive = 'true';
       applyCurrentFilter();
       toggle.textContent = '卸载增强';
     }
@@ -327,6 +330,7 @@
   document.getElementById('runtime-reinit').addEventListener('click', () => {
     for (const control of runtimeControls) control.disabled = false;
     api = window.RCEffects.init(root);
+    root.dataset.rcEffectsActive = 'true';
     applyCurrentFilter();
     toggle.textContent = '卸载增强';
     updateStatus();
