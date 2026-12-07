@@ -29,6 +29,14 @@
 
 可单独在 `.rc-surface` 上选择 `data-surface` 材质。实际叠底与对比度仍须按目标项目检查，示例参数不是所有图片背景都适用的保证。
 
+## Liquid Glass 3.0 与扫掠触发
+
+- 在目标表面添加 `.rc-liquid-glass`，内容层保持清晰；CSS 提供 tint、背景模糊/饱和、方向性边缘高光与阴影。它不实现真实位移折射，真实折射必须另有受控采样管线。
+- 在需要扫掠的表面添加 `data-rc-sweep`。加载 `rc-effects-boot.js` 后，鼠标/笔悬停进入或键盘焦点进入会触发单次 780ms 反射带；每个元素 1200ms 内最多触发一次，不排队。
+- 触摸不触发 hover 扫掠；键盘焦点有独立触发。系统减少动效/透明度、根属性 `data-motion="reduced"`、`data-transparency="reduced"` 或低性能模式会停止扫掠并将玻璃降级。
+- 普通页面让 boot 脚本自动初始化一个 `.rc-ui.rc-effects` root。页面需要手动管理生命周期时设置 `data-rc-manual-effects="true"`，再由宿主显式调用 `RCEffects.init(root)`，避免重复初始化。
+
+
 ## 完整最小示例
 
 将下列 HTML 放在本包 `assets/` 内，与三个资产文件相邻即可运行。示例保留无 JS 时的正文与全部轮播项；示例没有网络请求、文件操作或真实播放器。
