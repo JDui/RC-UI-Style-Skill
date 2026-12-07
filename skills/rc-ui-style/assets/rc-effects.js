@@ -438,7 +438,10 @@
         dead = true;
         generation++;
         disposeBindings();
-        if (instances.get(root) === api) instances.delete(root);
+        if (instances.get(root) === api) {
+          instances.delete(root);
+          root.dispatchEvent(new win.Event('rc:effects-destroy'));
+        }
       },
       setTheme
     };
@@ -447,5 +450,5 @@
     return api;
   }
 
-  window.RCEffects = Object.freeze({ init });
+  window.RCEffects = Object.freeze({ init, isActive: root => instances.has(root) });
 })();

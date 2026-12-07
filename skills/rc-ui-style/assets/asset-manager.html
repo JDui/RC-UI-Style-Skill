@@ -42,30 +42,30 @@
   <a class="am-skip" href="#asset-main">跳到主要内容</a>
   <div class="am-shell">
     <aside class="am-sidebar" aria-label="资产目录">
-      <div class="am-brand"><span class="am-mark" aria-hidden="true">RC</span><div><strong>资产管理</strong><span>本地示例库</span></div><button id="asset-theme" class="am-icon-button" type="button" aria-label="切换为深色"><svg class="am-icon" aria-hidden="true"><use href="#am-moon"/></svg></button></div>
+      <div class="am-brand"><span class="am-mark" aria-hidden="true">RC</span><div><strong>资产管理</strong></div><button id="asset-theme" class="am-icon-button" type="button" aria-label="切换为深色"><svg class="am-icon" aria-hidden="true"><use href="#am-moon"/></svg></button></div>
       <details id="asset-directory" class="am-directory" open>
         <summary id="asset-directory-toggle"><svg class="am-icon" aria-hidden="true"><use href="#am-folder"/></svg><span id="asset-directory-label">全部资产</span><svg class="am-icon am-down" aria-hidden="true"><use href="#am-chevron"/></svg></summary>
-        <div class="am-directory-body"><p class="am-section-label">场景项目</p><nav aria-label="资产分类">
+        <div class="am-directory-body"><nav aria-label="资产分类">
           <button type="button" data-asset-folder="all" aria-current="page"><svg class="am-icon" aria-hidden="true"><use href="#am-grid"/></svg><span>全部资产</span><span data-folder-count="all">9</span></button>
           <button type="button" data-asset-folder="model"><svg class="am-icon" aria-hidden="true"><use href="#am-cube"/></svg><span>模型</span><span data-folder-count="model">3</span></button>
           <button type="button" data-asset-folder="material"><svg class="am-icon" aria-hidden="true"><use href="#am-material"/></svg><span>材质</span><span data-folder-count="material">3</span></button>
           <button type="button" data-asset-folder="texture"><svg class="am-icon" aria-hidden="true"><use href="#am-texture"/></svg><span>纹理</span><span data-folder-count="texture">3</span></button>
           <button type="button" data-asset-folder="review" class="am-review-nav"><svg class="am-icon" aria-hidden="true"><use href="#am-review"/></svg><span>待检查</span><span data-folder-count="review">3</span></button>
-        </nav><div class="am-project-card"><span class="am-project-symbol"><svg class="am-icon" aria-hidden="true"><use href="#am-folder"/></svg></span><div><strong>室内场景</strong><span>模型 · 材质 · 纹理</span></div></div></div>
+        </nav><div class="am-project-card"><span class="am-project-symbol"><svg class="am-icon" aria-hidden="true"><use href="#am-folder"/></svg></span><div><strong>室内场景</strong></div></div></div>
       </details>
-      <div class="am-side-footer"><span><svg class="am-icon" aria-hidden="true"><use href="#am-info"/></svg>示例参数与几何预览</span><p>属性更改仅在本次打开期间保留。</p></div>
+      <div class="am-side-footer"><p>属性更改仅在本次打开期间保留。</p></div>
     </aside>
     <div class="am-workspace">
-      <header class="am-topbar rc-liquid-glass" data-rc-sweep><div class="am-breadcrumb"><span>室内场景</span><svg class="am-icon" aria-hidden="true"><use href="#am-chevron"/></svg><span id="asset-breadcrumb">全部资产</span></div><span class="am-local-status"><i aria-hidden="true"></i>本地示例</span></header>
+      <header class="am-topbar rc-liquid-glass" data-rc-sweep><div class="am-breadcrumb"><span>室内场景</span><svg class="am-icon" aria-hidden="true"><use href="#am-chevron"/></svg><span id="asset-breadcrumb">全部资产</span></div></header>
       <div class="am-main-layout">
         <main id="asset-main" class="am-main" tabindex="-1">
           <div class="am-page-heading"><div><h1 id="asset-page-title" tabindex="-1">全部资产</h1><p id="asset-result-count" aria-live="polite">9 个资产</p></div><button id="asset-export" class="rc-button rc-button--primary" type="button" disabled aria-describedby="asset-export-help"><svg class="am-icon" aria-hidden="true"><use href="#am-download"/></svg>导出所选清单</button></div>
-          <p id="asset-export-help" class="am-export-help">选择资产后可导出属性清单，不包含源文件。</p>
+          <p id="asset-export-help" class="am-export-help">仅导出所选资产的属性。</p>
           <div class="am-toolbar rc-liquid-glass"><label class="am-field am-search"><span>搜索资产</span><span class="am-search-input"><svg class="am-icon" aria-hidden="true"><use href="#am-search"/></svg><input id="asset-search" class="rc-input" type="search" placeholder="名称或标签" autocomplete="off" spellcheck="false"></span></label><label class="am-field"><span>审核状态</span><select id="asset-status-filter" class="rc-input"><option value="all">全部状态</option><option value="review">待检查</option><option value="approved">已通过</option><option value="changes">需调整</option></select></label><label class="am-field"><span>排序</span><select id="asset-sort" class="rc-input"><option value="default">默认顺序</option><option value="name">按名称排序</option><option value="size">按大小排序</option></select></label></div>
           <div class="am-result-tools"><label class="am-select-label"><input id="asset-select-all" type="checkbox"><span>选择当前结果</span></label><span id="asset-selection-count" aria-live="polite">未选择资产</span><button id="asset-clear-selection" class="am-text-button" type="button" hidden>清除选择</button></div>
           <div id="asset-grid" class="am-grid" aria-label="资产列表"></div>
           <div id="asset-empty" class="am-empty" hidden><svg class="am-icon" aria-hidden="true"><use href="#am-search"/></svg><h2>无匹配资产</h2><p>调整分类或状态，或清除搜索。</p><button id="asset-clear-filters" class="rc-button" type="button">清除筛选</button></div>
-          <p class="am-data-note">预览为页面绘制的几何示意；大小、版本与依赖为示例记录。</p>
+          <p class="am-data-note">预览与属性均为示例数据。</p>
         </main>
         <aside id="asset-inspector" class="am-inspector" aria-labelledby="asset-inspector-heading">
           <div class="am-inspector-heading"><h2 id="asset-inspector-heading">资产检查器</h2><svg class="am-icon" aria-hidden="true"><use href="#am-info"/></svg></div>
@@ -76,7 +76,6 @@
           <section class="am-inspector-section"><h4>标签</h4><div id="asset-inspector-tags" class="am-tags"></div></section>
           <section class="am-inspector-section"><h4>依赖</h4><ul id="asset-inspector-dependencies" class="am-dependencies"></ul></section>
           <button id="asset-inspect-button" class="rc-button" type="button"><svg class="am-icon" aria-hidden="true"><use href="#am-tag"/></svg>编辑属性</button>
-          <p class="am-inspector-hint">修改审核状态、标签和备注。更改不影响磁盘文件。</p>
         </aside>
       </div>
     </div>
@@ -84,8 +83,8 @@
   <dialog id="asset-detail-dialog" class="am-dialog" aria-labelledby="asset-detail-title">
     <header class="am-dialog-heading"><div><span id="asset-detail-kind" class="am-section-label">资产属性</span><h2 id="asset-detail-title">资产属性</h2></div><button id="asset-detail-close" class="am-icon-button" type="button" aria-label="关闭资产属性"><svg class="am-icon" aria-hidden="true"><use href="#am-close"/></svg></button></header>
     <div class="am-dialog-body"><div class="am-detail-overview"><div id="asset-detail-preview" class="am-detail-preview"></div><div><p id="asset-detail-file" class="am-file-path"></p><dl id="asset-detail-facts" class="am-facts"></dl></div></div>
-      <section class="am-detail-dependencies" aria-labelledby="asset-detail-dependencies-heading"><h3 id="asset-detail-dependencies-heading">依赖（示例）</h3><ul id="asset-detail-dependencies" class="am-dependencies"></ul></section>
-      <form id="asset-properties-form"><label class="am-field"><span>审核状态</span><select id="asset-review-state" class="rc-input"><option value="review">待检查</option><option value="approved">已通过</option><option value="changes">需调整</option></select></label><label class="am-field"><span>标签</span><input id="asset-tags" class="rc-input" type="text" maxlength="120" aria-describedby="asset-tags-help"><span id="asset-tags-help" class="am-help">使用逗号分隔，最多 120 个字符。</span></label><label class="am-field"><span>备注</span><textarea id="asset-notes" class="rc-input" rows="4" maxlength="400" aria-describedby="asset-notes-help"></textarea><span id="asset-notes-help" class="am-help">最多 400 个字符，仅保留在本次页面。</span></label></form>
+      <section class="am-detail-dependencies" aria-labelledby="asset-detail-dependencies-heading"><h3 id="asset-detail-dependencies-heading">依赖</h3><ul id="asset-detail-dependencies" class="am-dependencies"></ul></section>
+      <form id="asset-properties-form"><label class="am-field"><span>审核状态</span><select id="asset-review-state" class="rc-input"><option value="review">待检查</option><option value="approved">已通过</option><option value="changes">需调整</option></select></label><label class="am-field"><span>标签</span><input id="asset-tags" class="rc-input" type="text" maxlength="120" aria-describedby="asset-tags-help"><span id="asset-tags-help" class="am-help">使用逗号分隔，最多 120 个字符。</span></label><label class="am-field"><span>备注</span><textarea id="asset-notes" class="rc-input" rows="4" maxlength="400" aria-describedby="asset-notes-help"></textarea><span id="asset-notes-help" class="am-help">最多 400 个字符。</span></label></form>
       <p id="asset-save-status" class="am-save-status" role="status" aria-live="polite">属性仅在本次打开期间保留。</p>
     </div>
     <footer class="am-dialog-footer"><span id="asset-draft-state">无未保存更改</span><div><button id="asset-reset" class="rc-button" type="button" disabled>还原更改</button><button id="asset-save" class="rc-button rc-button--primary" type="submit" form="asset-properties-form"><svg class="am-icon" aria-hidden="true"><use href="#am-check"/></svg>保存属性</button></div></footer>

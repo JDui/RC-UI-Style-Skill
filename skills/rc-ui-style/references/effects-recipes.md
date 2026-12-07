@@ -21,7 +21,7 @@
 | 根属性 | 可用值 | 行为 |
 |---|---|---|
 | `data-effect-profile` | `restrained / expressive / showcase` | 工具、内容、展示三档；JS 未指定时按 restrained，接入时应明确填写 |
-| `data-surface` | `glass / solid / outline / flat` | 只改变 `.rc-surface` 与 `.rc-island` 的材质；默认玻璃，和主题独立 |
+| `data-surface` | `glass / solid / outline / flat` | 选择表面、导航岛与液态玻璃的材质，默认玻璃 |
 | `data-theme` | `light / dark` | 复用原 RC token；由宿主决定初始主题与是否持久化 |
 | `data-performance` | `normal / low` | low 改实色，停止指针倾斜、水波与自动轮播 |
 | `data-motion` | `system / reduced` | reduced 是手动关闭运动的入口；system 仍尊重系统减少动效 |
@@ -33,8 +33,8 @@
 ## Liquid Glass 3.0 与扫掠触发
 
 - 在目标表面添加 `.rc-liquid-glass`，内容层保持清晰；CSS 提供 tint、背景模糊/饱和、方向性边缘高光与阴影。它不实现真实位移折射，真实折射必须另有受控采样管线。
-- 在需要扫掠的表面添加 `data-rc-sweep`。加载 `rc-effects-boot.js` 后，鼠标/笔悬停进入或键盘焦点进入会触发单次 780ms 反射带；每个元素 1200ms 内最多触发一次，不排队。
-- 触摸不触发 hover 扫掠；键盘焦点有独立触发。系统减少动效/透明度、根属性 `data-motion="reduced"`、`data-transparency="reduced"` 或低性能模式会停止扫掠并将玻璃降级。
+- 在需要扫掠的表面添加 `data-rc-sweep`。加载 `rc-effects-boot.js` 后，悬停、键盘聚焦或触屏点按会触发一次 780 ms 扫掠。每个表面的普通触发间隔为 1200 ms。重播按钮使用 `data-rc-sweep-replay`，并将 `aria-controls` 指向表面 ID。每次明确重播都从头开始。
+- 减少动效会关闭扫掠并保留静态玻璃。减少透明度、低性能模式或强制颜色会关闭扫掠并使用实色。
 - 普通页面让 boot 脚本自动初始化一个 `.rc-ui.rc-effects` root。页面需要手动管理生命周期时设置 `data-rc-manual-effects="true"`，再由宿主显式调用 `RCEffects.init(root)`，避免重复初始化。
 
 

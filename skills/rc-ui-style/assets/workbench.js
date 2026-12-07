@@ -143,7 +143,9 @@
     $('#resume-selected').disabled = !tasks.some((task) => selectedTasks.has(task.id) && task.status === 'paused');
     $('#cancel-selected').disabled = !tasks.some((task) => selectedTasks.has(task.id) && !['completed', 'cancelled'].includes(task.status));
     const hiddenCount = tasks.filter((task) => selectedTasks.has(task.id) && !taskVisible(task)).length;
-    $('#task-selection-note').textContent = `${hiddenCount ? `其中 ${hiddenCount} 项不在当前筛选结果中。` : ''}暂停仅作用于运行任务，继续仅作用于已暂停任务。`;
+    const note = $('#task-selection-note');
+    note.hidden = !hiddenCount;
+    note.textContent = hiddenCount ? '其中 ' + hiddenCount + ' 项不在当前筛选结果中。' : '';
   }
 
   function applyTaskAction(task, trigger) {
@@ -313,8 +315,6 @@
 
   function renderEditor() {
     const dirty = draftDirty();
-    $('#editor-dirty-label').textContent = dirty ? '有未保存修改' : hasSavedDraft ? '已保存' : '初始示例';
-    $('#editor-dirty-label').dataset.dirty = String(dirty);
     $('#wb-draft-dot').hidden = !dirty;
     $('#restore-draft').disabled = !dirty;
     $('#restore-draft').textContent = hasSavedDraft ? '还原已保存内容' : '还原初始示例';

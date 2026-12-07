@@ -85,8 +85,7 @@
 .studio-app .viewport-presets { display:flex; gap:3px; padding:3px; background:#101a27b8; border:1px solid #8fa9c029; border-radius:11px; pointer-events:auto; backdrop-filter:blur(12px); }
 .studio-app .viewport-presets button { background:transparent; border:0; color:#c3d2e4; width:32px; height:32px; border-radius:7px; font-size:12px; }
 .studio-app .viewport-presets button:hover { background:#7299b829; }
-.studio-app .viewport-bottom-overlay { bottom:16px; }
-.studio-app #viewport-selection { color:#a8d7fb; font-size:12px; padding:6px 10px; border:1px solid #8bc7f629; background:#101a27b8; border-radius:8px; }
+.studio-app .viewport-bottom-overlay { justify-content:flex-end; bottom:16px; }
 .studio-app .viewport-zoom { display:flex; align-items:center; gap:5px; background:#101a27b8; border:1px solid #8fa9c029; padding:3px; border-radius:11px; pointer-events:auto; backdrop-filter:blur(12px); }
 .studio-app .viewport-zoom button { width:30px; height:30px; border:0; border-radius:7px; background:transparent; color:#dce7f4; display:grid; place-items:center; }
 .studio-app .viewport-zoom button:hover { background:#7299b829; }
@@ -187,7 +186,6 @@
   .studio-app .viewport-top-overlay { top:12px; left:12px; right:12px; }
   .studio-app .viewport-bottom-overlay { bottom:12px; left:12px; right:12px; gap:6px; }
   .studio-app .viewport-scene-label { font-size:12px; }
-  .studio-app #viewport-selection { padding:5px 7px; font-size:12px; }
   .studio-app .studio-viewport-footer { padding:12px 14px; gap:10px; }
   .studio-app .studio-statusbar { padding-left:14px; padding-right:14px; font-size:12px; gap:6px; }
 }
@@ -223,8 +221,7 @@
   border-inline: 0;
 }
 .studio-app .viewport-presets.rc-liquid-glass,
-.studio-app .viewport-zoom.rc-liquid-glass,
-.studio-app #viewport-selection.rc-liquid-glass {
+.studio-app .viewport-zoom.rc-liquid-glass {
   --rc-line: rgba(143,169,192,.24);
   --rc-solid: #101a27;
   --rc-shadow: 0 8px 22px rgba(0,0,0,.2);
@@ -232,7 +229,7 @@
   color: var(--studio-text);
   background: rgba(16,26,39,.72);
 }
-.studio-app[data-theme="light"] :is(.viewport-presets.rc-liquid-glass, .viewport-zoom.rc-liquid-glass, #viewport-selection.rc-liquid-glass) {
+.studio-app[data-theme="light"] :is(.viewport-presets.rc-liquid-glass, .viewport-zoom.rc-liquid-glass) {
   --rc-solid: rgba(249,251,254,.96);
   color: var(--studio-text);
 }

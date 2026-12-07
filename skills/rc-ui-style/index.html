@@ -18,30 +18,27 @@
     <aside class="rail" aria-label="展示台导航">
       <a class="brand" href="#overview" aria-label="RC UI Studio 场景总览"><img src="assets/studio-icon.svg" alt="" width="36" height="36"><span>RC UI <b>Studio</b></span></a>
       <div id="studio-tabs" class="tabs" role="tablist" aria-label="展示场景" aria-orientation="vertical"></div>
-      <div class="rail-signature"><span class="mini-mark"></span><span>REDIALC</span><small>UI SYSTEM</small></div>
     </aside>
     <div class="workspace">
       <header class="chrome">
-        <div class="location"><button id="rail-toggle" class="icon-button" type="button" aria-label="收起侧栏" aria-expanded="true" title="收起侧栏" data-icon="sidebar"></button><span class="brand-mobile">RC</span><span class="crumb">展示台</span><span class="slash" aria-hidden="true">/</span><strong id="current-label">场景总览</strong></div>
+        <div class="location"><button id="rail-toggle" class="icon-button" type="button" aria-label="收起侧栏" aria-expanded="true" title="收起侧栏" data-icon="sidebar"></button><span class="brand-mobile">RC</span><h1 id="current-label">场景总览</h1></div>
         <div class="chrome-actions"><button id="motion-toggle" class="motion-button" type="button" aria-pressed="true"><span data-icon="activity"></span><span id="motion-label">动效开启</span></button><button id="shell-theme" type="button" class="icon-button" aria-label="展厅切换为深色" title="展厅切换为深色"></button><span class="v-divider"></span><a class="repo" href="https://github.com/JDui/RC-UI-Style-Skill" target="_blank" rel="noopener" aria-label="在新标签页打开 GitHub 仓库"><span data-icon="github"></span><span>GitHub</span></a></div>
       </header>
       <main id="studio-main" tabindex="-1">
         <section id="panel-overview" class="overview pane" hidden role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
           <div class="overview-inner">
-            <div class="section-head page-head"><div><p class="eyebrow"><span></span>INTERFACE ATLAS</p><h1>界面展厅<span class="headline-dot">.</span></h1></div><p class="page-intro">影像、工具与动态材质<br><span>12 个可操作的界面样本</span></p></div>
             <div class="features">
               <article class="feature photo-feature">
                 <div id="photo-background" class="photo-background"><img src="assets/reference-media/01-mountain.jpg" alt="山谷、群峰与针叶林" fetchpriority="high"></div>
                 <div class="photo-shade"></div>
-                <div class="feature-cap hero-cap"><span class="glass-tag"><span class="tiny-dot"></span>精选场景</span><span class="cap-en">PHOTO STUDY</span></div>
-                <div class="feature-foot"><div><p class="feature-kicker" id="photo-caption">山间日光 / ALPINE VALLEY</p><h2><a href="#gallery">影像图库<span class="circle-link" data-icon="enter"></span></a></h2></div>
+                <div class="feature-foot"><div><h2><a href="#gallery">影像图库<span class="circle-link" data-icon="enter"></span></a></h2></div>
                   <div class="photo-control" aria-label="照片预览"><button id="photo-prev" aria-label="上一张照片" data-icon="prev"></button><output id="photo-counter" aria-live="polite">01 / 06</output><button id="photo-next" aria-label="下一张照片" data-icon="next"></button></div>
                 </div>
               </article>
               <article class="feature optic-feature">
                 <div class="optic-stage"><canvas id="optic" aria-hidden="true"></canvas></div>
-                <div class="feature-cap"><span class="cap-en"><i class="live-dot"></i> MATERIAL LAB</span><button id="spin" class="spin" type="button" data-icon="rotate" title="转动光环" aria-label="转动光环"></button></div>
-                <div class="feature-foot"><div><p class="feature-kicker">光学样本 / TORUS</p><h2><a href="#effects">动效实验室<span class="circle-link" data-icon="enter"></span></a></h2></div></div>
+                <div class="feature-cap"><button id="spin" class="spin" type="button" data-icon="rotate" title="转动光环" aria-label="转动光环"></button></div>
+                <div class="feature-foot"><div><h2><a href="#effects">动效实验室<span class="circle-link" data-icon="enter"></span></a></h2></div></div>
               </article>
             </div>
             <section class="collection" aria-labelledby="collection-title">

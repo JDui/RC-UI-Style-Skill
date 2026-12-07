@@ -28,15 +28,172 @@
         state.textContent = control.textContent + ' · 已响应 ' + (++count) + ' 次';
       });
     }
-    const sweep = document.querySelector('.component-sweep');
-    sweep?.addEventListener('click', () => {
-      const surface = sweep.closest('[data-rc-sweep]');
-      if (!allowsMotion() || reducedTransparency.matches) return;
-      surface.removeAttribute('data-sweep-active');
-      void surface.offsetWidth;
-      surface.setAttribute('data-sweep-active', 'true');
-    });
   }
+
+  function mountGlassSpecimen(host) {
+    const stage = host.querySelector('.glass-stage');
+    const image = stage.querySelector('img');
+    host.insertAdjacentHTML('beforeend',
+      '<div class="glass-controls">' +
+        '<button type="button" id="glass-replay" class="rc-button rc-button--primary" data-rc-sweep-replay aria-controls="glass-pane" aria-describedby="glass-status">重播高光</button>' +
+        '<button type="button" id="glass-compare" class="rc-button" aria-pressed="false">原图对照</button>' +
+        '<label for="glass-position">玻璃位置<input id="glass-position" type="range" min="0" max="100" value="50"></label>' +
+      '</div><p id="glass-status" class="rc-muted" role="status"></p>');
+    const pane = host.querySelector('#glass-pane');
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    pane.append(canvas);
+    const ctx = canvas.getContext('2d');
+    const replayButton = host.querySelector('#glass-replay');
+    const compare = host.querySelector('#glass-compare');
+    const position = host.querySelector('#glass-position');
+    const status = host.querySelector('#glass-status');
+    const highContrast = matchMedia('(forced-colors: active)');
+    const backdropAvailable = CSS.supports('backdrop-filter: blur(1px)') ||
+      CSS.supports('-webkit-backdrop-filter: blur(1px)');
+    let raw = false;
+    let inView = false;
+    let entryObserver;
+    let queued = 0;
+    let drag = null;
+
+    function draw() {
+      queued = 0;
+      const fieldWidth = stage.clientWidth, fieldHeight = stage.clientHeight;
+      if (!fieldWidth || !fieldHeight || pane.hidden) return;
+      const width = pane.offsetWidth, height = pane.offsetHeight;
+      const inset = Math.min(12, fieldWidth * .025);
+      const travel = Math.max(0, fieldWidth - width - 2 * inset);
+      const left = inset + travel * Number(position.value) / 100;
+      pane.style.left = left + 'px';
+      if (!ctx || canvas.hidden || !image.naturalWidth) return;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const bufferWidth = Math.round(width * dpr), bufferHeight = Math.round(height * dpr);
+      if (canvas.width !== bufferWidth || canvas.height !== bufferHeight) {
+        canvas.width = bufferWidth;
+        canvas.height = bufferHeight;
+      }
+      ctx.setTransform(bufferWidth / width, 0, 0, bufferHeight / height, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      // Match object-fit: cover before offsetting samples along the rounded bevel.
+      const scale = Math.max(fieldWidth / image.naturalWidth, fieldHeight / image.naturalHeight);
+      const photoWidth = image.naturalWidth * scale, photoHeight = image.naturalHeight * scale;
+      const centreX = left + width / 2 + (photoWidth - fieldWidth) / 2;
+      const centreY = fieldHeight / 2 + (photoHeight - fieldHeight) / 2;
+      const radius = Math.min(32, height / 2);
+      const rim = Math.min(15, height * .14);
+      const steps = Math.ceil(rim * dpr);
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps, edge = (1 - t) ** 2;
+        const d = rim * t;
+        const r = Math.max(0, radius - d);
+        const magnification = 1.12 + .48 * edge;
+        const offsetX = 7 * edge, offsetY = 13 * edge - 4;
+        ctx.save();
+        ctx.beginPath();
+        const right = width - d, bottom = height - d;
+        ctx.moveTo(d + r, d);
+        ctx.arcTo(right, d, right, bottom, r);
+        ctx.arcTo(right, bottom, d, bottom, r);
+        ctx.arcTo(d, bottom, d, d, r);
+        ctx.arcTo(d, d, right, d, r);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(image, width / 2 - centreX * magnification + offsetX,
+          height / 2 - centreY * magnification + offsetY,
+          photoWidth * magnification, photoHeight * magnification);
+        ctx.restore();
+      }
+      if (entryObserver && inView && window.RCSweep?.play(pane)) {
+        entryObserver.disconnect();
+        entryObserver = null;
+      }
+    }
+
+    function scheduleDraw() {
+      if (!queued && !document.hidden && page.dataset.studioActive !== 'false') {
+        queued = requestAnimationFrame(draw);
+      }
+    }
+
+    function sync() {
+      let mode = body.dataset.surface || 'glass';
+      let reason = '';
+      if (highContrast.matches) {
+        mode = 'solid';
+        reason = '系统高对比度已启用，当前显示实色。';
+      } else if (body.dataset.performance === 'low') {
+        mode = 'solid';
+        reason = '低性能模式已启用，当前显示实色。';
+      } else if (body.dataset.transparency === 'reduced' || reducedTransparency.matches) {
+        mode = 'solid';
+        reason = '已减少透明度，当前显示实色。';
+      } else if (!backdropAvailable) {
+        mode = 'solid';
+        reason = '此浏览器使用实色材质。';
+      } else if (mode !== 'glass') {
+        reason = '将表面材质切换为“玻璃”可播放高光。';
+      } else if (body.dataset.rcEffectsActive === 'false') {
+        reason = '加载增强后可播放高光。';
+      } else if (reduced.matches) {
+        reason = '系统已启用减少动效。';
+      } else if (page.dataset.studioMotion === 'off' || body.dataset.motion === 'reduced') {
+        reason = '当前已关闭动效。';
+      }
+      if (raw) reason = '当前显示原图，再按“原图对照”可返回。';
+      pane.hidden = raw;
+      pane.dataset.material = mode;
+      canvas.hidden = mode !== 'glass';
+      replayButton.disabled = Boolean(reason) || !window.RCSweep?.canPlay(pane);
+      compare.setAttribute('aria-pressed', String(raw));
+      position.disabled = raw;
+      status.textContent = reason;
+      scheduleDraw();
+    }
+
+    compare.addEventListener('click', () => {
+      raw = !raw;
+      sync();
+    });
+    position.addEventListener('input', scheduleDraw);
+    pane.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || drag) return;
+      drag = { id: event.pointerId, startX: event.clientX, value: Number(position.value) };
+      pane.setPointerCapture(event.pointerId);
+    });
+    pane.addEventListener('pointermove', event => {
+      if (drag?.id !== event.pointerId) return;
+      const inset = Math.min(12, stage.clientWidth * .025);
+      const travel = Math.max(1, stage.clientWidth - pane.offsetWidth - 2 * inset);
+      position.value = String(Math.round(drag.value + (event.clientX - drag.startX) * 100 / travel));
+      scheduleDraw();
+    });
+    pane.addEventListener('lostpointercapture', () => { drag = null; });
+    image.addEventListener('load', scheduleDraw);
+    if ('IntersectionObserver' in window) {
+      entryObserver = new IntersectionObserver(entries => {
+        inView = entries[0].intersectionRatio >= .4;
+        if (inView) scheduleDraw();
+      }, { threshold: .4 });
+      entryObserver.observe(stage);
+    }
+    if ('ResizeObserver' in window) {
+      const observer = new ResizeObserver(scheduleDraw);
+      observer.observe(stage);
+      observer.observe(pane);
+    } else window.addEventListener('resize', scheduleDraw);
+    const preferences = new MutationObserver(sync);
+    preferences.observe(body, { attributes: true, attributeFilter: [
+      'data-surface','data-performance','data-transparency','data-motion','data-rc-effects-active'
+    ] });
+    preferences.observe(page, { attributes: true, attributeFilter: ['data-studio-motion','data-studio-active'] });
+    for (const query of [reduced, reducedTransparency, highContrast]) query.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('pageshow', sync);
+    sync();
+  }
+  const glassSpecimen = document.querySelector('[data-glass-specimen]');
+  if (glassSpecimen) mountGlassSpecimen(glassSpecimen);
 
   const field = document.querySelector('#optic-field');
   if (!field) return;

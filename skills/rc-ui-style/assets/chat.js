@@ -94,7 +94,7 @@
     content.append(meta, bubble);
     if (message.added) {
       const status = document.createElement('span'); status.className = 'message-local-status';
-      status.append(icon('check'), document.createTextNode('已添加到本地会话')); content.append(status);
+      status.append(icon('check'), document.createTextNode('已发送')); content.append(status);
     }
     row.append(content); threads.get(conversation.id).append(row);
   }
@@ -113,7 +113,7 @@
       $('#conversation-list').append(row); rows.set(conversation.id, row);
       const thread = document.createElement('section'); thread.className = 'message-thread'; thread.dataset.thread = conversation.id;
       thread.setAttribute('aria-label', `${conversation.name}的消息`);
-      const date = document.createElement('p'); date.className = 'thread-date'; date.textContent = '11 月 28 日 · 示例记录';
+      const date = document.createElement('p'); date.className = 'thread-date'; date.textContent = '11 月 28 日';
       thread.append(date); threads.set(conversation.id, thread); $('#chat-threads').append(thread);
       conversation.messages.forEach((message) => appendMessage(conversation, message));
     }
@@ -213,7 +213,7 @@
   function syncHeader() {
     const conversation = byId(currentId);
     $('#chat-title').textContent = conversation.name;
-    $('#chat-subtitle').textContent = `本地会话 · ${conversation.members.length} 名成员`;
+    $('#chat-subtitle').textContent = `${conversation.members.length} 名成员`;
     $('#current-avatar').textContent = conversation.initials; $('#current-avatar').dataset.color = conversation.color;
     app.dataset.currentConversation = currentId;
     app.dataset.messageCount = String(conversation.messages.length);

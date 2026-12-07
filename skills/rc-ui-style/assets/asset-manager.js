@@ -143,7 +143,7 @@
   }
 
   function facts(asset) {
-    return [['大小（示例）', sizeLabel(asset.size)], ['版本（示例）', asset.version], ['格式', asset.file.split('.').at(-1).toUpperCase()], [asset.type === 'model' ? '几何（示例）' : '表面（示例）', asset.geometry || asset.surface]];
+    return [['大小', sizeLabel(asset.size)], ['版本', asset.version], ['格式', asset.file.split('.').at(-1).toUpperCase()], [asset.type === 'model' ? '几何' : '表面', asset.geometry || asset.surface]];
   }
   function fillFacts(element, asset) { element.innerHTML = facts(asset).map(([name,value]) => `<div><dt>${escapeHtml(name)}</dt><dd>${escapeHtml(value)}</dd></div>`).join(''); }
   function fillDependencies(element, asset) { element.innerHTML = asset.dependencies.length ? asset.dependencies.map((item) => `<li>${escapeHtml(item)}</li>`).join('') : '<li>无依赖记录</li>'; }

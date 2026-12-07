@@ -345,10 +345,8 @@
   function syncObjectControls() {
     const object = objects[selected];
     $('#selected-object-name').textContent = object.name;
-    $('#selected-object-type').textContent = `网格对象 · ${object.type}`;
     $('#selected-object-icon').className = `studio-object-icon ${selected === 'sphere' ? 'object-blue' : selected === 'torus' ? 'object-orange' : 'object-teal'}`;
     $('#selected-object-icon use').setAttribute('href', `#s-${object.icon}`);
-    $('#viewport-selection').textContent = object.name;
     $('#active-object').value = selected;
     ['x', 'y', 'z'].forEach((axis, index) => { $(`#position-${axis}`).value = String(object.position[index]); });
     $('#rotation-y').value = String(object.rotation);
@@ -368,7 +366,7 @@
   function selectObject(id) {
     if (!objects[id]) return;
     selected = id; syncObjectControls(); requestRender();
-    $('#studio-status').textContent = `已选择${objects[id].name}。更改仅在本次打开期间保留。`;
+    $('#studio-status').textContent = `已选择${objects[id].name}。`;
   }
 
   function setPane(pane, focusTab = false) {
@@ -556,7 +554,7 @@
       const value = input.valueAsNumber;
       if (index !== undefined) objects[selected][field][index] = value; else objects[selected][field] = value;
       requestRender();
-      $('#studio-status').textContent = `${objects[selected].name}的变换已更新，仅本次打开有效。`;
+      $('#studio-status').textContent = `${objects[selected].name}的变换已更新。`;
     });
     input.addEventListener('change', () => {
       if (input.value === '' || !Number.isFinite(input.valueAsNumber) || !input.validity.valid) {

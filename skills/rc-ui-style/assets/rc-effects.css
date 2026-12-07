@@ -74,21 +74,21 @@
 }
 .rc-effects .rc-surface { padding: 20px; }
 .rc-effects .rc-island { padding: 6px; border-radius: var(--rc-fx-radius-island); }
-.rc-effects[data-surface="solid"] :is(.rc-surface, .rc-island):not([data-surface]),
-.rc-effects .rc-surface[data-surface="solid"] {
+.rc-effects[data-surface="solid"] :is(.rc-surface, .rc-island, .rc-liquid-glass):not([data-surface]),
+.rc-effects :is(.rc-surface, .rc-island, .rc-liquid-glass)[data-surface="solid"] {
   background: var(--rc-solid);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-.rc-effects[data-surface="outline"] :is(.rc-surface, .rc-island):not([data-surface]),
-.rc-effects .rc-surface[data-surface="outline"] {
+.rc-effects[data-surface="outline"] :is(.rc-surface, .rc-island, .rc-liquid-glass):not([data-surface]),
+.rc-effects :is(.rc-surface, .rc-island, .rc-liquid-glass)[data-surface="outline"] {
   background: var(--rc-bg);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow: none;
 }
-.rc-effects[data-surface="flat"] :is(.rc-surface, .rc-island):not([data-surface]),
-.rc-effects .rc-surface[data-surface="flat"] {
+.rc-effects[data-surface="flat"] :is(.rc-surface, .rc-island, .rc-liquid-glass):not([data-surface]),
+.rc-effects :is(.rc-surface, .rc-island, .rc-liquid-glass)[data-surface="flat"] {
   background: var(--rc-solid);
   border-color: transparent;
   -webkit-backdrop-filter: none;
@@ -180,6 +180,7 @@
 .rc-effects [data-rc-sweep]:focus-visible { outline: 2px solid var(--rc-accent); outline-offset: 3px; }
 .rc-effects [data-rc-sweep]:focus-within { border-color: var(--rc-accent); }
 .rc-effects [data-rc-sweep] > * { position: relative; z-index: 2; }
+/* The pseudo-element stays inside the rounded pane. Only its painted reflection moves. */
 .rc-effects [data-rc-sweep]::after {
   content: "";
   position: absolute;
@@ -188,33 +189,40 @@
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  background: linear-gradient(110deg,transparent 35%,rgba(255,255,255,.05) 43%,rgba(255,255,255,.38) 50%,rgba(255,255,255,.08) 57%,transparent 65%);
-  background-size: 250% 100%;
-  background-position: 100% 0;
+  background-image: linear-gradient(106deg,
+    transparent 40%, rgba(44,69,87,.16) 45%, rgba(205,231,242,.46) 47.5%,
+    rgba(255,255,255,.88) 50%, rgba(255,251,236,.50) 52.5%, transparent 59%);
+  background-size: 200% 100%;
+  background-position: 116% 0;
+  background-repeat: no-repeat;
 }
+.rc-effects [data-rc-sweep] { --rc-sweep-opacity: .82; }
+.rc-effects[data-effect-profile="restrained"] [data-rc-sweep] { --rc-sweep-opacity: .52; }
 .rc-effects [data-rc-sweep][data-sweep-active="true"]::after {
-  animation: rc-liquid-sweep 780ms cubic-bezier(.2,.7,.2,1) both;
+  animation: rc-liquid-sweep 780ms cubic-bezier(.35,.15,.65,.85) both;
 }
 @keyframes rc-liquid-sweep {
-  0% { opacity: 0; background-position: 100% 0; }
-  12% { opacity: .48; }
-  78% { opacity: .24; }
-  100% { opacity: 0; background-position: -100% 0; }
+  0% { opacity: 0; background-position: 116% 0; }
+  15%, 85% { opacity: var(--rc-sweep-opacity); }
+  100% { opacity: 0; background-position: -16% 0; }
 }
-@media (prefers-reduced-motion:reduce) {
-  .rc-effects [data-rc-sweep]::after { display: none; }
+.rc-effects:is([data-surface="outline"], [data-surface="flat"], [data-surface="solid"])
+  :is(.rc-liquid-glass, [data-rc-sweep]):not([data-surface])::after,
+.rc-effects [data-rc-sweep]:is([data-surface="solid"], [data-surface="outline"], [data-surface="flat"])::after,
+.rc-effects:is([data-surface="outline"], [data-surface="flat"], [data-surface="solid"]) .rc-liquid-glass:not([data-surface])::before,
+.rc-effects .rc-liquid-glass:is([data-surface="solid"], [data-surface="outline"], [data-surface="flat"])::before,
+.rc-effects:is([data-performance="low"], [data-transparency="reduced"]) .rc-liquid-glass::before,
+.rc-effects:is([data-performance="low"], [data-transparency="reduced"]) [data-rc-sweep]::after {
+  display: none;
 }
-.rc-effects[data-performance="low"] .rc-liquid-glass::before,
-.rc-effects[data-transparency="reduced"] .rc-liquid-glass::before { display: none; }
-.rc-effects[data-performance="low"] .rc-liquid-glass,
-.rc-effects[data-transparency="reduced"] .rc-liquid-glass {
+.rc-effects:is([data-performance="low"], [data-transparency="reduced"]) .rc-liquid-glass {
   background: var(--rc-solid);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow: none;
 }
 @media (prefers-reduced-transparency: reduce) {
-  .rc-effects .rc-liquid-glass::before { display: none; }
+  .rc-effects .rc-liquid-glass::before, .rc-effects [data-rc-sweep]::after { display: none; }
   .rc-effects .rc-liquid-glass {
     background: var(--rc-solid);
     -webkit-backdrop-filter: none;
@@ -293,6 +301,7 @@
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .rc-effects :is(.rc-surface, .rc-island, .rc-liquid-glass) { background: var(--rc-solid); }
+  .rc-effects .rc-liquid-glass::before, .rc-effects [data-rc-sweep]::after { display: none; }
 }
 .rc-effects[data-performance="low"] :is(.rc-surface, .rc-island, .rc-liquid-glass) {
   background: var(--rc-solid);

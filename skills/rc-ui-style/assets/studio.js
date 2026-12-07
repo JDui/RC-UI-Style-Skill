@@ -53,11 +53,13 @@
     const wrap = document.createElement('div');
     wrap.className = 'tab-group';
     wrap.setAttribute('role','presentation');
-    const heading = document.createElement('div');
-    heading.className = 'group-title';
-    heading.setAttribute('aria-hidden','true');
-    heading.textContent = group;
-    wrap.append(heading);
+    if (group !== '展厅') {
+      const heading = document.createElement('div');
+      heading.className = 'group-title';
+      heading.setAttribute('aria-hidden','true');
+      heading.textContent = group;
+      wrap.append(heading);
+    }
     for (const scene of scenes.filter(item => item.group === group)) {
       const a = document.createElement('a');
       a.className = 'tab';
@@ -100,8 +102,8 @@
     chat:'<span class="chat-mini"><i></i><i></i><i></i></span>',
     assets:'<span class="swatches"><i></i><i></i><i></i></span>',
     components:'<span class="sample-switch"></span>',settings:'<span class="sample-switch"></span>',
-    effects:'<span class="ring-sample"></span>',typography:'<span class="type-sample">Aa</span>',
-    'font-comparison':'<span class="type-sample">字 Aa</span>',
+    effects:'<span class="ring-sample"></span>',typography:icon('type'),
+    'font-comparison':icon('font'),
   };
   const order = ['gallery','viewport3d','chat','assets','tasks','files','editor','settings','effects','components','typography','font-comparison'];
   function drawIndex(animate = false) {
@@ -112,7 +114,7 @@
       card.className = 'scene-card';
       card.href = '#'+scene.id;
       const illustration = art[scene.id] ?? '<span class="mini-sheet"><i></i><i></i><i></i></span>';
-      card.innerHTML = '<div class="card-art art-'+scene.id+'" aria-hidden="true"><span class="card-en">'+scene.en.toUpperCase()+'</span>'+illustration+'</div><div class="card-caption"><strong>'+scene.label+'</strong><p>'+scene.note+'</p></div>';
+      card.innerHTML = '<div class="card-art art-'+scene.id+'" aria-hidden="true">'+illustration+'</div><div class="card-caption"><strong>'+scene.label+'</strong></div>';
       index.append(card);
       if (animate && motionOn()) card.animate?.([{opacity:.25,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:230,delay:Math.min(i,5)*22,fill:'backwards'});
     });
@@ -127,19 +129,19 @@
   });
 
   const photos = [
-    ['01-mountain','山间日光','ALPINE VALLEY','山谷、群峰与针叶林'],
-    ['02-coast','海面','OPEN WATER','蓝绿色海浪与天际线'],
-    ['03-forest','林间光影','FOREST LIGHT','透过林木的日光'],
-    ['04-architecture','建筑线条','CITY LINES','仰视城市建筑的几何线条'],
-    ['05-desert','沙漠岩柱','DESERT ROCK','荒漠中的红色岩柱'],
-    ['06-lake','湖畔','LAKESIDE','山峰与小屋在湖中的倒影'],
+    ['01-mountain','山谷、群峰与针叶林'],
+    ['02-coast','蓝绿色海浪与天际线'],
+    ['03-forest','透过林木的日光'],
+    ['04-architecture','仰视城市建筑的几何线条'],
+    ['05-desert','荒漠中的红色岩柱'],
+    ['06-lake','山峰与小屋在湖中的倒影'],
   ];
   const background = document.getElementById('photo-background');
   let photoIndex = 0, photoVersion = 0;
   async function stepPhoto(step) {
     photoIndex = (photoIndex + step + photos.length) % photos.length;
     const pos = photoIndex, version = ++photoVersion;
-    const [file, name, en, alt] = photos[pos];
+    const [file, alt] = photos[pos];
     const image = new Image();
     image.alt = alt;
     image.src = 'assets/reference-media/'+file+'.jpg';
@@ -147,7 +149,6 @@
     if (version !== photoVersion) return;
     const prev = background.lastElementChild;
     background.replaceChildren(prev,image);
-    document.getElementById('photo-caption').textContent = name+' / '+en;
     document.getElementById('photo-counter').textContent = String(pos+1).padStart(2,'0')+' / 06';
     if (motionOn() && image.animate) {
       const animation = image.animate([{opacity:0,transform:'scale(1.035)'},{opacity:1,transform:'scale(1)'}],{duration:510,easing:'cubic-bezier(.2,.7,.2,1)'});

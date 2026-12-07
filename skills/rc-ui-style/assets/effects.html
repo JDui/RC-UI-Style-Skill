@@ -19,16 +19,12 @@
     .lab button, .lab select, .lab input { font: inherit; }
     .lab code { font-size: 12px; overflow-wrap: anywhere; }
     .lab-header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 20px; margin-bottom: 24px; }
-    .lab-kicker { display: block; color: var(--rc-accent); font-size: 12px; font-weight: 700; letter-spacing: .16em; margin-bottom: 10px; }
-    .lab-intro { max-width: 60ch; margin-top: 12px !important; color: var(--rc-muted); }
     .lab-settings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
     .lab-settings .rc-field { font-size: 12px; color: var(--rc-muted); }
     .lab-options { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 20px; border-top: 1px solid var(--rc-line); padding-top: 10px; }
     .lab-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
     .lab-tile { min-width: 0; height: 100%; }
     .lab-tile > .rc-surface { height: 100%; }
-    .lab-number { display: block; font-size: 12px; letter-spacing: .08em; color: var(--rc-muted); font-weight: 600; }
-    .lab-display { font-size: clamp(28px, 4vw, 42px); line-height: 1.1; letter-spacing: normal; font-weight: 600; }
     .lab-copy { color: var(--rc-muted); max-width: 62ch; }
     .lab-swatch-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .lab-swatch { min-height: 68px; padding: 12px; border: 1px solid var(--rc-line); border-radius: var(--rc-radius-control); background: var(--rc-solid); display: grid; align-content: center; }
@@ -36,11 +32,11 @@
     .lab-swatch span { color: var(--rc-muted); font-size: 12px; }
     .lab-action { align-self: start; justify-self: start; }
     .lab-slide { display: grid; gap: 12px; align-content: start; }
-    .lab-slide-title { font-size: 25px; font-weight: 600; line-height: 1.3; }
+    .lab-slide { margin: 0; }
+    .lab-slide img { width: 100%; height: clamp(120px,18vh,220px); object-fit: cover; border-radius: 7px; }
     .lab-footer { margin-top: 22px; border-top: 1px solid var(--rc-line); padding-top: 18px; display: grid; gap: 10px; }
     .lab-status { font-size: 12px; color: var(--rc-muted); min-height: 18px; }
     .lab-live { font-size: 12px; color: var(--rc-accent); min-height: 18px; }
-    .lab-note { border-left: 2px solid var(--rc-accent); padding-left: 12px; }
     .lab .rc-surface { display: grid; align-content: start; gap: 14px; }
     .lab .rc-label { min-height: 40px; }
     .lab [data-rc-slide] { min-height: 134px; }
@@ -73,7 +69,6 @@
   <header class="lab-header">
     <div>
       <h1>光学实验台</h1>
-      <p class="lab-intro">移动镜片观察取样位置，或用下方控件比较材质与反馈。</p>
     </div>
     <button type="button" class="rc-button" data-rc-theme-toggle aria-pressed="false" disabled>深色模式</button>
   </header>
@@ -90,24 +85,24 @@
         <span id="optic-help">拖动镜片，或用方向键微调</span>
         <label for="optic-zoom">倍率 <output id="optic-scale" for="optic-zoom">1.6×</output></label>
         <input type="range" id="optic-zoom" min="1" max="3" step=".1" value="1.6">
-        <button class="optic-replay" id="optic-replay" type="button">重播扫掠</button>
+        <button class="optic-replay" id="optic-replay" type="button">重播镜片移动</button>
       </figcaption>
     </figure>
     <section class="rc-surface lab-settings" aria-label="效果设置">
     <h2 class="bench-heading">材质参数</h2>
     <label class="rc-field">表现强度
       <select class="rc-input" id="profile" disabled>
-        <option value="restrained">克制 · 高频工具</option>
-        <option value="expressive" selected>增强 · 媒体与仪表盘</option>
-        <option value="showcase">展示 · 首页与作品</option>
+        <option value="restrained">克制</option>
+        <option value="expressive" selected>增强</option>
+        <option value="showcase">展示</option>
       </select>
     </label>
     <label class="rc-field">表面材质
       <select class="rc-input" id="surface" disabled>
-        <option value="glass">Glass · 轻玻璃</option>
-        <option value="solid">Solid · 实色</option>
-        <option value="outline">Outline · 轮廓</option>
-        <option value="flat">Flat · 平面</option>
+        <option value="glass">玻璃</option>
+        <option value="solid">实色</option>
+        <option value="outline">轮廓</option>
+        <option value="flat">平面</option>
       </select>
     </label>
     <label class="rc-field">强调色
@@ -137,53 +132,47 @@
     <p class="lab-status" id="filter-status" role="status">显示 8 组效果</p>
   </div>
   <div class="rc-bento" id="tiles">
+    <div class="lab-tile glass-tile" data-kind="material" data-rc-reveal>
+      <section class="rc-surface glass-demo" data-glass-specimen>
+        <h2>Liquid Glass 3.0 与扫掠高光</h2>
+        <figure class="glass-stage">
+          <img src="reference-media/03-forest.jpg" width="1200" height="799" alt="阳光穿过林间的树干">
+          <div id="glass-pane" class="glass-pane rc-liquid-glass" data-rc-sweep data-material="glass" aria-hidden="true"></div>
+        </figure>
+      </section>
+    </div>
     <div class="lab-tile rc-span-2" data-kind="material" data-rc-reveal>
       <section class="rc-surface rc-edge">
-        <span class="lab-number">01 / SURFACE</span>
-        <h2>材质设置</h2>
-        <p class="lab-copy">切换玻璃、实色、描边和平面材质。布局与内容保持不变。</p>
+        <h2>过渡时长</h2>
         <div class="lab-swatch-row" aria-label="RC 动效参数示例">
-          <div class="lab-swatch"><strong>160 ms</strong><span>局部反馈</span></div>
-          <div class="lab-swatch"><strong>260 ms</strong><span>选中底板</span></div>
-          <div class="lab-swatch"><strong>280 ms</strong><span>增强档揭示</span></div>
+          <div class="lab-swatch"><strong data-duration="--rc-fast">160 ms</strong><span>局部反馈</span></div>
+          <div class="lab-swatch"><strong data-duration="--rc-medium">260 ms</strong><span>选中底板</span></div>
+          <div class="lab-swatch"><strong data-duration="--rc-fx-reveal">280 ms</strong><span>内容入场</span></div>
         </div>
-        <p class="lab-status">本页示例的过渡时长。</p>
       </section>
     </div>
     <div class="lab-tile" data-kind="interaction" data-rc-reveal>
       <section class="rc-surface" data-rc-spotlight data-rc-tilt>
-        <span class="lab-number">02 / POINTER</span>
         <h2>聚光与倾斜</h2>
-        <p class="lab-copy">精细指针启用；触屏、克制档和减少动效时禁用。</p>
-        <button type="button" class="rc-button lab-action" id="inspect-card" disabled>记录一次点击</button>
-        <p class="lab-live" id="card-status" role="status">尚未点击</p>
+        <p class="lab-copy">移动鼠标查看反光和倾斜。</p>
+        <button type="button" class="rc-button lab-action" id="inspect-card" disabled>测试按压</button>
+        <p class="lab-live" id="card-status" role="status"></p>
       </section>
     </div>
     <div class="lab-tile" data-kind="interaction" data-rc-reveal>
       <section class="rc-surface rc-lift">
-        <span class="lab-number">03 / FEEDBACK</span>
         <h2>触点反馈</h2>
-        <p class="lab-copy">点击显示波纹；次数显示在状态区。</p>
-        <button type="button" class="rc-button rc-button--primary lab-action" data-rc-ripple id="feedback" disabled>测试点击</button>
-        <p class="lab-live" id="feedback-status" role="status">等待操作</p>
+        <button type="button" class="rc-button rc-button--primary lab-action" data-rc-ripple id="feedback" disabled>触发波纹</button>
+        <p class="lab-live" id="feedback-status" role="status"></p>
       </section>
     </div>
     <div class="lab-tile rc-span-2" data-kind="content" data-rc-reveal>
-      <section class="rc-surface" data-rc-carousel data-rc-interval="5000" role="region" aria-roledescription="轮播" aria-label="设计要点">
-        <span class="lab-number">04 / ROTATION</span>
+      <section class="rc-surface" data-rc-carousel data-rc-interval="5000" role="region" aria-roledescription="轮播" aria-label="示例照片">
+        <h2>照片轮播</h2>
         <div class="rc-carousel-content">
-          <article class="lab-slide" data-rc-slide>
-            <h2 class="lab-slide-title">轮播控制</h2>
-            <p class="lab-copy">手动翻页默认可用，主动播放后才会轮换。键盘进入时停止，后台隐藏时暂停。</p>
-          </article>
-          <article class="lab-slide" data-rc-slide>
-            <h2 class="lab-slide-title">状态反馈</h2>
-            <p class="lab-copy">装饰背景与业务忙碌分开；没有真实任务时，不出现虚假的处理进度。</p>
-          </article>
-          <article class="lab-slide" data-rc-slide>
-            <h2 class="lab-slide-title">无障碍与回退</h2>
-            <p class="lab-copy">无 JavaScript 时显示全部条目。低性能与减少动效模式保留手动翻页和清晰的信息。</p>
-          </article>
+          <figure class="lab-slide" data-rc-slide><img src="reference-media/01-mountain.jpg" alt="山脉与峡谷" width="1200" height="800" loading="lazy"></figure>
+          <figure class="lab-slide" data-rc-slide><img src="reference-media/02-coast.jpg" alt="海面上的波浪" width="1200" height="800" loading="lazy"></figure>
+          <figure class="lab-slide" data-rc-slide><img src="reference-media/04-architecture.jpg" alt="城市建筑的几何线条" width="1200" height="800" loading="lazy"></figure>
         </div>
         <div class="rc-carousel-controls">
           <button type="button" class="rc-button" data-rc-prev disabled>上一页</button>
@@ -195,57 +184,38 @@
     </div>
     <div class="lab-tile rc-span-2" data-kind="interaction" data-rc-reveal>
       <section class="rc-surface">
-        <span class="lab-number">05 / DISCLOSURE</span>
         <h2>展开面板</h2>
-        <p class="lab-copy">使用原生展开组件。模态与窗口行为由目标项目接入。</p>
         <details class="rc-disclosure">
           <summary>如何选择效果强度？</summary>
-          <p class="lab-copy">高频编辑工具用克制档；媒体与数据概览可选增强档；展示档只对低密度首页启用。聚光、倾斜和持续氛围逐项选择。</p>
+          <p class="lab-copy">克制适合连续编辑，增强适合浏览媒体，展示档可启用背景动画。</p>
         </details>
         <details class="rc-disclosure">
-          <summary>哪些能力只在配方中？</summary>
-          <p class="lab-copy">真液态折射、全屏 WebGL 水波、跨页共享元素、真实音乐与逐字歌词。本示例不模拟它们已经接入。</p>
+          <summary>如何暂停动效？</summary>
+          <p class="lab-copy">选中上方的“减少动效”。手动切换和静态预览仍然可用。</p>
         </details>
       </section>
     </div>
     <div class="lab-tile rc-span-2" data-kind="content" data-rc-reveal>
       <section class="rc-surface">
-        <span class="lab-number">06 / MEDIA</span>
         <h2>媒体原色</h2>
         <figure class="rc-media">
           <img src="reference-media/06-lake.jpg" width="1200" height="800" loading="lazy" alt="湖面、山脉与岸边房屋的风景照片">
-          <figcaption>示例照片。主题切换只影响周围界面，保留照片色彩与亮度。<a href="reference-media/SOURCES.md" target="_blank" rel="noopener">照片来源</a></figcaption>
+          <figcaption><a href="reference-media/SOURCES.md" target="_blank" rel="noopener">照片来源</a></figcaption>
         </figure>
       </section>
     </div>
     <div class="lab-tile rc-span-2" data-kind="material" data-rc-reveal>
       <section class="rc-surface">
-        <span class="lab-number">07 / LAYERS</span>
         <h2>背景层</h2>
-        <p class="lab-display">背景 / 内容</p>
-        <p class="lab-copy">环境色与内容分层。展示档可启用背景运动。</p>
-        <p class="lab-copy lab-note">低性能或高对比度模式改用实色；装饰层不拦截操作。</p>
+        <p class="lab-copy">在展示档打开“氛围慢动”可预览背景变化。</p>
         <label class="rc-field">检查输入与焦点
-          <input class="rc-input" placeholder="长文件名、中文与键盘焦点" autocomplete="off">
+          <input class="rc-input" autocomplete="off">
         </label>
-      </section>
-    </div>
-    <div class="lab-tile rc-span-2" data-kind="material" data-rc-reveal>
-      <section class="rc-surface rc-liquid-glass" data-rc-sweep tabindex="0" role="group" aria-label="Liquid Glass 3.0 与扫掠高光示例">
-        <span class="lab-number">08 / LIQUID GLASS 3.0</span>
-        <h2>液态玻璃与扫掠高光</h2>
-        <p class="lab-copy">悬停或用键盘聚焦这块表面，观察一次性的方向性反射。内容层保持锐利，扫掠不会代替加载状态。</p>
-        <div class="lab-swatch-row" aria-label="液态玻璃参数">
-          <div class="lab-swatch"><strong>22 px</strong><span>背景模糊</span></div>
-          <div class="lab-swatch"><strong>165%</strong><span>色彩饱和</span></div>
-          <div class="lab-swatch"><strong>780 ms</strong><span>单次扫掠</span></div>
-        </div>
-        <p class="lab-status">低性能、减少透明度或减少动效时自动回退为实色表面。</p>
       </section>
     </div>
   </div>
   <footer class="lab-footer">
-    <p class="lab-status" id="mode-status" role="status">离线示例；未连接业务服务。</p>
+    <p class="lab-status" id="mode-status" role="status"></p>
     <div class="rc-row">
       <button type="button" class="rc-button" id="runtime-toggle" disabled>卸载增强</button>
       <button type="button" class="rc-button" id="runtime-reinit" disabled>重新初始化</button>
@@ -254,7 +224,6 @@
       <a href="../references/kiseki-effects.md" target="_blank" rel="noopener">效果与来源目录</a>
       <a href="../references/effects-recipes.md" target="_blank" rel="noopener">接入配方</a>
     </div>
-    <p class="lab-status">本地示例，不包含第三方源码或业务数据。</p>
   </footer>
 </main>
 <script src="rc-effects.js"></script>
@@ -287,11 +256,16 @@
     const values = accents[accent.value][root.dataset.theme];
     ['--rc-accent', '--rc-accent-soft', '--rc-on-accent'].forEach((name, index) => root.style.setProperty(name, values[index]));
   }
+  const durations = [...document.querySelectorAll('[data-duration]')];
   function updateStatus() {
     const reduced = document.documentElement.dataset.studioMotion === 'off' || root.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const style = getComputedStyle(lab);
     const width = Math.round(lab.getBoundingClientRect().width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
-    status.textContent = `${api ? '增强已加载' : '增强已卸载'} · ${root.dataset.theme === 'dark' ? '深色' : '浅色'} · ${profile.selectedOptions[0].text} · ${reduced ? '减少动效' : '跟随系统动效'} · 内容容器约 ${width} px`;
+    for (const readout of durations) {
+      const configured = style.getPropertyValue(readout.dataset.duration).trim();
+      readout.textContent = reduced ? '0 ms' : configured.replace(/ms$/, ' ms');
+    }
+    status.textContent = (api ? '增强已加载' : '增强已卸载') + ' · 内容宽度 ' + width + ' px';
   }
   profile.addEventListener('change', () => { root.dataset.effectProfile = profile.value; updateStatus(); });
   surface.addEventListener('change', () => { root.dataset.surface = surface.value; });

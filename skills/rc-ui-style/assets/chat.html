@@ -38,7 +38,7 @@
   <a class="chat-skip" href="#message-input">跳到消息输入</a>
   <div class="chat-shell">
     <header class="chat-app-header rc-liquid-glass" data-rc-sweep>
-      <div class="chat-brand"><span class="chat-brand-mark" aria-hidden="true">RC</span><strong>消息</strong><span class="chat-example-label">本地示例</span></div>
+      <div class="chat-brand"><span class="chat-brand-mark" aria-hidden="true">RC</span><strong>消息</strong></div>
       <div class="chat-header-actions"><a class="chat-icon-button" href="workbench.html" aria-label="打开工作台" title="打开工作台"><svg class="chat-icon" aria-hidden="true"><use href="#chat-icon-folder"/></svg></a><button id="chat-theme" class="chat-icon-button" type="button" aria-label="切换为深色"><svg class="chat-icon" aria-hidden="true"><use href="#chat-icon-moon"/></svg></button></div>
     </header>
     <div class="chat-layout">
@@ -48,21 +48,21 @@
         <div class="conversation-filters" role="group" aria-label="会话筛选"><button id="show-all-conversations" type="button" aria-pressed="true">全部</button><button id="show-unread-conversations" type="button" aria-pressed="false">未读</button></div>
         <div id="conversation-list" class="conversation-list" aria-label="会话列表"></div>
         <div id="conversation-empty" class="conversation-empty" hidden><p>无匹配会话</p><button id="clear-conversation-search" class="rc-button" type="button">清除筛选</button></div>
-        <div class="conversation-account"><span class="chat-avatar account-avatar" aria-hidden="true">RC</span><div><strong>本地用户</strong><span>消息和草稿仅保留于本次打开</span></div></div>
+        <div class="conversation-account"><span class="chat-avatar account-avatar" aria-hidden="true">RC</span><div><strong>本地用户</strong></div></div>
       </aside>
 
       <main id="chat-main" class="chat-main" aria-labelledby="chat-title">
         <header class="conversation-header">
           <button id="chat-back" class="chat-icon-button" type="button" aria-label="返回会话列表"><svg class="chat-icon" aria-hidden="true"><use href="#chat-icon-back"/></svg></button>
           <span id="current-avatar" class="chat-avatar current-avatar" aria-hidden="true">UI</span>
-          <div class="conversation-title"><h2 id="chat-title" tabindex="-1">界面讨论</h2><p id="chat-subtitle">本地会话 · 3 名成员</p></div>
+          <div class="conversation-title"><h2 id="chat-title" tabindex="-1">界面讨论</h2><p id="chat-subtitle">3 名成员</p></div>
           <button id="chat-info-toggle" class="chat-icon-button" type="button" aria-label="会话资料" aria-expanded="true"><svg class="chat-icon" aria-hidden="true"><use href="#chat-icon-info"/></svg></button>
         </header>
         <div id="chat-messages" class="chat-messages" tabindex="0" aria-label="消息记录">
           <div id="chat-threads" class="chat-threads"></div>
         </div>
         <form id="message-form" class="message-composer rc-liquid-glass" data-rc-sweep>
-          <div class="composer-label"><label for="message-input">消息</label><span>仅添加到本地会话</span></div>
+          <div class="composer-label"><label for="message-input">消息</label></div>
           <textarea id="message-input" rows="2" maxlength="2000" placeholder="输入消息" aria-describedby="message-help chat-send-status"></textarea>
           <div class="composer-footer"><p id="message-help">Enter 发送，Shift + Enter 换行</p><span id="message-length" class="message-length">0 / 2000</span><button id="send-message" class="rc-button rc-button--primary" type="submit" disabled><svg class="chat-icon" aria-hidden="true"><use href="#chat-icon-send"/></svg>发送</button></div>
           <p id="chat-send-status" class="chat-send-status" role="status" aria-live="polite"></p>
@@ -74,8 +74,8 @@
           <header class="chat-profile-heading"><h2 id="profile-title" tabindex="-1">会话资料</h2><button id="close-chat-profile" class="chat-icon-button" type="button" aria-label="关闭会话资料"><svg class="chat-icon" aria-hidden="true"><use href="#chat-icon-close"/></svg></button></header>
           <div class="profile-identity"><span id="profile-avatar" class="chat-avatar profile-avatar" aria-hidden="true">UI</span><h3 id="profile-name">界面讨论</h3><p id="profile-description">界面与交互评审</p><span id="profile-members-count">3 名成员</span></div>
           <section class="profile-section"><h3>成员</h3><ul id="profile-members" class="profile-members"></ul></section>
-          <section class="profile-section"><h3>会话操作</h3><label class="profile-switch"><span><svg class="chat-icon" aria-hidden="true"><use href="#chat-icon-bell"/></svg>关闭未读计数</span><input id="mute-conversation" type="checkbox" role="switch"><span class="profile-switch-track" aria-hidden="true"><span></span></span></label><p class="profile-help">仅隐藏此会话的未读数字，不改变消息。</p><button id="mark-unread" class="rc-button" type="button">标为未读</button></section>
-          <div class="profile-local-note"><strong>本地演示</strong><p>消息不会发往外部服务。关闭或刷新页面会清除本次新增消息和草稿。</p></div>
+          <section class="profile-section"><h3>会话操作</h3><label class="profile-switch"><span><svg class="chat-icon" aria-hidden="true"><use href="#chat-icon-bell"/></svg>关闭未读计数</span><input id="mute-conversation" type="checkbox" role="switch"><span class="profile-switch-track" aria-hidden="true"><span></span></span></label><button id="mark-unread" class="rc-button" type="button">标为未读</button></section>
+          <div class="profile-local-note"><p>消息和草稿仅保留至刷新或关闭页面。</p></div>
         </section>
       </aside>
     </div>
