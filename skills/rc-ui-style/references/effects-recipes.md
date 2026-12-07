@@ -40,7 +40,7 @@
 
 ## 完整最小示例
 
-将下列 HTML 放在本包 `assets/` 内，与三个资产文件相邻即可运行。示例保留无 JS 时的正文与全部轮播项；示例没有网络请求、文件操作或真实播放器。
+将下列 HTML 放在本包 `assets/` 内，与所需 CSS/JS 资产文件相邻即可运行。示例保留无 JS 时的正文与全部轮播项；示例没有网络请求、文件操作或真实播放器。
 
 ```html
 <!doctype html>
@@ -63,7 +63,7 @@
 <main id="example" class="rc-ui rc-effects rc-scene" data-rc-manual-effects="true"
       data-effect-profile="expressive" data-theme="light"
       data-surface="glass" data-performance="normal"
-      data-motion="system" data-atmosphere="off">
+      data-motion="system" data-atmosphere="off" data-transparency="standard">
   <div class="rc-atmosphere" aria-hidden="true"></div>
   <div class="example-content rc-stack">
     <header class="rc-row">
