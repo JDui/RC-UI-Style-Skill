@@ -2,17 +2,17 @@
 
 RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描边、紧凑对齐，并融合 [Kiseki](https://kiseki.blog/) 的氛围、导航、卡片与内容动效模式。
 
-这是可复制到不同 Agent 工作流的文件型 Skill。2.4 补齐柔和清晰的字体渲染标准，提供可复用排版基线与实际 HTML 对照；保留跨分辨率衔接、操作一致性及 SNS 聊天、资产管理、3D 工作区等八种可运行场景。
+这是可复制到不同 Agent 工作流的文件型 Skill。2.5 将字体基线切换为 MiSans，并新增 Liquid Glass 3.0 与扫掠动画规范。2.4 补齐柔和清晰的字体渲染标准，提供可复用排版基线与实际 HTML 对照；保留跨分辨率衔接、操作一致性及 SNS 聊天、资产管理、3D 工作区等八种可运行场景。
 
 ## 字体渲染对比
 
 每次 UI 审查都将项目现有方案与 **MiSans** 在同一目标环境下对照。现有方案有可复核的可读性优势且布局稳定时保留；持平、效果较差或缺少对比证据时，采用 MiSans 并核对实际命中的字面。
 
-![简体中文字面对比，左栏为 Noto Sans CJK SC，右栏为 MiSans SC。上下分别为浅色与深色，含标题、正文、数字和小字号辅助信息。](skills/rc-ui-style/assets/screenshots/font-comparison.png)
+历史截图仍展示旧字体对照，不能作为 MiSans 已命中的证据；请使用当前字体预览页在目标环境复验。
 
 两栏使用相同的文案、颜色和行高，标题 18 px 粗体、正文 14 px、辅助信息 12 px。图片截自 Linux Chromium 131 的 1280 × 720 视口，DPR 1、页面缩放 100%，按原尺寸裁取。浏览器实际字面记录确认两栏分别使用标注字体的 Regular 和 Bold。可点开原图查看小字，Windows、macOS 和串流终端需在各自环境复验。
 
-[HTML 对照样本](skills/rc-ui-style/assets/font-comparison.html) · [审查与选用规则](skills/rc-ui-style/references/typography.md#字体选择与字形覆盖) · [截图使用的 HarmonyOS 字库](https://github.com/openharmony/resources/tree/0d79cad76b37ba0f3ccb1323c83833c78e0860de/fonts)
+[HTML 对照样本](skills/rc-ui-style/assets/font-comparison.html) · [审查与选用规则](skills/rc-ui-style/references/typography.md#字体选择与字形覆盖) · [MiSans 字体规范](skills/rc-ui-style/references/typography.md#字体选择与字形覆盖)
 
 ## 2.5 更新
 
@@ -191,6 +191,7 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 
 - `SKILL.md`：工作入口、风格原则与引用路由。
 - `references/visual-system.md`：配色、材质、圆角、密度与排版。
+- `references/liquid-glass-3.md`：Liquid Glass 3.0 分层材质、折射/高光、扫掠动画、性能与无障碍降级。
 - `references/typography.md`：字体、字重与变量轴、中日文混排、平台渲染边界、原生合成和 FNT-01～FNT-16 验收。
 - `references/components.md`：按钮、导航、输入、卡片、状态与布局细节。
 - `references/motion.md`：基础动效节奏与项目例外。
