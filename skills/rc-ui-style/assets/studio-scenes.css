@@ -1,0 +1,334 @@
+/* Product scenes share the atlas canvas. Local filters and editing tools stay with their content. */
+html[data-studio] {
+  --scene-gutter: clamp(14px, 2.2vw, 42px);
+  --scene-ease: cubic-bezier(.2,.75,.2,1);
+}
+
+html[data-studio] :is(.reference-app, .workbench-app, .asset-app, .chat-app)[data-theme="light"] {
+  --rc-bg: #f5f4f0;
+  --rc-solid: #fdfcf9;
+  --rc-text: #262824;
+  --rc-muted: #60635c;
+  --rc-line: #d9d9d1;
+  --rc-panel: var(--rc-solid);
+  --surface: var(--rc-solid);
+  --soft-surface: #eeeee7;
+  --subtle-line: var(--rc-line);
+  --am-page: var(--rc-bg);
+  --am-sidebar: var(--rc-solid);
+  --am-faint: var(--rc-muted);
+  --wb-subtle: #f1f1eb;
+  --chat-surface: #f3f4ef;
+  --chat-bubble: #fff;
+  --chat-mine: #e4f0e9;
+}
+html[data-studio] :is(.reference-app, .workbench-app, .asset-app)[data-theme="light"] {
+  --rc-accent: #a83c26;
+  --rc-accent-soft: #f7e9e2;
+  --rc-on-accent: white;
+}
+html[data-studio] :is(.reference-app, .studio-app) { padding: 0; }
+html[data-studio] :is(.reference-app .app-shell, .asset-app .am-shell, .workbench-app .wb-shell, .chat-app .chat-shell, .studio-app .studio-shell) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-studio] :is(.reference-app .sidebar, .reference-app .workspace-bar,
+  .asset-app .am-topbar, .workbench-app .wb-sidebar, .workbench-app .wb-topbar,
+  .chat-app .chat-app-header, .studio-app .studio-header, .studio-app .studio-scene-footer a) { display: none; }
+html[data-studio] :is(.reference-app .app-shell, .workbench-app .wb-shell, .asset-app .am-shell) {
+  display: block;
+  position: relative;
+  min-height: 100dvh;
+}
+html[data-studio] :is(.reference-app .app-shell, .workbench-app .wb-shell) { background: var(--rc-bg); }
+html[data-studio] :is(.reference-app .main-content, .workbench-app .wb-main, .asset-app .am-main) {
+  padding: var(--scene-gutter);
+}
+html[data-studio] :is(.reference-app h1, .workbench-app .wb-heading h1, .asset-app h1) {
+  font-size: clamp(24px, 2.5vw, 43px);
+  font-weight: 580;
+  line-height: 1.22;
+  letter-spacing: -.035em;
+}
+
+/* A contact sheet with collection filters, a fluid search field and compact metadata. */
+html[data-studio] .reference-app .page-heading {
+  min-height: 0;
+  margin-bottom: clamp(18px, 2.2vw, 32px);
+}
+html[data-studio] .reference-app .studio-photo-tools { display: flex; align-items: center; gap: 5px; }
+html[data-studio] .reference-app #theme-shortcut { position: static; }
+html[data-studio] .reference-app .gallery-toolbar {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(140px, 310px) max-content;
+  align-items: end;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--rc-line);
+}
+html[data-studio] .reference-app :is(.search-control, .search-field) { width: 100%; }
+html[data-studio] .reference-app .primary-nav { flex-direction: row; align-items: center; gap: 3px; padding: 0; }
+html[data-studio] .reference-app .nav-item {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 7px;
+}
+html[data-studio] .reference-app .nav-item[aria-current="page"] { background: var(--rc-accent-soft); }
+html[data-studio] .reference-app .settings-nav { display: none; }
+html[data-studio] .reference-app .photo-grid { gap: clamp(12px, 1.25vw, 24px); }
+html[data-studio] .reference-app .photo-open { overflow: hidden; border-radius: 9px; }
+html[data-studio] .reference-app .photo-open img { transition: transform 540ms var(--scene-ease); }
+html[data-studio] .reference-app .photo-caption { min-height: 44px; padding-top: 5px; }
+html[data-studio] .reference-app .photo-caption h2 { font-size: 14px; }
+html[data-studio] .reference-app .settings-panel { max-width: none; background: transparent; border: 0; padding: 0; }
+html[data-studio] .reference-app .settings-group {
+  padding: 16px 0 6px;
+  border-top: 1px solid var(--rc-line);
+  border-bottom: 0;
+}
+html[data-studio] .reference-app .settings-group h2 { margin-bottom: 0; font-size: 15px; }
+html[data-studio] .reference-app .setting-row { min-height: 68px; padding-block: 13px; }
+html[data-studio] .reference-app .settings-footer { min-height: 0; padding-block: 15px; border-top: 1px solid var(--rc-line); }
+
+@media (min-width: 701px) {
+  html[data-studio] .reference-app .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html[data-studio] .reference-app[data-density="compact"] .photo-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html[data-studio] .reference-app .photo-open { aspect-ratio: 1.7; }
+  html[data-studio] .reference-app .settings-group { display: grid; grid-template-columns: minmax(150px, .65fr) minmax(0, 2fr); align-items: baseline; }
+  html[data-studio] .reference-app .setting-row { grid-column: 2; }
+  html[data-studio] .reference-app .settings-footer { flex-flow: row; align-items: center; justify-content: end; }
+}
+html[data-studio] .reference-app .studio-gallery-preview {
+  margin: 18px 0 0;
+  align-self: start;
+}
+html[data-studio] .reference-app .studio-gallery-preview figcaption {
+  margin-bottom: 12px;
+  color: var(--rc-muted);
+  font-size: 13px;
+}
+html[data-studio] .reference-app .studio-gallery-preview > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+html[data-studio] .reference-app[data-density="compact"] .studio-gallery-preview > div {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+html[data-studio] .reference-app .studio-gallery-preview img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.7;
+  border-radius: 6px;
+  object-fit: cover;
+}
+@media (min-width: 1024px) {
+  html[data-studio] .reference-app #settings-scene { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(30px, 4vw, 90px); align-items: start; }
+  html[data-studio] .reference-app .settings-heading { grid-column: 1/-1; }
+  html[data-studio] .reference-app .settings-panel { grid-column: 1; grid-row: 2; }
+  html[data-studio] .reference-app .settings-group { display: block; }
+  html[data-studio] .reference-app .theme-row { flex-wrap: wrap; }
+  html[data-studio] .reference-app .settings-footer { justify-content: space-between; flex-wrap: wrap; }
+  html[data-studio] .reference-app .reset-settings { grid-column: 1; grid-row: 3; justify-self: start; }
+  html[data-studio] .reference-app .studio-gallery-preview { grid-column: 2; grid-row: 2 / 4; margin: 0; border-top: 1px solid var(--rc-line); padding-top: 16px; }
+}
+@media (min-aspect-ratio: 5/2) and (min-width: 1900px) {
+  html[data-studio] .reference-app .photo-grid,
+  html[data-studio] .reference-app[data-density="compact"] .photo-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  html[data-studio] .reference-app .photo-open { aspect-ratio: 1.4; }
+}
+@media (max-width: 700px) {
+  html[data-studio] .reference-app .gallery-toolbar { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; }
+  html[data-studio] .reference-app .primary-nav { grid-column: 1/-1; }
+  html[data-studio] .reference-app .sort-control { margin: 0; }
+  html[data-studio] .reference-app .nav-item { min-height: 44px; }
+}
+
+/* Asset folders stay in a single tool strip; the inspector remains a dedicated column. */
+html[data-studio] .asset-app .am-sidebar {
+  position: relative;
+  border: 0;
+  border-bottom: 1px solid var(--rc-line);
+  border-radius: 0;
+  padding: 7px var(--scene-gutter);
+}
+html[data-studio] .asset-app .am-brand { margin: 0; }
+html[data-studio] .asset-app :is(.am-brand .am-mark, .am-brand > div, .am-project-card, .am-side-footer, .am-directory .am-section-label) { display: none; }
+html[data-studio] .asset-app #asset-theme { position: absolute; right: var(--scene-gutter); top: 6px; height: 42px; width: 42px; }
+html[data-studio] .asset-app .am-directory { margin-right: 50px; }
+html[data-studio] .asset-app .am-main-layout { min-height: calc(100dvh - 57px); }
+html[data-studio] .asset-app .am-toolbar {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html[data-studio] .asset-app .am-toolbar::before { display: none; }
+html[data-studio] .asset-app .am-export-help { margin: 8px 0 17px; text-align: start; }
+html[data-studio] .asset-app .am-card { border-radius: 8px; }
+html[data-studio] .asset-app .am-card h2 { font-size: 14px; }
+html[data-studio] .asset-app .am-card-preview { overflow: hidden; }
+html[data-studio] .asset-app .am-card .am-art { transition: transform 450ms var(--scene-ease); }
+html[data-studio] .asset-app .am-inspector { border-radius: 0; }
+@media (min-width: 901px) {
+  html[data-studio] .asset-app .am-directory nav { display: flex; flex-wrap: wrap; gap: 4px; }
+  html[data-studio] .asset-app .am-directory nav button { width: auto; min-height: 40px; border-radius: 7px; }
+  html[data-studio] .asset-app .am-directory .am-review-nav { margin: 0; }
+}
+@media (min-width: 521px) {
+  html[data-studio] .asset-app .am-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(170px, 15vw, 360px)), 1fr)); }
+  html[data-studio] .asset-app .am-toolbar { grid-template-columns: minmax(160px, 1fr) minmax(120px, .3fr) minmax(120px, .3fr); }
+}
+@media (min-width: 1900px) {
+  html[data-studio] .asset-app .am-page-heading { justify-content: space-between; }
+}
+
+/* Keep a single scroll surface for conversation history and preserve separate pane scrolling. */
+html[data-studio] .chat-app .chat-shell { height: 100dvh; }
+html[data-studio] .chat-app #chat-theme { margin-left: auto; }
+html[data-studio] .chat-app #chat-info-toggle { margin-left: 0; }
+html[data-studio] .chat-app .chat-messages { background: var(--chat-surface); }
+html[data-studio] .chat-app .message-composer {
+  border-radius: 0;
+  border-top: 1px solid var(--rc-line);
+  background: var(--rc-solid);
+  backdrop-filter: none;
+  box-shadow: none;
+}
+html[data-studio] .chat-app .message-composer::before { display: none; }
+html[data-studio] .chat-app .message-composer > *,
+html[data-studio] .chat-app .chat-threads { max-width: none; }
+html[data-studio] .chat-app .message-bubble { border-color: transparent; }
+html[data-studio] .chat-app .conversation-header { padding-inline: clamp(12px, 2.3vw, 40px); }
+@media (min-width: 761px) {
+  html[data-studio] .chat-app .chat-messages { padding-inline: clamp(24px, 3.1vw, 88px); }
+  html[data-studio] .chat-app .message-composer { padding-inline: clamp(24px, 3.1vw, 88px); }
+}
+
+/* Use the entire panel for 3D. On narrow screens the native tabs swap in full-height inspectors. */
+html[data-studio] .studio-app .studio-shell { height: 100dvh; min-height: 270px; }
+html[data-studio] .studio-app .studio-viewport-toolbar {
+  border-bottom: 1px solid var(--studio-border);
+  background: var(--studio-panel);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html[data-studio] .studio-app .studio-viewport-toolbar::before { display: none; }
+html[data-studio] .studio-app #studio-theme { margin-left: 4px; }
+html[data-studio] .studio-app .viewport-stage { min-height: 128px; }
+html[data-studio] .studio-app #viewport-canvas { min-height: 0; }
+html[data-studio] .studio-app .studio-viewport-footer { min-height: 42px; }
+html[data-studio] .studio-app .studio-statusbar { min-height: 28px; padding-block: 4px; }
+@media (min-width: 901px) {
+  html[data-studio] .studio-app .studio-layout { grid-template-columns: clamp(162px, 14vw, 268px) minmax(0, 1fr) clamp(220px, 19vw, 364px); }
+}
+@media (max-width: 900px) {
+  html[data-studio] .studio-app .studio-layout { overflow: auto; }
+  html[data-studio] .studio-app .studio-viewport-panel { height: 100%; min-height: 218px; }
+  html[data-studio] .studio-app .viewport-stage { flex: 1; min-height: 128px; height: auto; }
+  html[data-studio] .studio-app .studio-tabs { padding-block: 3px; }
+}
+@media (max-width: 420px) {
+  html[data-studio] .studio-app .studio-viewport-toolbar { padding-inline: 3px; gap: 0; }
+  html[data-studio] .studio-app :is(.studio-view-actions, .studio-mode-controls) { gap: 0; }
+  html[data-studio] .studio-app #studio-theme { margin: 0; }
+}
+
+/* Finite workflows use quiet rules and denser rows. Extra width goes into the table and live preview. */
+html[data-studio] .workbench-app #wb-theme {
+  position: absolute;
+  right: var(--scene-gutter);
+  top: var(--scene-gutter);
+}
+html[data-studio] .workbench-app .wb-heading {
+  min-height: 42px;
+  padding-right: 52px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+html[data-studio] .workbench-app .wb-eyebrow { display: none; }
+html[data-studio] .workbench-app .wb-stats {
+  gap: 0;
+  border-block: 1px solid var(--rc-line);
+  margin-bottom: 18px;
+}
+html[data-studio] .workbench-app .wb-stats > div {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 14px clamp(9px, 1.3vw, 25px);
+}
+html[data-studio] .workbench-app .wb-stats > div + div { border-left: 1px solid var(--rc-line); }
+html[data-studio] .workbench-app .wb-stats > div > span:last-child { display: none; }
+html[data-studio] .workbench-app .wb-stats strong { font-size: clamp(24px, 2.7vw, 46px); }
+html[data-studio] .workbench-app :is(.wb-data-panel, .wb-notes-panel, .wb-editor-panel, .wb-preview-panel) { border-radius: 9px; }
+html[data-studio] .workbench-app #draft-form { max-width: none; }
+html[data-studio] .workbench-app .wb-body-input { min-height: clamp(210px, 31dvh, 660px); }
+html[data-studio] .workbench-app .wb-item-dialog { right: 12px; }
+html[data-studio] .workbench-app .wb-progress-fill { transition: width 260ms ease-out; }
+html[data-studio] .workbench-app .wb-item-dialog[open] { animation: studio-detail-open 260ms var(--scene-ease); }
+@media (min-width: 901px) {
+  html[data-studio] .workbench-app :is(.wb-task-row, .wb-file-row) {
+    min-height: clamp(58px, 6.9dvh, 88px);
+    padding-block: 8px;
+  }
+  html[data-studio] .workbench-app .wb-task-layout,
+  html[data-studio] .workbench-app .wb-file-layout {
+    grid-template-columns: minmax(0, 1fr) clamp(212px, 18vw, 385px);
+    gap: var(--scene-gutter);
+  }
+  html[data-studio] .workbench-app :is(.wb-task-aside, .wb-file-aside) { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  html[data-studio] .workbench-app .wb-heading { padding-right: 0; align-items: start; }
+  html[data-studio] .workbench-app .wb-heading > div:first-child { padding-right: 48px; flex-basis: 100%; }
+  html[data-studio] .workbench-app .wb-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html[data-studio] .workbench-app .wb-stat-label { gap: 0; }
+  html[data-studio] .workbench-app .wb-stat-label svg { display: none; }
+  html[data-studio] .workbench-app .wb-stats > div { display: flex; flex-direction: column; gap: 6px; padding-inline: 8px; }
+}
+
+/* Feedback stays tied to a target, finishes on its actual layout, and can be interrupted. */
+@keyframes studio-detail-open {
+  from { opacity: .3; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes studio-open {
+  from { opacity: .24; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes studio-message {
+  from { opacity: .2; transform: translateY(8px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+html[data-studio] :is(.reference-app, .chat-app, .asset-app, .workbench-app) dialog[open] { animation: studio-open 220ms var(--scene-ease); }
+html[data-studio] .chat-app .message-thread:not([hidden]) { animation: studio-open 200ms var(--scene-ease); }
+html[data-studio] .chat-app .chat-message:has(.message-local-status) .message-bubble { animation: studio-message 260ms var(--scene-ease); transform-origin: right bottom; }
+html[data-studio] .asset-app .am-card { transition: box-shadow 180ms ease-out, border-color 180ms ease-out; }
+html[data-studio] .reference-app .selection-check { transition: background-color 160ms, border-color 160ms; }
+html[data-studio] .workbench-app .wb-event-list li:first-child { animation: studio-open 220ms var(--scene-ease); }
+@media (hover: hover) and (pointer: fine) {
+  html[data-studio] .reference-app .photo-open:hover img,
+  html[data-studio] .asset-app .am-asset-open:hover .am-art { transform: scale(1.045); }
+  html[data-studio] .workbench-app :is(.wb-file-row, .wb-task-row):not([data-selected="true"]):hover { background: var(--wb-subtle); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-studio] *, html[data-studio] *::before, html[data-studio] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  html[data-studio] .reference-app .photo-open:hover img,
+  html[data-studio] .asset-app .am-asset-open:hover .am-art { transform: none; }
+}
+html[data-studio-motion="off"] *, html[data-studio-motion="off"] *::before, html[data-studio-motion="off"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+html[data-studio-motion="off"] .reference-app .photo-open:hover img,
+html[data-studio] .reference-app[data-motion="reduced"] .photo-open:hover img,
+html[data-studio-motion="off"] .asset-app .am-asset-open:hover .am-art { transform: none; }

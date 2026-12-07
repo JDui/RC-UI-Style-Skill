@@ -2,6 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
+  <script src="studio-routes.js"></script>
+  <script src="studio-embed.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RC UI · 效果实验室</title>
   <link rel="stylesheet" href="rc-ui.css">
@@ -62,20 +64,37 @@
       .lab-options { display: grid; gap: 4px; }
     }
   </style>
+  <link rel="stylesheet" href="studio-labs.css">
+  <script src="studio-labs.js" defer></script>
 </head>
 <body class="rc-ui rc-effects" data-theme="light" data-effect-profile="expressive" data-surface="glass" data-performance="normal" data-motion="system" data-atmosphere="off" data-transparency="standard" data-rc-manual-effects="true">
 <main class="lab rc-scene" id="lab">
   <div class="rc-atmosphere" aria-hidden="true"></div>
   <header class="lab-header">
     <div>
-      <span class="lab-kicker">RC / EFFECTS LAB</span>
-      <h1>RC UI 组件与动效</h1>
-      <p class="lab-intro">材质、状态与动效测试。支持主题、强度和性能模式切换。</p>
+      <h1>光学实验台</h1>
+      <p class="lab-intro">移动镜片观察取样位置，或用下方控件比较材质与反馈。</p>
     </div>
     <button type="button" class="rc-button" data-rc-theme-toggle aria-pressed="false" disabled>深色模式</button>
   </header>
   <noscript>JavaScript 未启用：所有内容与轮播条目仍可阅读，增强控件保持禁用。</noscript>
-  <section class="rc-surface lab-settings" aria-label="效果设置">
+  <div class="optics-bench">
+    <figure class="optic-figure">
+      <div class="optic-field" id="optic-field">
+        <img class="optic-source" src="reference-media/05-desert.jpg" width="1200" height="795" alt="荒漠中的岩柱与砂岩纹理，用于镜片取样">
+        <button type="button" class="optic-lens" id="optic-lens" aria-label="移动取样镜片" aria-describedby="optic-help">
+          <span class="optic-crop" aria-hidden="true"></span><span class="optic-cross" aria-hidden="true"></span>
+        </button>
+      </div>
+      <figcaption class="optic-console">
+        <span id="optic-help">拖动镜片，或用方向键微调</span>
+        <label for="optic-zoom">倍率 <output id="optic-scale" for="optic-zoom">1.6×</output></label>
+        <input type="range" id="optic-zoom" min="1" max="3" step=".1" value="1.6">
+        <button class="optic-replay" id="optic-replay" type="button">重播扫掠</button>
+      </figcaption>
+    </figure>
+    <section class="rc-surface lab-settings" aria-label="效果设置">
+    <h2 class="bench-heading">材质参数</h2>
     <label class="rc-field">表现强度
       <select class="rc-input" id="profile" disabled>
         <option value="restrained">克制 · 高频工具</option>
@@ -93,6 +112,7 @@
     </label>
     <label class="rc-field">强调色
       <select class="rc-input" id="accent" disabled>
+        <option value="copper" selected>朱砂</option>
         <option value="blue">冷蓝</option>
         <option value="rose">玫瑰</option>
         <option value="teal">青绿</option>
@@ -105,6 +125,7 @@
       <label class="rc-label"><input id="compact" type="checkbox" disabled>窄容器预览</label>
     </div>
   </section>
+  </div>
   <div class="lab-toolbar">
     <div class="rc-island rc-nav-island" data-rc-selection role="group" aria-label="效果分类">
       <span class="rc-selection" aria-hidden="true"></span>
@@ -126,7 +147,7 @@
           <div class="lab-swatch"><strong>260 ms</strong><span>选中底板</span></div>
           <div class="lab-swatch"><strong>280 ms</strong><span>增强档揭示</span></div>
         </div>
-        <p class="lab-status">RC 示例参数，非源站实测值。</p>
+        <p class="lab-status">本页示例的过渡时长。</p>
       </section>
     </div>
     <div class="lab-tile" data-kind="interaction" data-rc-reveal>
@@ -193,7 +214,7 @@
         <h2>媒体原色</h2>
         <figure class="rc-media">
           <img src="reference-media/06-lake.jpg" width="1200" height="800" loading="lazy" alt="湖面、山脉与岸边房屋的风景照片">
-          <figcaption>示例照片。主题切换只影响周围界面，保留照片色彩与亮度。<a href="reference-media/SOURCES.md">照片来源</a></figcaption>
+          <figcaption>示例照片。主题切换只影响周围界面，保留照片色彩与亮度。<a href="reference-media/SOURCES.md" target="_blank" rel="noopener">照片来源</a></figcaption>
         </figure>
       </section>
     </div>
@@ -230,8 +251,8 @@
       <button type="button" class="rc-button" id="runtime-reinit" disabled>重新初始化</button>
       <a href="scenarios.html">场景设计总览</a>
       <a href="components.html">基础组件示例</a>
-      <a href="../references/kiseki-effects.md">效果与来源目录</a>
-      <a href="../references/effects-recipes.md">接入配方</a>
+      <a href="../references/kiseki-effects.md" target="_blank" rel="noopener">效果与来源目录</a>
+      <a href="../references/effects-recipes.md" target="_blank" rel="noopener">接入配方</a>
     </div>
     <p class="lab-status">本地示例，不包含第三方源码或业务数据。</p>
   </footer>
@@ -257,6 +278,7 @@
   api = window.RCEffects.init(root);
   root.dataset.rcEffectsActive = 'true';
   const accents = {
+    copper: { light: ['#a53d25', '#f4e5da', '#fff'], dark: ['#ffaf8b', '#47291f', '#25170e'] },
     blue: { light: ['#1765ca', 'rgba(23,101,202,.1)', '#fff'], dark: ['#77d2ff', 'rgba(119,210,255,.12)', '#0b1018'] },
     rose: { light: ['#a22c61', 'rgba(162,44,97,.1)', '#fff'], dark: ['#f6a8ce', 'rgba(246,168,206,.12)', '#24121c'] },
     teal: { light: ['#0d706a', 'rgba(13,112,106,.1)', '#fff'], dark: ['#7cddd0', 'rgba(124,221,208,.12)', '#0a2220'] }
@@ -266,7 +288,7 @@
     ['--rc-accent', '--rc-accent-soft', '--rc-on-accent'].forEach((name, index) => root.style.setProperty(name, values[index]));
   }
   function updateStatus() {
-    const reduced = root.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = document.documentElement.dataset.studioMotion === 'off' || root.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const style = getComputedStyle(lab);
     const width = Math.round(lab.getBoundingClientRect().width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
     status.textContent = `${api ? '增强已加载' : '增强已卸载'} · ${root.dataset.theme === 'dark' ? '深色' : '浅色'} · ${profile.selectedOptions[0].text} · ${reduced ? '减少动效' : '跟随系统动效'} · 内容容器约 ${width} px`;
@@ -337,6 +359,7 @@
   });
   const observer = new MutationObserver(() => { applyAccent(); updateStatus(); });
   observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-studio-motion'] });
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   motion.addEventListener('change', updateStatus);
   window.addEventListener('resize', updateStatus);

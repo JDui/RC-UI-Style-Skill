@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="zh-CN">
+<head>
 <meta charset="utf-8">
+  <script src="studio-routes.js"></script>
+  <script src="studio-embed.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>简体中文字面对照</title>
 <link rel="stylesheet" href="rc-typography.css">
@@ -17,12 +20,21 @@
   small { font-size: 12px; }
   @media (max-width: 520px) { main { grid-template-columns: 1fr; } }
 </style>
+<link rel="stylesheet" href="studio-labs.css">
+<script src="studio-labs.js" defer></script>
+</head>
+<body class="font-proof">
+<header class="proof-header">
+  <div><h1>字面对照</h1><p>在相同字号与明暗背景下比较本机字形。缺少指定字体时，浏览器会使用回退字库。</p></div>
+  <label for="proof-input">自定义字样<input id="proof-input" type="text" value="光与山海" maxlength="40" autocomplete="off"></label>
+</header>
 <main>
   <section><h2>Noto Sans CJK SC</h2><div class="reference" id="reference"></div></section>
   <section><h2>MiSans</h2><div class="rc-type" id="misans"></div></section>
 </main>
 <template>
   <div class="sample">
+    <p class="proof-display">光与山海</p>
     <h3>照片导出设置</h3>
     <p>调整曝光与锐度，保留暗部纹理。</p>
     <p>RAW 024 · 1/125 s · ISO 1600</p>
@@ -39,4 +51,5 @@
     }
   }
 </script>
+</body>
 </html>

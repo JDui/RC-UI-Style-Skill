@@ -32,9 +32,10 @@
     const owned = element => element.closest('.rc-effects') === root;
     const query = selector => [...root.querySelectorAll(selector)].filter(owned);
     const profile = () => root.dataset.effectProfile || 'restrained';
+    const panelVisible = () => !doc.hidden && doc.documentElement.dataset.studioActive !== 'false';
     const motion = () => !reduced.matches && root.dataset.motion !== 'reduced' &&
-      root.dataset.performance !== 'low';
-    const activeMotion = () => motion() && !doc.hidden;
+      root.dataset.performance !== 'low' && doc.documentElement.dataset.studioMotion !== 'off';
+    const activeMotion = () => motion() && panelVisible();
     const expressive = () => profile() === 'expressive' || profile() === 'showcase';
 
     function on(target, name, handler, options = {}) {
@@ -281,7 +282,7 @@
           const rect = carousel.getBoundingClientRect();
           return rect.bottom > 0 && rect.right > 0 && rect.top < win.innerHeight && rect.left < win.innerWidth;
         };
-        const running = () => requested && canPlay() && !hovered && !doc.hidden && visible();
+        const running = () => requested && canPlay() && !hovered && panelVisible() && visible();
         const renderControls = () => {
           if (previous) previous.disabled = initiallyDisabled.get(previous) || slides.length < 2;
           if (next) next.disabled = initiallyDisabled.get(next) || slides.length < 2;
@@ -402,7 +403,7 @@
         on(button, 'click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
       }
       syncPreferences = () => {
-        if (doc.hidden) root.setAttribute('data-rc-suspended', 'true');
+        if (!panelVisible()) root.setAttribute('data-rc-suspended', 'true');
         else root.removeAttribute('data-rc-suspended');
         if (!activeMotion() || !expressive() || !fine.matches) resetPointers();
         if (!activeMotion()) reveals.forEach(element => {
@@ -418,6 +419,10 @@
       const attributes = new win.MutationObserver(syncPreferences);
       attributes.observe(root, { attributes: true, attributeFilter:
         ['data-theme', 'data-motion', 'data-performance', 'data-effect-profile'] });
+      if (doc.documentElement.hasAttribute('data-studio')) {
+        attributes.observe(doc.documentElement, { attributes: true,
+          attributeFilter: ['data-studio-active', 'data-studio-motion'] });
+      }
       cleanups.push(() => attributes.disconnect());
       syncPreferences();
     }

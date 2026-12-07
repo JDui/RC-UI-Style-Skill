@@ -11,8 +11,8 @@ description: 设计、实现、审查和修正 RedialC 风格的 UI：MiSans 字
 
 - 检查目标界面的现有主题、组件、样式加载顺序和最终覆盖值。修改已有项目时，优先延续其语言，不用本包整体替换局部修复。
 - 区分紧凑悬浮工具、内容图库、任务队列、文件列表、编辑表单、桌面设置、数据仪表盘与展示首页，再选择密度和容器层级。
-- 设计或重设计时先读 [场景设计总览](assets/scenarios.html) 选择产品形态，再读 [HTML 参考与截图](references/visual-reference.md)，按需打开对应可操作范例查看实际布局与材质。审查已有项目以其实现、用户要求和证据为准；参考页的示例对象、文案与数据不决定目标产品业务。
-- 按任务选择不同结构的示例：[场景设计总览](assets/scenarios.html)、[图库与设置](assets/reference.html)、[SNS 聊天](assets/chat.html)、[数字资产管理](assets/asset-manager.html)、[3D 视窗](assets/viewport3d.html)、[任务/文件/编辑工作台](assets/workbench.html) 和 [效果实验室](assets/effects.html)。检查各自的会话草稿、批量对象、相机/画布、任务和表单状态，不把图库网格当作所有产品的布局模板。
+- 设计或重设计时先读 [交互展示台](index.html#overview) 选择产品形态，再读 [HTML 参考与截图](references/visual-reference.md)，按需打开对应可操作范例查看实际布局与材质。审查已有项目以其实现、用户要求和证据为准；参考页的示例对象、文案与数据不决定目标产品业务。
+- 按任务选择不同结构的示例：[交互展示台](index.html#overview)、[图库与设置](index.html#gallery)、[SNS 聊天](index.html#chat)、[数字资产管理](index.html#assets)、[3D 视窗](index.html#viewport3d)、[任务/文件/编辑工作台](index.html#tasks) 和 [动效实验室](index.html#effects)。检查各自的会话草稿、批量对象、相机/画布、任务和表单状态，不把图库网格当作所有产品的布局模板。
 - 每次 UI 审查均须先读 [字体渲染规范](references/typography.md)，再打开 [字体对照页](assets/typography.html)；核对目标平台的实际字面和字形，不把示例环境的像素结果推广到 Windows、macOS 或原生引擎。
 - 参考图必须从可运行界面实际截图；需要修改文字、对齐或布局时先改源码再截图，禁止用生成图或后期拼字冒充运行结果。照片在不同主题下保持原色和亮度；静态截图不证明动画、交互或真机表现已经通过。
 - 功能要求及用户本次指示优先于风格默认值。本 skill 不授权仓库推送、部署、删除或无关重构。

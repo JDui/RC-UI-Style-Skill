@@ -3,6 +3,7 @@
 
   const app = document.body;
   const $ = (selector) => document.querySelector(selector);
+  const embedded = document.documentElement.hasAttribute('data-studio');
   const settingsKey = 'rc-ui-reference-settings-v1';
   const defaultSettings = Object.freeze({ theme: 'system', density: 'comfortable', reduceMotion: false, reduceTransparency: false });
   const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
@@ -65,6 +66,11 @@
     $('#theme-shortcut').innerHTML = icon(theme === 'dark' ? 'sun' : 'moon');
     document.documentElement.style.colorScheme = theme;
     syncSettingsControls();
+    const previewCaption = $('#studio-preview-caption');
+    if (previewCaption) {
+      const density = draftSettings.density === 'compact' ? '紧凑' : '舒适';
+      previewCaption.textContent = `图库预览 · ${density}`;
+    }
   }
 
   function syncSettingsControls() {
@@ -265,7 +271,9 @@
       const isCurrent = scene === 'settings' ? link.dataset.route === 'settings' : link.dataset.route === collection;
       isCurrent ? link.setAttribute('aria-current', 'page') : link.removeAttribute('aria-current');
     }
-    if (pushHistory) {
+    if (pushHistory && embedded && changingScene) {
+      window.parent.postMessage({ type: 'rc-studio-route', id: scene }, '*');
+    } else if (pushHistory && !embedded) {
       const url = new URL(window.location.href);
       url.searchParams.set('scene', scene);
       url.searchParams.set('collection', collection);
@@ -410,6 +418,38 @@
     if ($('#photo-dialog').open) $('#photo-dialog').close();
     setScene(current.get('scene') === 'settings' ? 'settings' : 'gallery', current.get('collection') === 'favorites' ? 'favorites' : 'all', false);
   });
+  if (embedded) {
+    const tools = document.createElement('div');
+    tools.className = 'studio-photo-tools';
+    $('#gallery-scene .page-heading').append(tools);
+    tools.append($('#theme-shortcut'), $('#selection-toggle'));
+    const collections = $('.primary-nav');
+    collections.setAttribute('aria-label', '照片集合');
+    $('.gallery-toolbar').prepend(collections);
+
+    const preview = document.createElement('figure');
+    preview.className = 'studio-gallery-preview';
+    const caption = document.createElement('figcaption');
+    caption.id = 'studio-preview-caption';
+    const thumbnails = document.createElement('div');
+    for (const photo of photos) {
+      const image = new Image();
+      image.src = photo.src;
+      image.alt = '';
+      image.loading = 'lazy';
+      thumbnails.append(image);
+    }
+    preview.append(caption, thumbnails);
+    $('#settings-scene').append(preview);
+
+    window.addEventListener('studio:route', (event) => {
+      const next = event.detail?.id;
+      if ((next !== 'gallery' && next !== 'settings') || next === scene) return;
+      if ($('#photo-dialog').open) $('#photo-dialog').close();
+      setScene(next, collection, false, false);
+    });
+  }
+
   systemTheme.addEventListener('change', applySettings);
   systemMotion.addEventListener('change', applySettings);
   applySettings();

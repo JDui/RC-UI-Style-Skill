@@ -2,6 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
+  <script src="studio-routes.js"></script>
+  <script src="studio-embed.js"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>RC UI · 组件示例</title>
   <link rel="stylesheet" href="rc-ui.css">
@@ -20,17 +22,19 @@
     .rc-ui [hidden] { display: none !important; }
     @media (max-width: 640px) { .rc-ui { padding: 12px; } .rc-ui .demo-columns { grid-template-columns: 1fr; } }
   </style>
+  <link rel="stylesheet" href="studio-labs.css">
+  <script src="studio-labs.js" defer></script>
 </head>
 <body class="rc-ui rc-effects" data-theme="light" data-effect-profile="expressive" data-performance="normal" data-transparency="standard" data-motion="system">
 <main class="demo-wrap rc-stack">
   <header class="rc-row demo-toolbar">
-    <div><h1>RC UI · 组件示例</h1><p class="rc-muted">本地示例。无网络请求或文件操作。</p></div>
+    <div><h1>组件试样</h1><p class="rc-muted">筛选资源、切换按钮状态，检查控件之间的层级。</p></div>
     <div class="rc-row">
       <button class="rc-button" id="theme" type="button" aria-pressed="false">深色模式</button>
       <label class="rc-label"><input id="performance" type="checkbox">低性能模式</label>
     </div>
   </header>
-  <section class="rc-panel rc-stack">
+  <section class="rc-panel rc-stack component-assets">
     <h2>筛选与选中底板</h2>
     <div class="rc-filters" role="group" aria-label="资源类型筛选">
       <span class="rc-selection" aria-hidden="true"></span>
@@ -39,21 +43,22 @@
       <button type="button" class="rc-filter" aria-pressed="false" data-filter="video">视频</button>
     </div>
     <div id="assets" class="demo-columns" aria-label="示例资源">
-      <article class="demo-asset" data-kind="image"><strong>舞台参考.png</strong><p class="rc-muted">图片示例 · 非真实素材</p></article>
-      <article class="demo-asset" data-kind="video"><strong>镜头预览.mp4</strong><p class="rc-muted">视频示例 · 非真实素材</p></article>
+      <article class="demo-asset" data-kind="image"><img src="reference-media/06-lake.jpg" alt="山间湖面" width="1200" height="800"><div><strong>湖面参考</strong><p class="rc-muted">图片 · JPEG</p></div></article>
+      <article class="demo-asset" data-kind="video"><img src="reference-media/02-coast.jpg" alt="海面纹理" width="1200" height="800"><div><strong>海岸分镜</strong><p class="rc-muted">视频示例 · 封面</p></div></article>
     </div>
     <p id="filter-result" class="rc-muted" role="status">显示 2 个示例资源</p>
   </section>
   <div class="demo-columns">
     <section class="rc-card rc-stack">
       <h2>按钮与输入状态</h2>
-      <p class="rc-muted">按钮状态预览，不执行业务操作。</p>
+      <p class="rc-muted">选择按钮可比较按下、抬起和焦点反馈。</p>
       <div class="rc-row">
-        <button class="rc-button rc-button--primary" type="button">主要按钮</button>
-        <button class="rc-button" type="button">次要按钮</button>
-        <button class="rc-button rc-button--danger" type="button">危险样式</button>
+        <button class="rc-button rc-button--primary" type="button" data-component-state>主要按钮</button>
+        <button class="rc-button" type="button" data-component-state>次要按钮</button>
+        <button class="rc-button rc-button--danger" type="button" data-component-state>危险样式</button>
         <button class="rc-button" type="button" disabled>不可用</button>
       </div>
+      <p class="rc-muted" id="component-state" role="status">等待测试</p>
       <label class="rc-field">示例输入<input class="rc-input" placeholder="用 Tab 检查焦点轮廓" autocomplete="off"></label>
     </section>
     <section class="rc-card rc-stack">
@@ -67,7 +72,7 @@
     <h2>Liquid Glass 3.0 与扫掠高光</h2>
     <p>玻璃只作用于表面；文字、控件与媒体保持清晰。鼠标悬停或键盘聚焦此面板可触发一次扫掠。</p>
     <div class="rc-row"><span class="rc-badge">16–24px blur</span><span class="rc-badge">135–175% saturation</span><span class="rc-badge">780ms sweep</span></div>
-    <button class="rc-button rc-button--primary" type="button">表面操作示例</button>
+    <button class="rc-button rc-button--primary component-sweep" type="button">重播高光</button>
   </section>
 </main>
 <script>

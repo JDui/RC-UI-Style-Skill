@@ -3,6 +3,9 @@
 
   const $ = (selector) => document.querySelector(selector);
   const app = document.body;
+  if (document.documentElement.hasAttribute('data-studio')) {
+    $('#chat-info-toggle').before($('#chat-theme'));
+  }
   const narrow = matchMedia('(max-width: 760px)');
   const compactProfile = matchMedia('(max-width: 1120px)');
   const profileContent = $('#chat-profile-content');

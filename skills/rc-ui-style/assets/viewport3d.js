@@ -6,6 +6,11 @@
   const canvas = $('#viewport-canvas');
   const stage = $('#viewport-stage');
   const compact = matchMedia('(max-width: 900px)');
+  const embedded = document.documentElement.hasAttribute('data-studio');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let panelActive = true;
+  let cameraFrame = 0;
+  if (embedded) $('.studio-view-actions').append($('#studio-theme'));
   const radians = Math.PI / 180;
   const defaults = {
     cube: { name: '圆角方体', type: 'Cube', icon: 'cube', position: [0, 0.92, 0], rotation: 20, scale: 1, color: '#7cbeb3', roughness: 0.45, visible: true },
@@ -24,6 +29,8 @@
   let showGrid = true;
   let showAxes = true;
   let gl;
+  let softwareCanvas;
+  let drawSoftware;
   let program;
   let locations;
   let floorMesh;
@@ -202,10 +209,35 @@
     $('#renderer-label').textContent = '视图不可用';
   }
 
+  function initializeSoftware() {
+    if (!drawSoftware) {
+      let surface = canvas, context;
+      try { context = canvas.getContext('2d', { alpha: false }); } catch {}
+      if (!context) {
+        surface = document.createElement('canvas');
+        surface.className = 'studio-software-surface';
+        surface.setAttribute('aria-hidden', 'true');
+        context = surface.getContext('2d', { alpha: false });
+        if (context) canvas.after(surface);
+      }
+      if (!context) {
+        showRendererError('浏览器无法创建 WebGL 2 或 Canvas 2D 视图。场景属性仍可查看。');
+        return;
+      }
+      softwareCanvas = surface;
+      drawSoftware = window.RCSoftwareViewport.create(context, geometry);
+    }
+    app.dataset.renderer = 'canvas2d';
+    rendererLost = false;
+    $('#renderer-error').hidden = true;
+    $('#renderer-label').textContent = 'Canvas 2D · 软件渲染';
+    render();
+  }
+
   function initializeRenderer() {
     try {
       gl = canvas.getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: true });
-      if (!gl) { showRendererError('当前浏览器无法创建 WebGL 2 视图。场景属性仍可查看。'); return; }
+      if (!gl) { initializeSoftware(); return; }
       program = gl.createProgram();
       const vertex = compile(gl.VERTEX_SHADER, vertexSource), fragment = compile(gl.FRAGMENT_SHADER, fragmentSource);
       gl.attachShader(program, vertex); gl.attachShader(program, fragment); gl.linkProgram(program);
@@ -219,11 +251,14 @@
       axisX = upload({ positions: [-12, 0.002, 0, 12, 0.002, 0], normals: [0, 1, 0, 0, 1, 0] }, gl.LINES);
       axisZ = upload({ positions: [0, 0.002, -12, 0, 0.002, 12], normals: [0, 1, 0, 0, 1, 0] }, gl.LINES);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.clearColor(0.094, 0.137, 0.18, 1);
+      if (softwareCanvas && softwareCanvas !== canvas) softwareCanvas.remove();
+      drawSoftware = null;
+      softwareCanvas = null;
       app.dataset.renderer = 'webgl2'; rendererLost = false;
       $('#renderer-error').hidden = true; $('#renderer-label').textContent = 'WebGL 2';
       render();
-    } catch (error) {
-      showRendererError(`视图初始化失败：${error.message}`);
+    } catch {
+      initializeSoftware();
     }
   }
 
@@ -249,19 +284,31 @@
   function render() {
     framePending = false;
     exposeState();
-    if (!gl || rendererLost || app.dataset.renderer !== 'webgl2') return;
+    if (!panelActive || rendererLost) return;
+    const software = app.dataset.renderer === 'canvas2d';
+    if (!software && (!gl || app.dataset.renderer !== 'webgl2')) return;
     const rect = stage.getBoundingClientRect();
     if (rect.width < 1 || rect.height < 1) return;
-    const maxSize = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), requestedDpr = devicePixelRatio || 1;
-    const scale = Math.min(requestedDpr, maxSize / rect.width, maxSize / rect.height, Math.sqrt(24000000 / (rect.width * rect.height)));
+    const surface = software ? softwareCanvas : canvas;
+    const maxSize = software ? 4096 : gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
+    const pixelBudget = software ? 2200000 : 24000000;
+    const requestedDpr = devicePixelRatio || 1;
+    const scale = Math.min(software ? Math.min(requestedDpr, 1.5) : requestedDpr, maxSize / rect.width,
+      maxSize / rect.height, Math.sqrt(pixelBudget / (rect.width * rect.height)));
     const width = Math.max(1, Math.round(rect.width * scale)), height = Math.max(1, Math.round(rect.height * scale));
-    if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+    if (surface.width !== width || surface.height !== height) { surface.width = width; surface.height = height; }
     canvas.dataset.renderScale = String(Number(scale.toFixed(6)));
     canvas.dataset.requestedDpr = String(requestedDpr);
     canvas.dataset.cssSize = JSON.stringify([Number(rect.width.toFixed(3)), Number(rect.height.toFixed(3))]);
     canvas.dataset.bufferSize = JSON.stringify([width, height]);
-    gl.viewport(0, 0, width, height); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(program);
     const view = viewProjection(rect.width / rect.height);
+    if (software) {
+      drawSoftware({ view, objects, selected, modelMatrix, orthographic: projection === 'orthographic', grid: showGrid, axes: showAxes, width, height });
+      canvas.dataset.drawCount = String(++drawCount);
+      app.dataset.ready = 'true';
+      return;
+    }
+    gl.viewport(0, 0, width, height); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(program);
     gl.uniformMatrix4fv(locations.uViewProjection, false, view.matrix); gl.uniform3fv(locations.uEye, view.eye); gl.uniform1i(locations.uGrid, showGrid);
     gl.uniform4fv(locations['uShadows[0]'], Object.values(objects).flatMap((object) => [object.position[0], object.position[2], object.scale * object.scale * 0.9, object.visible ? 1 / (1 + Math.max(0, object.position[1] - 1) * 0.4) : 0]));
     gl.disable(gl.CULL_FACE);
@@ -292,7 +339,7 @@
 
   function requestRender() {
     exposeState();
-    if (!framePending) { framePending = true; requestAnimationFrame(render); }
+    if (panelActive && !framePending) { framePending = true; requestAnimationFrame(render); }
   }
 
   function syncObjectControls() {
@@ -350,15 +397,39 @@
     requestRender();
   }
 
-  function resetCamera() {
-    Object.assign(camera, initialCamera); camera.target = [...initialCamera.target]; requestRender();
+  function stopCameraMove() {
+    cancelAnimationFrame(cameraFrame);
+    cameraFrame = 0;
   }
+
+  function moveCamera(changes) {
+    stopCameraMove();
+    const from = { ...camera, target: [...camera.target] };
+    const to = { ...from, ...changes };
+    const start = performance.now();
+    const yawChange = Math.atan2(Math.sin(to.yaw - from.yaw), Math.cos(to.yaw - from.yaw));
+    function step(time) {
+      const animate = embedded && panelActive && !reducedMotion.matches &&
+        document.documentElement.dataset.studioMotion !== 'off' && app.dataset.motion !== 'reduced';
+      const progress = animate ? Math.min(1, (time - start) / 360) : 1;
+      const eased = 1 - (1 - progress) ** 3;
+      camera.yaw = progress === 1 ? to.yaw : from.yaw + yawChange * eased;
+      camera.pitch = from.pitch + (to.pitch - from.pitch) * eased;
+      camera.distance = from.distance + (to.distance - from.distance) * eased;
+      camera.target = from.target.map((value, i) => value + (to.target[i] - value) * eased);
+      requestRender();
+      cameraFrame = progress < 1 ? requestAnimationFrame(step) : 0;
+    }
+    step(start);
+  }
+
+  function resetCamera() { moveCamera(initialCamera); }
 
   function focusSelected() {
-    camera.target = [...objects[selected].position]; camera.distance = 4.8 * objects[selected].scale; requestRender();
+    moveCamera({ target: [...objects[selected].position], distance: 4.8 * objects[selected].scale });
   }
 
-  function zoom(factor) { camera.distance = clamp(camera.distance * factor, 2.5, 32); requestRender(); }
+  function zoom(factor) { stopCameraMove(); camera.distance = clamp(camera.distance * factor, 2.5, 32); requestRender(); }
   function pan(dx, dy) {
     const { right, up } = cameraBasis(), amount = camera.distance * 0.0016;
     camera.target = add(camera.target, add(mul(right, -dx * amount), mul(up, dy * amount)));
@@ -403,6 +474,7 @@
 
   canvas.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 && event.button !== 1 && event.button !== 2) return;
+    stopCameraMove();
     canvas.focus({ preventScroll: true });
     if (!pointers.size) gestureMoved = false;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY, pan: event.shiftKey || event.button !== 0 });
@@ -438,6 +510,7 @@
   canvas.addEventListener('wheel', (event) => { event.preventDefault(); zoom(Math.exp(clamp(event.deltaY, -500, 500) * 0.001)); }, { passive: false });
   canvas.addEventListener('keydown', (event) => {
     if (event.key.startsWith('Arrow')) {
+      stopCameraMove();
       event.preventDefault();
       const dx = event.key === 'ArrowLeft' ? -12 : event.key === 'ArrowRight' ? 12 : 0;
       const dy = event.key === 'ArrowUp' ? -12 : event.key === 'ArrowDown' ? 12 : 0;
@@ -469,9 +542,9 @@
   $('#focus-selected').addEventListener('click', focusSelected);
   $('#zoom-in').addEventListener('click', () => zoom(1 / 1.15));
   $('#zoom-out').addEventListener('click', () => zoom(1.15));
-  $('#view-front').addEventListener('click', () => { camera.yaw = 0; camera.pitch = 0.08; requestRender(); });
-  $('#view-top').addEventListener('click', () => { camera.pitch = 1.52; requestRender(); });
-  $('#view-right').addEventListener('click', () => { camera.yaw = Math.PI / 2; camera.pitch = 0.08; requestRender(); });
+  $('#view-front').addEventListener('click', () => moveCamera({ yaw: 0, pitch: 0.08 }));
+  $('#view-top').addEventListener('click', () => moveCamera({ pitch: 1.52 }));
+  $('#view-right').addEventListener('click', () => moveCamera({ yaw: Math.PI / 2, pitch: 0.08 }));
   $('#grid-toggle').addEventListener('change', (event) => { showGrid = event.target.checked; requestRender(); });
   $('#axes-toggle').addEventListener('change', (event) => { showAxes = event.target.checked; requestRender(); });
   $('#object-visible').addEventListener('change', (event) => { objects[selected].visible = event.target.checked; syncObjectControls(); requestRender(); });
@@ -503,8 +576,20 @@
   $('#studio-theme').addEventListener('click', () => { app.dataset.theme = app.dataset.theme === 'dark' ? 'light' : 'dark'; syncThemeButton(); });
   function syncThemeButton() { const dark = app.dataset.theme === 'dark'; $('#studio-theme').setAttribute('aria-label', `切换为${dark ? '浅色' : '深色'}`); $('#studio-theme use').setAttribute('href', dark ? '#s-sun' : '#s-moon'); }
 
-  canvas.addEventListener('webglcontextlost', (event) => { event.preventDefault(); rendererLost = true; app.dataset.renderer = 'lost'; app.dataset.ready = 'false'; $('#renderer-error').hidden = false; $('#renderer-error-message').textContent = '绘图上下文已中断。相机与对象状态保留，浏览器恢复后重新绘制。'; $('#renderer-label').textContent = '等待恢复'; });
+  canvas.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault();
+    rendererLost = true;
+    app.dataset.ready = 'false';
+    initializeSoftware();
+  });
   canvas.addEventListener('webglcontextrestored', initializeRenderer);
+  if (embedded) {
+    window.addEventListener('studio:visibility', (event) => {
+      panelActive = event.detail?.active === true;
+      if (panelActive) requestRender();
+      else stopCameraMove();
+    });
+  }
   new ResizeObserver(requestRender).observe(stage);
   window.addEventListener('resize', requestRender);
   syncThemeButton(); syncObjectControls(); setPane('viewport'); initializeRenderer();

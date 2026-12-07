@@ -395,6 +395,14 @@
     }
   }
 
+  const embedded = document.documentElement.hasAttribute('data-studio');
+  if (embedded) {
+    $('.wb-shell').append($('#wb-theme'));
+    window.addEventListener('studio:route', (event) => {
+      if (Object.hasOwn(labels, event.detail?.id)) setRoute(event.detail.id);
+    });
+  }
+
   function setRoute(next, push = false, initial = false) {
     next = validScene(next);
     if (!initial && next === scene) return;
@@ -412,8 +420,14 @@
     });
     $('#wb-current-label').textContent = labels[scene];
     document.title = `${labels[scene]} · RC 工作台`;
-    if (push) { const url = new URL(location.href); url.searchParams.set('scene', scene); history.pushState({ scene }, '', url); }
-    if (!initial) $(`#${scene}-title`).focus({ preventScroll: true });
+    if (push && embedded) {
+      window.parent.postMessage({ type: 'rc-studio-route', id: scene }, '*');
+    } else if (push) {
+      const url = new URL(location.href);
+      url.searchParams.set('scene', scene);
+      history.pushState({ scene }, '', url);
+    }
+    if (!initial && !embedded) $(`#${scene}-title`).focus({ preventScroll: true });
     requestAnimationFrame(() => { if (!initial) window.scrollTo(0, scrollPositions[scene]); skipFocusRestore = false; });
   }
 

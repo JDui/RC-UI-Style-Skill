@@ -2,6 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+  <script src="studio-routes.js"></script>
+  <script src="studio-embed.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>字体与阅读 · RC UI</title>
@@ -11,6 +13,7 @@
   <script src="typography.js" defer></script>
   <script src="rc-effects.js" defer></script>
   <script src="rc-effects-boot.js" defer></script>
+  <link rel="stylesheet" href="studio-labs.css">
 </head>
 <body class="rc-ui rc-effects rc-type typography-app" data-theme="light" data-effect-profile="restrained" data-performance="normal" data-transparency="standard" data-motion="system">
   <script>
@@ -49,7 +52,7 @@
       <section class="diagnostics" aria-labelledby="diagnostics-heading"><header class="section-heading"><span class="section-index">04</span><h2 id="diagnostics-heading">当前环境</h2></header><dl class="environment-grid"><div><dt>正文样式</dt><dd id="computed-style">等待页面初始化</dd></div><div><dt>视口 / DPR</dt><dd id="viewport-info">等待页面初始化</dd></div><div class="font-row"><dt>声明字体栈</dt><dd id="font-stack">等待页面初始化</dd></div></dl><p class="detail-note">这里读取计算样式，不代表实际命中的字体。DPR 不等于系统缩放或浏览器缩放；截图也不替代 Windows、macOS 与手机真机检查。</p></section>
       <p id="type-status" class="sr-only" role="status" aria-live="polite"></p>
     </main>
-    <footer class="page-footer"><p>以字形、对比度和排版控制观感；不对文字添加模糊、描边或柔化阴影。</p><a href="../references/typography.md">字体渲染规范</a></footer>
+    <footer class="page-footer"><p>以字形、对比度和排版控制观感；不对文字添加模糊、描边或柔化阴影。</p><a href="../references/typography.md" target="_blank" rel="noopener">字体渲染规范</a></footer>
   </div>
 </body>
 </html>

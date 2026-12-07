@@ -16,6 +16,8 @@
 
   function enabled() {
     return !document.hidden &&
+      document.documentElement.dataset.studioActive !== 'false' &&
+      document.documentElement.dataset.studioMotion !== 'off' &&
       !reducedMotion.matches &&
       !reducedTransparency.matches &&
       root.dataset.motion !== 'reduced' &&
@@ -101,6 +103,13 @@
     attributes: true,
     attributeFilter: ['data-motion', 'data-performance', 'data-transparency', 'data-rc-effects-active']
   });
+
+  if (document.documentElement.hasAttribute('data-studio')) {
+    preferenceObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-studio-active', 'data-studio-motion']
+    });
+  }
 
   let effectsApi = null;
   if (root.dataset.rcManualEffects !== 'true' && window.RCEffects) {

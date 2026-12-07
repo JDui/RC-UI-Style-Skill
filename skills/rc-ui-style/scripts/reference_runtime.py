@@ -32,7 +32,9 @@ def source_hashes():
         "workbench.html", "workbench.css", "workbench.js",
         "chat.html", "chat.css", "chat.js",
         "asset-manager.html", "asset-manager.css", "asset-manager.js",
-        "viewport3d.html", "viewport3d.css", "viewport3d.js",
+        "viewport3d.html", "viewport3d.css", "viewport3d.js", "viewport3d-software.js",
+        "studio-routes.js", "studio-embed.js", "studio-scenes.css",
+        "rc-effects.css", "rc-effects.js", "rc-effects-boot.js",
     )]
     paths += sorted((ASSETS / "reference-media").glob("*.jpg"))
     paths += [Path(__file__), MATRIX_PATH, Path(__file__).with_name("capture_references.py"),
@@ -109,4 +111,4 @@ def metrics(page):
 
 
 def entry_url(scene, theme="light"):
-    return (ASSETS / ENTRIES[scene]).as_uri() + f"?scene={scene}&theme={theme}"
+    return (ASSETS / ENTRIES[scene]).as_uri() + f"?standalone=1&scene={scene}&theme={theme}"

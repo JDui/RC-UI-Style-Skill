@@ -2,12 +2,16 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+  <script src="studio-routes.js"></script>
+  <script src="studio-embed.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>3D 视窗 · RC UI 参考</title>
   <link rel="stylesheet" href="rc-ui.css">
   <link rel="stylesheet" href="viewport3d.css">
   <link rel="stylesheet" href="rc-effects.css">
+  <link rel="stylesheet" href="studio-scenes.css">
+  <script src="viewport3d-software.js" defer></script>
   <script src="viewport3d.js" defer></script>
   <script src="rc-effects.js" defer></script>
   <script src="rc-effects-boot.js" defer></script>
@@ -61,7 +65,7 @@
           <canvas id="viewport-canvas" tabindex="0" aria-label="3D 场景；方向键旋转，Shift 加方向键平移，加减键缩放，F 聚焦所选，0 恢复视角" aria-describedby="viewport-help"></canvas>
           <div class="viewport-top-overlay"><span class="viewport-scene-label rc-liquid-glass">材质研究<span>示例场景</span></span><div class="viewport-presets rc-liquid-glass" data-rc-sweep aria-label="固定视角"><button id="view-front" type="button">前</button><button id="view-top" type="button">顶</button><button id="view-right" type="button">右</button></div></div>
           <div class="viewport-bottom-overlay"><span id="viewport-selection" class="rc-liquid-glass">圆角方体</span><div class="viewport-zoom rc-liquid-glass"><button id="zoom-out" type="button" aria-label="缩小视图"><svg class="studio-icon" aria-hidden="true"><use href="#s-minus"/></svg></button><span id="camera-distance">10.0 m</span><button id="zoom-in" type="button" aria-label="放大视图"><svg class="studio-icon" aria-hidden="true"><use href="#s-plus"/></svg></button></div></div>
-          <div id="renderer-error" class="renderer-error" role="alert" hidden><h2>3D 视图暂不可用</h2><p id="renderer-error-message">当前浏览器无法创建 WebGL 2 视图。场景属性仍可查看。</p></div>
+          <div id="renderer-error" class="renderer-error" role="alert" hidden><h2>3D 视图暂不可用</h2><p id="renderer-error-message">浏览器未能创建绘图上下文。场景属性仍可查看。</p></div>
         </div>
         <div class="studio-viewport-footer"><label class="studio-active-object"><span>当前对象</span><select id="active-object"><option value="cube">圆角方体</option><option value="sphere">球体</option><option value="torus">圆环</option></select></label><p id="viewport-help"><span class="pointer-help">拖动旋转 · Shift 拖动平移 · 滚轮缩放</span><span class="touch-help">单指旋转 · 双指缩放和平移</span></p></div>
       </main>
@@ -77,6 +81,6 @@
     </div>
     <footer class="studio-statusbar"><span><span class="studio-status-dot" aria-hidden="true"></span><span id="renderer-label">初始化视图</span></span><span id="scene-triangles">读取几何信息</span><span class="studio-statusbar-hint">方向键旋转 · F 聚焦 · 0 还原</span></footer>
   </div>
-  <noscript><p>此示例需要 JavaScript 与 WebGL 2 才能绘制和操作 3D 场景。</p></noscript>
+  <noscript><p>请启用 JavaScript 以绘制和操作 3D 场景。</p></noscript>
 </body>
 </html>
