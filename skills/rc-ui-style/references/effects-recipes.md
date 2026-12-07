@@ -15,7 +15,7 @@
 
 ## 选择与加载
 
-先判断任务，再从效果目录选择所需机制。只需要轻玻璃和短反馈时，保留 `rc-ui.css` 即可。需要本页增强时，依次加载 `rc-ui.css`、`rc-effects.css`、`rc-effects.js`，在目标容器上同时使用 `.rc-ui.rc-effects`；不要对不相关页面进行全局初始化。
+先判断任务，再从效果目录选择所需机制。只需要轻玻璃和短反馈时，保留 `rc-ui.css` 即可。需要本页增强时，依次加载 `rc-ui.css`、`rc-effects.css`、`rc-effects.js` 与 `rc-effects-boot.js`，在目标容器上同时使用 `.rc-ui.rc-effects`；不要对不相关页面进行全局初始化。boot 脚本会为普通页面初始化一个 root，并处理 hover/键盘触发的单次扫掠；手动管理生命周期的页面设置 `data-rc-manual-effects="true"`，自行调用 `RCEffects.init()`。
 
 | 根属性 | 可用值 | 行为 |
 |---|---|---|
@@ -25,6 +25,7 @@
 | `data-performance` | `normal / low` | low 改实色，停止指针倾斜、水波与自动轮播 |
 | `data-motion` | `system / reduced` | reduced 是手动关闭运动的入口；system 仍尊重系统减少动效 |
 | `data-atmosphere` | `on / off` | showcase 的氛围漂移需明确设为 on；不与任务 busy 状态绑定 |
+| `data-transparency` | `standard / reduced` | reduced 关闭玻璃透明与扫掠，改用实色表面 |
 
 可单独在 `.rc-surface` 上选择 `data-surface` 材质。实际叠底与对比度仍须按目标项目检查，示例参数不是所有图片背景都适用的保证。
 
@@ -50,7 +51,7 @@
   </style>
 </head>
 <body>
-<main id="example" class="rc-ui rc-effects rc-scene"
+<main id="example" class="rc-ui rc-effects rc-scene" data-rc-manual-effects="true"
       data-effect-profile="expressive" data-theme="light"
       data-surface="glass" data-performance="normal"
       data-motion="system" data-atmosphere="off">
@@ -69,7 +70,7 @@
     </div>
     <section class="rc-stack" aria-label="示例资源">
       <div data-example-kind="photo" data-rc-reveal>
-        <article class="rc-surface rc-stack" data-rc-spotlight data-rc-tilt>
+        <article class="rc-surface rc-liquid-glass rc-stack" data-rc-sweep data-rc-spotlight data-rc-tilt>
           <h2>照片参考</h2>
           <p>展示用元信息；真实照片保持原色，不叠加主题滤镜。</p>
           <button class="rc-button" type="button" data-rc-ripple
@@ -106,6 +107,7 @@
   </div>
 </main>
 <script src="rc-effects.js"></script>
+<script src="rc-effects-boot.js"></script>
 <script>
 (() => {
   if (!window.RCEffects) return;
