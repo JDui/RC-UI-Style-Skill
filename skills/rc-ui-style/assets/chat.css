@@ -170,3 +170,19 @@
 @media (max-height:520px) { .chat-shell { margin:0; height:100dvh; border-radius:0; } .chat-app-header { min-height:46px; padding-block:1px; } .conversation-header { min-height:54px; padding-block:3px; } .conversation-heading { padding-block:10px; } .conversation-account { min-height:60px; padding-block:10px; } .message-composer { padding-block:7px; } .message-composer textarea { min-height:44px; height:44px; } .composer-label { padding-bottom:4px; } .composer-footer { padding-top:5px; } .composer-footer #message-help { max-width:120px; line-height:1.5; } .chat-message { margin-bottom:14px; } .thread-date { margin-bottom:18px; } }
 @media (pointer:coarse) { .chat-app .rc-button,.chat-icon-button,.chat-profile-heading .chat-icon-button,.conversation-filters button { min-height:44px; } .chat-icon-button,.chat-profile-heading .chat-icon-button { min-width:44px; width:44px; height:44px; } .conversation-search input { height:44px; } }
 @media (prefers-reduced-motion:reduce) { .chat-app *, .chat-app *::before,.chat-app *::after { transition:none!important; animation:none!important; scroll-behavior:auto!important; } }
+
+.chat-app .chat-app-header.rc-liquid-glass {
+  border-radius: 0;
+  border-top: 0;
+  border-inline: 0;
+  background: var(--rc-panel);
+}
+.chat-app .message-composer.rc-liquid-glass {
+  border-radius: 0 0 20px 20px;
+  border-inline: 0;
+  border-bottom: 0;
+  background: var(--rc-solid);
+}
+.chat-app .message-composer.rc-liquid-glass textarea {
+  background: var(--chat-surface);
+}
