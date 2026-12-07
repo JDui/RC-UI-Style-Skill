@@ -1,8 +1,10 @@
 (() => {
   'use strict';
 
-  const root = document.body;
-  if (!root || !root.matches('.rc-ui.rc-effects')) return;
+  const root = document.body?.matches('.rc-ui.rc-effects')
+    ? document.body
+    : document.querySelector('.rc-ui.rc-effects');
+  if (!root) return;
 
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
