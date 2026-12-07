@@ -7,9 +7,12 @@
   <title>照片库 · RC UI 参考</title>
   <link rel="stylesheet" href="rc-ui.css">
   <link rel="stylesheet" href="reference.css">
+  <link rel="stylesheet" href="rc-effects.css">
   <script src="reference.js" defer></script>
+  <script src="rc-effects.js" defer></script>
+  <script src="rc-effects-boot.js" defer></script>
 </head>
-<body class="rc-ui reference-app" data-theme="light" data-density="comfortable">
+<body class="rc-ui rc-effects reference-app" data-theme="light" data-density="comfortable" data-effect-profile="expressive" data-performance="normal">
   <script>
     (() => {
       let saved = {};
@@ -68,7 +71,7 @@
     </aside>
 
     <div class="workspace">
-      <header class="workspace-bar">
+      <header class="workspace-bar rc-liquid-glass" data-rc-sweep>
         <div class="breadcrumb" aria-label="当前位置"><span id="breadcrumb-parent">照片库</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg><span id="breadcrumb-current">全部照片</span></div>
         <button id="theme-shortcut" class="icon-button" type="button" aria-label="切换为深色" title="切换为深色"><svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg></button>
       </header>
@@ -92,7 +95,7 @@
             <button id="clear-search" class="rc-button" type="button">清除搜索</button>
           </div>
 
-          <div id="selection-bar" class="selection-bar" hidden aria-label="批量操作">
+          <div id="selection-bar" class="selection-bar rc-liquid-glass" data-rc-sweep hidden aria-label="批量操作">
             <span id="selection-count" class="selection-count" aria-live="polite">已选择 0 张</span>
             <div class="selection-actions"><button id="select-all" class="rc-button" type="button">全选</button><button id="favorite-selection" class="rc-button rc-button--primary" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#icon-star"/></svg>添加收藏</button></div>
           </div>
