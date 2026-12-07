@@ -181,7 +181,7 @@
   border-radius: 0 0 20px 20px;
   border-inline: 0;
   border-bottom: 0;
-  background: var(--rc-solid);
+  background: var(--rc-panel);
 }
 .chat-app .message-composer.rc-liquid-glass textarea {
   background: var(--chat-surface);
