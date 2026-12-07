@@ -8,6 +8,7 @@ on:
       - "skills/rc-ui-style/**"
       - ".github/workflows/deploy-pages.yml"
       - ".github/scripts/prepare-pages.py"
+      - ".github/scripts/verify-lab-effects.py"
   workflow_dispatch:
 
 permissions:
@@ -36,6 +37,15 @@ jobs:
 
       - name: Prepare versioned showroom assets
         run: python3 .github/scripts/prepare-pages.py skills/rc-ui-style "$RUNNER_TEMP/rc-ui-showcase" "$GITHUB_SHA"
+
+      - name: Check glass, sweep and ripple with reduced transparency
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lab-test"
+          "$RUNNER_TEMP/lab-test/bin/pip" install --quiet playwright==1.56.0 Pillow==11.3.0
+          python3 -m http.server 8123 --bind 127.0.0.1 --directory "$RUNNER_TEMP/rc-ui-showcase" > "$RUNNER_TEMP/lab-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          "$RUNNER_TEMP/lab-test/bin/python" .github/scripts/verify-lab-effects.py http://127.0.0.1:8123/
 
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3

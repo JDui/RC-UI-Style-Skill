@@ -31,6 +31,13 @@
     .lab-swatch strong { font-weight: 600; font-variant-numeric: tabular-nums; }
     .lab-swatch span { color: var(--rc-muted); font-size: 12px; }
     .lab-action { align-self: start; justify-self: start; }
+    .lab .ripple-pad {
+      width: 100%;
+      min-height: clamp(100px, 14vh, 150px);
+      --rc-ripple-duration: 1150ms;
+      background-image: linear-gradient(135deg, transparent 40%, rgba(0,0,0,.10));
+    }
+    .ripple-pad > .ripple-label { position: relative; z-index: 3; }
     .lab-slide { display: grid; gap: 12px; align-content: start; }
     .lab-slide { margin: 0; }
     .lab-slide img { width: 100%; height: clamp(120px,18vh,220px); object-fit: cover; border-radius: 7px; }
@@ -82,7 +89,7 @@
       <h2>Liquid Glass 3.0 与扫掠高光</h2>
       <figure class="glass-stage">
         <img src="reference-media/03-forest.jpg" width="1200" height="799" alt="阳光穿过林间的树干">
-        <div id="glass-pane" class="glass-pane rc-liquid-glass" data-rc-sweep data-material="glass" aria-hidden="true"></div>
+        <div id="glass-pane" class="glass-pane rc-liquid-glass" data-rc-sweep data-rc-ripple="demo" data-material="glass" aria-hidden="true"></div>
       </figure>
     </section>
     <section class="rc-surface lab-settings" aria-label="效果设置">
@@ -164,7 +171,7 @@
     <div class="lab-tile" data-kind="interaction" data-rc-reveal>
       <section class="rc-surface rc-lift">
         <h2>触点反馈</h2>
-        <button type="button" class="rc-button rc-button--primary lab-action" data-rc-ripple id="feedback" disabled>触发波纹</button>
+        <button type="button" class="rc-button rc-button--primary ripple-pad" data-rc-ripple="demo" id="feedback" disabled><span class="ripple-label">触发波纹</span></button>
         <p class="lab-live" id="feedback-status" role="status"></p>
       </section>
     </div>
@@ -304,7 +311,7 @@
   document.getElementById('inspect-card').addEventListener('click', () => {
     document.getElementById('card-status').textContent = `已记录 ${++cardCount} 次点击`;
   });
-  const runtimeControls = [...root.querySelectorAll('[data-rc-option], [data-rc-prev], [data-rc-next], [data-rc-toggle], [data-rc-theme-toggle]')];
+  const runtimeControls = [...root.querySelectorAll('[data-rc-option], [data-rc-prev], [data-rc-next], [data-rc-toggle], [data-rc-theme-toggle], #feedback')];
   toggle.addEventListener('click', () => {
     if (api) {
       api.destroy();

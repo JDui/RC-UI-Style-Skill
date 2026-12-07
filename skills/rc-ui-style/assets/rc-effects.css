@@ -125,22 +125,28 @@
 }
 /* Use rc-lift or data-rc-tilt on a given transform owner, never both. */
 .rc-effects [data-rc-ripple] { position: relative; overflow: hidden; isolation: isolate; }
-.rc-effects .rc-ripple-wave {
+.rc-effects [data-rc-ripple] > .rc-ripple-wave {
   position: absolute;
-  z-index: -1;
+  z-index: 2;
   left: var(--rc-ripple-x);
   top: var(--rc-ripple-y);
   width: var(--rc-ripple-size);
   height: var(--rc-ripple-size);
   border-radius: 50%;
-  background: currentColor;
-  opacity: 0;
+  color: var(--rc-ripple-color, currentColor);
+  background: radial-gradient(closest-side, transparent 49%, currentColor 54%, transparent 62%,
+    transparent 80%, currentColor 91%, currentColor 94%, transparent 100%);
   pointer-events: none;
-  animation: rc-ripple 420ms var(--rc-ease-out) forwards;
+  animation: rc-ripple var(--rc-ripple-duration, 640ms) cubic-bezier(.22,.55,.4,1) both;
+}
+.rc-effects [data-rc-ripple][data-material="glass"] {
+  --rc-ripple-color: #fff;
+  --rc-ripple-duration: 1050ms;
 }
 @keyframes rc-ripple {
-  from { opacity: .16; transform: translate(-50%, -50%) scale(0); }
-  to { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+  from { opacity: .95; transform: translate(-50%, -50%) scale(.015); }
+  60% { opacity: .70; }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(1.03); }
 }
 
 /* Liquid Glass 3.0: layered surface, directional edge light and crisp content. */
@@ -219,19 +225,22 @@
 .rc-effects [data-rc-sweep]:is([data-surface="solid"], [data-surface="outline"], [data-surface="flat"]) > .rc-sweep-reflection,
 .rc-effects:is([data-surface="outline"], [data-surface="flat"], [data-surface="solid"]) .rc-liquid-glass:not([data-surface])::before,
 .rc-effects .rc-liquid-glass:is([data-surface="solid"], [data-surface="outline"], [data-surface="flat"])::before,
-.rc-effects:is([data-performance="low"], [data-transparency="reduced"]) .rc-liquid-glass::before,
-.rc-effects:is([data-performance="low"], [data-transparency="reduced"]) [data-rc-sweep] > .rc-sweep-reflection {
+.rc-effects[data-performance="low"] .rc-liquid-glass::before,
+.rc-effects[data-performance="low"] [data-rc-sweep] > .rc-sweep-reflection,
+.rc-effects[data-transparency="reduced"] .rc-liquid-glass:not([data-rc-photo-sample])::before,
+.rc-effects[data-transparency="reduced"] [data-rc-sweep]:not([data-rc-photo-sample]) > .rc-sweep-reflection {
   display: none;
 }
-.rc-effects:is([data-performance="low"], [data-transparency="reduced"]) .rc-liquid-glass {
+.rc-effects:is([data-performance="low"], [data-transparency="reduced"]) :is(.rc-surface, .rc-island, .rc-liquid-glass) {
   background: var(--rc-solid);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow: none;
 }
 @media (prefers-reduced-transparency: reduce) {
-  .rc-effects .rc-liquid-glass::before, .rc-effects [data-rc-sweep] > .rc-sweep-reflection { display: none; }
-  .rc-effects .rc-liquid-glass {
+  .rc-effects .rc-liquid-glass:not([data-rc-photo-sample])::before,
+  .rc-effects [data-rc-sweep]:not([data-rc-photo-sample]) > .rc-sweep-reflection { display: none; }
+  .rc-effects :is(.rc-surface, .rc-island, .rc-liquid-glass) {
     background: var(--rc-solid);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

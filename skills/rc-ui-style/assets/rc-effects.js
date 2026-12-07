@@ -19,6 +19,7 @@
     const win = doc.defaultView;
     const reduced = win.matchMedia('(prefers-reduced-motion: reduce)');
     const fine = win.matchMedia('(hover: hover) and (pointer: fine)');
+    const forcedColors = win.matchMedia('(forced-colors: active)');
     const seen = new WeakSet();
     const activeSlides = new WeakMap();
     let dead = false;
@@ -160,39 +161,70 @@
       on(win, 'blur', resetPointers);
 
       for (const element of query('[data-rc-ripple]')) {
-        const waves = new Set();
-        const removeWaves = () => {
-          for (const entry of [...waves]) entry.remove();
+        let wave;
+        let timer = 0;
+        let press;
+        const enabled = () => activeMotion() && !forcedColors.matches &&
+          (expressive() || element.dataset.rcRipple === 'demo') &&
+          (!element.hasAttribute('data-material') || element.dataset.material === 'glass') &&
+          !element.closest('[hidden]');
+        function clearWave() {
+          if (!wave) return;
+          wave.removeEventListener('animationend', clearWave);
+          wave.removeEventListener('animationcancel', clearWave);
+          cancelTimer(timer);
+          wave.remove();
+          wave = null;
+        }
+        cleanups.push(clearWave);
+        preferenceHooks.push(() => { if (!enabled()) clearWave(); });
+        // A captured pointer can still dispatch a click after dragging the glass.
+        on(element, 'pointerdown', event => {
+          if (event.isPrimary && event.button === 0) {
+            press = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+          }
+        }, { passive: true });
+        const checkTravel = event => {
+          if (press?.id === event.pointerId && !press.moved) {
+            press.moved = Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6;
+          }
         };
-        cleanups.push(removeWaves);
-        preferenceHooks.push(() => { if (!activeMotion() || !expressive()) removeWaves(); });
+        on(element, 'pointermove', checkTravel, { passive: true });
+        on(element, 'pointerup', event => {
+          checkTravel(event);
+          if (press?.id === event.pointerId) press.id = null;
+        }, { passive: true });
+        on(element, 'pointercancel', event => {
+          if (press?.id === event.pointerId) {
+            press.id = null;
+            press.moved = true;
+          }
+        });
         on(element, 'click', event => {
           if (event.target.closest?.('[data-rc-ripple]') !== element) return;
-          if (!activeMotion() || !expressive() || element.disabled || element.getAttribute('aria-disabled') === 'true') return;
+          const isDrag = event.detail > 0 && press?.moved;
+          press = null;
+          if (isDrag || !enabled() || element.disabled || element.getAttribute('aria-disabled') === 'true') return;
           const rect = element.getBoundingClientRect();
-          if (!rect.width || !rect.height) return;
-          removeWaves();
-          const x = event.detail ? event.clientX - rect.left : rect.width / 2;
-          const y = event.detail ? event.clientY - rect.top : rect.height / 2;
-          const size = Math.hypot(Math.max(x, rect.width - x), Math.max(y, rect.height - y)) * 2;
-          const node = doc.createElement('span');
-          node.className = 'rc-ripple-wave';
-          node.setAttribute('aria-hidden', 'true');
-          node.style.setProperty('--rc-ripple-x', `${x}px`);
-          node.style.setProperty('--rc-ripple-y', `${y}px`);
-          node.style.setProperty('--rc-ripple-size', `${size}px`);
-          const entry = { node, timer: 0, remove: null };
-          const remove = () => {
-            cancelTimer(entry.timer);
-            waves.delete(entry);
-            node.removeEventListener('animationend', remove);
-            node.remove();
-          };
-          entry.remove = remove;
-          node.addEventListener('animationend', remove, { once: true });
-          entry.timer = later(remove, 750);
-          waves.add(entry);
-          element.append(node);
+          const width = element.clientWidth, height = element.clientHeight;
+          if (!rect.width || !rect.height || !width || !height) return;
+          clearWave();
+          const x = event.detail ? Math.max(0, Math.min(width,
+            (event.clientX - rect.left) * element.offsetWidth / rect.width - element.clientLeft)) : width / 2;
+          const y = event.detail ? Math.max(0, Math.min(height,
+            (event.clientY - rect.top) * element.offsetHeight / rect.height - element.clientTop)) : height / 2;
+          const size = Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) * 2;
+          wave = doc.createElement('span');
+          wave.className = 'rc-ripple-wave';
+          wave.setAttribute('aria-hidden', 'true');
+          wave.style.setProperty('--rc-ripple-x', `${x}px`);
+          wave.style.setProperty('--rc-ripple-y', `${y}px`);
+          wave.style.setProperty('--rc-ripple-size', `${size}px`);
+          wave.addEventListener('animationend', clearWave);
+          wave.addEventListener('animationcancel', clearWave);
+          element.append(wave);
+          const duration = parseFloat(win.getComputedStyle(wave).animationDuration) * 1000;
+          timer = later(clearWave, duration + 160);
         });
       }
 
@@ -415,10 +447,14 @@
       };
       on(doc, 'visibilitychange', syncPreferences);
       on(reduced, 'change', syncPreferences);
+      on(forcedColors, 'change', syncPreferences);
       on(fine, 'change', syncPreferences);
       const attributes = new win.MutationObserver(syncPreferences);
       attributes.observe(root, { attributes: true, attributeFilter:
-        ['data-theme', 'data-motion', 'data-performance', 'data-effect-profile'] });
+        ['data-theme', 'data-motion', 'data-performance', 'data-effect-profile', 'data-surface'] });
+      for (const surface of query('[data-rc-ripple][data-material]')) {
+        attributes.observe(surface, { attributes: true, attributeFilter: ['data-material', 'hidden'] });
+      }
       if (doc.documentElement.hasAttribute('data-studio')) {
         attributes.observe(doc.documentElement, { attributes: true,
           attributeFilter: ['data-studio-active', 'data-studio-motion'] });

@@ -333,6 +333,11 @@ html[data-studio-motion="off"] .rc-effects [data-rc-reveal] { opacity: 1 !import
   cursor: grab;
   touch-action: pan-y;
 }
+.rc-effects .glass-pane[data-rc-photo-sample][data-material="glass"] {
+  background: #32403a var(--glass-photo, none) center / cover no-repeat;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .glass-pane:active { cursor: grabbing; }
 .rc-effects .glass-stage [data-sweep-active] > .rc-sweep-reflection > .rc-sweep-band {
   animation-timing-function: linear;
@@ -377,7 +382,11 @@ html[data-studio-motion="off"] .rc-effects [data-rc-reveal] { opacity: 1 !import
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .rc-effects .glass-pane[data-material="glass"]::before { display: block; }
 }
-@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+@media (prefers-reduced-transparency: reduce) {
+  .rc-effects .glass-stage .glass-pane:not([data-rc-photo-sample]) { background: var(--rc-solid); box-shadow: none; }
+  .rc-effects .glass-stage .glass-pane:not([data-rc-photo-sample])::before { display: none; }
+}
+@media (forced-colors: active) {
   .rc-effects .glass-stage .glass-pane {
     background: var(--rc-solid);
     box-shadow: none;

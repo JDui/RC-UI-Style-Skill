@@ -23,11 +23,12 @@
     if (!(surface instanceof Element) || !surface.isConnected || !surface.matches('[data-rc-sweep]') ||
         surface.closest('.rc-effects') !== root || surface.closest('[hidden]')) return false;
     const material = surface.closest('[data-surface]')?.dataset.surface;
-    const sampledPhoto = surface.dataset.material === 'glass' && surface.closest('[data-glass-specimen]');
-    return (!material || material === 'glass') && (backdropSupported || sampledPhoto) &&
+    const sampledPhoto = surface.hasAttribute('data-rc-photo-sample') && surface.dataset.material === 'glass';
+    const nativeGlass = backdropSupported && !reducedTransparency.matches && root.dataset.transparency !== 'reduced';
+    return (!material || material === 'glass') && (nativeGlass || sampledPhoto) &&
       !document.hidden && document.documentElement.dataset.studioActive !== 'false' &&
-      !reducedTransparency.matches && !forcedColors.matches &&
-      root.dataset.performance !== 'low' && root.dataset.transparency !== 'reduced' &&
+      !forcedColors.matches &&
+      root.dataset.performance !== 'low' &&
       root.dataset.rcEffectsActive !== 'false' && window.RCEffects?.isActive?.(root) !== false;
   }
 

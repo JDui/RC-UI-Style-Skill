@@ -4,7 +4,6 @@
   const page = document.documentElement;
   const body = document.body;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const reducedTransparency = matchMedia('(prefers-reduced-transparency: reduce)');
   let active = true;
 
   function allowsMotion() {
@@ -47,7 +46,10 @@
     const canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
     pane.append(canvas);
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    // The exhibit samples a known photograph. Its pixels never require a transparent window.
+    pane.setAttribute('data-rc-photo-sample', '');
+    if (!ctx) pane.style.setProperty('--glass-photo', 'url(' + JSON.stringify(image.src) + ')');
     const replayButton = host.querySelector('#glass-replay');
     const autoButton = host.querySelector('#glass-auto');
     const compare = host.querySelector('#glass-compare');
@@ -55,8 +57,6 @@
     const position = host.querySelector('#glass-position');
     const status = host.querySelector('#glass-status');
     const highContrast = matchMedia('(forced-colors: active)');
-    const backdropAvailable = CSS.supports('backdrop-filter: blur(1px)') ||
-      CSS.supports('-webkit-backdrop-filter: blur(1px)');
     let raw = false;
     let inView = !('IntersectionObserver' in window);
     let auto = true;
@@ -74,7 +74,20 @@
       const travel = Math.max(0, fieldWidth - width - 2 * inset);
       const left = inset + travel * Number(position.value) / 100;
       pane.style.left = left + 'px';
-      if (!ctx || canvas.hidden || !image.naturalWidth) return;
+      if (pane.dataset.material !== 'glass' || !image.naturalWidth) return;
+      // Match object-fit: cover before offsetting samples along the rounded bevel.
+      const scale = Math.max(fieldWidth / image.naturalWidth, fieldHeight / image.naturalHeight);
+      const photoWidth = image.naturalWidth * scale, photoHeight = image.naturalHeight * scale;
+      const centreX = left + width / 2 + (photoWidth - fieldWidth) / 2;
+      const centreY = fieldHeight / 2 + (photoHeight - fieldHeight) / 2;
+      if (!ctx) {
+        // Use the same magnified crop when a 2D canvas is unavailable.
+        const zoom = 1.12;
+        pane.style.backgroundSize = (photoWidth * zoom) + 'px ' + (photoHeight * zoom) + 'px';
+        pane.style.backgroundPosition = (width / 2 - centreX * zoom) + 'px ' +
+          (height / 2 - centreY * zoom - 4) + 'px';
+        return;
+      }
       const dpr = Math.min(devicePixelRatio || 1, 2);
       const bufferWidth = Math.round(width * dpr), bufferHeight = Math.round(height * dpr);
       if (canvas.width !== bufferWidth || canvas.height !== bufferHeight) {
@@ -83,11 +96,6 @@
       }
       ctx.setTransform(bufferWidth / width, 0, 0, bufferHeight / height, 0, 0);
       ctx.clearRect(0, 0, width, height);
-      // Match object-fit: cover before offsetting samples along the rounded bevel.
-      const scale = Math.max(fieldWidth / image.naturalWidth, fieldHeight / image.naturalHeight);
-      const photoWidth = image.naturalWidth * scale, photoHeight = image.naturalHeight * scale;
-      const centreX = left + width / 2 + (photoWidth - fieldWidth) / 2;
-      const centreY = fieldHeight / 2 + (photoHeight - fieldHeight) / 2;
       const radius = Math.min(32, height / 2);
       const rim = Math.min(15, height * .14);
       const steps = Math.ceil(rim * dpr);
@@ -163,12 +171,6 @@
       } else if (body.dataset.performance === 'low') {
         mode = 'solid';
         reason = '低性能模式已启用，当前显示实色。';
-      } else if (body.dataset.transparency === 'reduced' || reducedTransparency.matches) {
-        mode = 'solid';
-        reason = '已减少透明度，当前显示实色。';
-      } else if (!backdropAvailable && !ctx) {
-        mode = 'solid';
-        reason = '此浏览器使用实色材质。';
       } else if (mode !== 'glass') {
         reason = '将表面材质切换为“玻璃”可播放高光。';
       } else if (!runtimeAvailable) {
@@ -181,7 +183,7 @@
       if (raw) reason = '当前显示原图，再按“原图对照”可返回。';
       pane.hidden = raw;
       pane.dataset.material = mode;
-      canvas.hidden = mode !== 'glass';
+      canvas.hidden = mode !== 'glass' || !ctx;
       replayButton.disabled = Boolean(reason) || !window.RCSweep?.canPlay(pane);
       autoButton.disabled = replayButton.disabled;
       phase.disabled = raw || mode !== 'glass' || !runtimeAvailable || !window.RCSweep;
@@ -258,10 +260,10 @@
     } else window.addEventListener('resize', scheduleDraw);
     const preferences = new MutationObserver(sync);
     preferences.observe(body, { attributes: true, attributeFilter: [
-      'data-surface','data-performance','data-transparency','data-motion','data-rc-effects-active'
+      'data-surface','data-performance','data-motion','data-rc-effects-active'
     ] });
     preferences.observe(page, { attributes: true, attributeFilter: ['data-studio-motion','data-studio-active'] });
-    for (const query of [reduced, reducedTransparency, highContrast]) query.addEventListener('change', sync);
+    for (const query of [reduced, highContrast]) query.addEventListener('change', sync);
     body.addEventListener('rc:effects-destroy', () => {
       stopTimer();
       // A synchronous reinitialization replaces the instance before this check.

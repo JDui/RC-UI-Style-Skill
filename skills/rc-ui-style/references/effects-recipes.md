@@ -26,7 +26,7 @@
 | `data-performance` | `normal / low` | low 改实色，停止指针倾斜、水波与自动轮播 |
 | `data-motion` | `system / reduced` | reduced 是手动关闭运动的入口；system 仍尊重系统减少动效 |
 | `data-atmosphere` | `on / off` | showcase 的氛围漂移需明确设为 on；不与任务 busy 状态绑定 |
-| `data-transparency` | `standard / reduced` | reduced 关闭玻璃透明与扫掠，改用实色表面 |
+| `data-transparency` | `standard / reduced` | reduced 将界面浮层切为实色；独立的照片材质样本使用不透明图像取样 |
 
 可单独在 `.rc-surface` 上选择 `data-surface` 材质。实际叠底与对比度仍须按目标项目检查，示例参数不是所有图片背景都适用的保证。
 
@@ -34,7 +34,7 @@
 
 - 在目标表面添加 `.rc-liquid-glass`，内容层保持清晰；CSS 提供 tint、背景模糊/饱和、方向性边缘高光与阴影。它不实现真实位移折射，真实折射必须另有受控采样管线。
 - 在需要扫掠的表面添加 `data-rc-sweep`。加载 `rc-effects-boot.js` 后，悬停、键盘聚焦或触屏点按会触发一次 780 ms 扫掠。每个表面的普通触发间隔为 1200 ms。重播按钮使用 `data-rc-sweep-replay`，并将 `aria-controls` 指向表面 ID。每次明确重播都从头开始。
-- 减少动效会停止播放。材质样本可通过“高光位置”查看静帧；实现时调用 `RCSweep.seek(surface, 0.5)` 可将反射停在中心，`RCSweep.clear(surface)` 恢复原表面。减少透明度、低性能模式或强制颜色会关闭扫掠并使用实色。
+- 减少动效会停止播放。材质样本可通过“高光位置”查看静帧；实现时调用 `RCSweep.seek(surface, 0.5)` 可将反射停在中心，`RCSweep.clear(surface)` 恢复原表面。减少透明度时，普通界面控件使用实色。展示台的玻璃样本直接绘制不透明的照片像素，仍可观察折射、高光与点击波纹。低性能或强制颜色模式下，样本也切换为实色。
 - 普通页面让 boot 脚本自动初始化一个 `.rc-ui.rc-effects` root。页面需要手动管理生命周期时设置 `data-rc-manual-effects="true"`，再由宿主显式调用 `RCEffects.init(root)`，避免重复初始化。
 
 

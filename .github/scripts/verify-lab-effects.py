@@ -1,0 +1,118 @@
+"""Check the rendered exhibit with the OS reduced-transparency preference enabled."""
+import sys
+from io import BytesIO
+
+from PIL import Image, ImageChops, ImageStat
+from playwright.sync_api import expect, sync_playwright
+
+
+def snapshot(element):
+    return Image.open(BytesIO(element.screenshot(scale="css"))).convert("L")
+
+
+def changed(a, b):
+    assert a.size == b.size, "Compared regions changed size"
+    histogram = ImageChops.difference(a, b).histogram()
+    return sum(histogram[18:]) / sum(histogram)
+
+
+def set_phase(slider, value):
+    slider.evaluate("""(input, value) => {
+        input.value = value;
+        input.dispatchEvent(new Event('input', {bubbles: true}));
+    }""", value)
+
+
+def check_ripple(target):
+    # Extend only the capture window. Freeze the production animation at one-third
+    # of its progress and compare identical button/focus states with the wave hidden.
+    target.evaluate("el => el.style.setProperty('--rc-ripple-duration', '60000ms')")
+    target.click()
+    wave = target.locator(":scope > .rc-ripple-wave")
+    expect(wave).to_be_visible()
+    wave.evaluate("""el => {
+        const animation = el.getAnimations().find(a => a.animationName === 'rc-ripple');
+        animation.pause();
+        animation.currentTime = animation.effect.getTiming().duration / 3;
+    }""")
+    painted = snapshot(target)
+    wave.evaluate("el => el.style.visibility = 'hidden'")
+    assert changed(painted, snapshot(target)) > .01, "Ripple did not paint visible rings"
+    target.evaluate("el => el.style.removeProperty('--rc-ripple-duration')")
+
+
+def verify(page, site):
+    cdp = page.context.new_cdp_session(page)
+    cdp.send("Emulation.setEmulatedMedia", {"features": [
+        {"name": "prefers-reduced-transparency", "value": "reduce"},
+        {"name": "prefers-reduced-motion", "value": "no-preference"},
+    ]})
+    page.goto(site.rstrip("/") + "/#effects")
+    lab = page.locator('iframe[data-file="effects.html"]').element_handle().content_frame()
+    assert lab is not None
+    expect(lab.locator("#profile")).to_be_enabled()
+    assert lab.evaluate("matchMedia('(prefers-reduced-transparency: reduce)').matches")
+    lab.locator("#profile").select_option("showcase")
+    lab.locator("#surface").select_option("glass")
+    lab.locator("#accent").select_option("blue")
+
+    pane = lab.locator("#glass-pane")
+    stage = lab.locator(".glass-stage")
+    phase = lab.locator("#glass-phase")
+    replay = lab.locator("#glass-replay")
+    expect(replay).to_be_enabled()
+    expect(phase).to_be_enabled()
+    lab.wait_for_function("""() => {
+        const canvas = document.querySelector('#glass-pane canvas');
+        const photo = document.querySelector('.glass-stage img');
+        return photo.complete && photo.naturalWidth && canvas && !canvas.hidden &&
+            canvas.getContext('2d').getImageData(canvas.width / 2, canvas.height / 2, 1, 1)
+                  .data.slice(0, 3).some(v => v > 0);
+    }""")
+    replay.click()
+    expect(pane.locator(".rc-sweep-band")).to_be_visible()
+    set_phase(phase, 0)
+    base = snapshot(pane)
+    assert ImageStat.Stat(base).stddev[0] > 18, "Glass is a flat block"
+
+    # Compare the center of the actual pane to the exact same unmodified forest crop.
+    scene = snapshot(stage)
+    box, field = pane.bounding_box(), stage.bounding_box()
+    x, y = box["x"] - field["x"], box["y"] - field["y"]
+    roi = tuple(round(v) for v in (x + .2 * box["width"], y + .2 * box["height"],
+                                   x + .8 * box["width"], y + .8 * box["height"]))
+    compare = lab.locator("#glass-compare")
+    compare.click()
+    expect(pane).to_be_hidden()
+    assert changed(scene.crop(roi), snapshot(stage).crop(roi)) > .12, "Missing photo refraction"
+    compare.click()
+
+    for value, side in [(30, 0), (70, 1)]:
+        set_phase(phase, value)
+        lit = snapshot(pane)
+        w, h = base.size
+        halves = [(0, 0, w // 2, h), (w // 2, 0, w, h)]
+        changes = [changed(base.crop(r), lit.crop(r)) for r in halves]
+        assert changes[side] > .10 and changes[side] > 2 * changes[1 - side], (value, changes)
+
+    set_phase(phase, 0)
+    check_ripple(pane)
+    pad = lab.locator("#feedback")
+    check_ripple(pad)
+    lab.locator("#reduce-motion").check()
+    expect(replay).to_be_disabled()
+    expect(phase).to_be_enabled()
+    pad.click()
+    expect(pad.locator(".rc-ripple-wave")).to_have_count(0)
+    lab.locator("#reduce-motion").uncheck()
+    lab.locator("#low-power").check()
+    expect(pane).to_have_attribute("data-material", "solid")
+    expect(phase).to_be_disabled()
+    expect(replay).to_be_disabled()
+
+
+if __name__ == "__main__":
+    with sync_playwright() as playwright:
+        with playwright.chromium.launch(channel="chrome") as browser:
+            verify(browser.new_page(viewport={"width": 946, "height": 1536}), sys.argv[1])
+    print("Rendered glass, sweep, button and glass ripples, and preference checks passed.")
