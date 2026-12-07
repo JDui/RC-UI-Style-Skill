@@ -204,6 +204,8 @@
 @media (prefers-reduced-motion:reduce) {
   .rc-effects [data-rc-sweep]::after { display: none; }
 }
+.rc-effects[data-performance="low"] .rc-liquid-glass::before,
+.rc-effects[data-transparency="reduced"] .rc-liquid-glass::before { display: none; }
 .rc-effects[data-performance="low"] .rc-liquid-glass,
 .rc-effects[data-transparency="reduced"] .rc-liquid-glass {
   background: var(--rc-solid);
@@ -212,6 +214,7 @@
   box-shadow: none;
 }
 @media (prefers-reduced-transparency: reduce) {
+  .rc-effects .rc-liquid-glass::before { display: none; }
   .rc-effects .rc-liquid-glass {
     background: var(--rc-solid);
     -webkit-backdrop-filter: none;
@@ -323,6 +326,7 @@
 @media (forced-colors: active) {
   .rc-effects :is(.rc-surface, .rc-island, .rc-edge, .rc-liquid-glass) { background: Canvas; border: 1px solid CanvasText; box-shadow: none; backdrop-filter: none; }
   .rc-effects .rc-atmosphere,
+  .rc-effects .rc-liquid-glass::before,
   .rc-effects .rc-ripple-wave,
   .rc-effects [data-rc-sweep]::after,
   .rc-effects [data-rc-spotlight]::before { display: none; }
