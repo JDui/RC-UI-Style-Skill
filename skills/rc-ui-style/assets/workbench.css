@@ -261,11 +261,9 @@
   border-radius: 0;
   border-top: 0;
   border-inline: 0;
-  background: var(--rc-solid);
 }
 .workbench-app .wb-selection.rc-liquid-glass {
   border-radius: 14px;
-  background: var(--rc-solid);
 }
 .workbench-app[data-performance="low"] .wb-selection.rc-liquid-glass {
   box-shadow: none;
