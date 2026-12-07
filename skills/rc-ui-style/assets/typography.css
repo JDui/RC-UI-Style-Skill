@@ -140,3 +140,20 @@
   .language-samples > div { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { .typography-app *, .typography-app *::before, .typography-app *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+.typography-app {
+  --rc-bg: var(--type-bg);
+  --rc-solid: var(--type-paper);
+  --rc-line: var(--type-line);
+  --rc-shadow: 0 8px 24px rgba(20,32,52,.08);
+  --rc-fast: 160ms;
+  --rc-medium: 260ms;
+  --rc-ease-out: cubic-bezier(.22,1,.36,1);
+  --rc-radius-card: 14px;
+}
+.typography-app .topbar.rc-liquid-glass {
+  border-radius: 0;
+  border-top: 0;
+  border-inline: 0;
+  background: color-mix(in srgb,var(--type-paper) 82%,transparent);
+}
