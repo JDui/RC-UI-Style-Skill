@@ -65,10 +65,13 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 
 ## 可运行 HTML 示例与截图
 
+新增 [场景设计总览](skills/rc-ui-style/assets/scenarios.html)：以统一的 MiSans 基线展示图库、SNS、资产管理、3D 工作区、任务工作台与展示首页六种不同设计策略。每张预览卡都链接到可实际操作的独立范例。
+
 完整下载仓库后，本地打开下表对应 HTML，并保留配套 CSS、JavaScript 和素材。页面不需要构建或联网；GitHub 文件页只展示源码。
 
 | 场景 | 本地入口参数 | 可以实际操作 |
 |---|---|---|
+| 场景设计总览 | [scenarios.html](skills/rc-ui-style/assets/scenarios.html) | 六种产品形态的视觉策略、材质范围与实际范例入口 |
 | 字体对照 | [typography.html](skills/rc-ui-style/assets/typography.html) | 明暗切换、中日英与数字字样、字号/行高对照和恢复默认 |
 | SNS 聊天 | [chat.html](skills/rc-ui-style/assets/chat.html) | 会话切换、独立消息草稿、本地发送、资料与返回 |
 | 数字资产管理 | [asset-manager.html](skills/rc-ui-style/assets/asset-manager.html) | 目录与分类、筛选多选、资产属性、审核状态与清单导出 |
@@ -214,7 +217,8 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 - `assets/rc-typography.css`：显式启用的字体与排版基线，映射到目标项目 token 后使用。
 - `assets/typography.html`、`assets/typography.css`、`assets/typography.js`：真实 HTML 字样、明暗与排版对照，无网络字体依赖。
 - `assets/components.html`：无需依赖的组件状态示例，直接用浏览器打开。
-- `assets/rc-effects.css`、`assets/rc-effects.js`：显式启用的增强效果；接入方式见实现配方。
+- `assets/rc-effects.css`、`assets/rc-effects.js`、`assets/rc-effects-boot.js`：增强材质、生命周期与统一扫掠触发；接入方式见实现配方。
+- `assets/scenarios.html`、`assets/scenarios.css`、`assets/scenarios.js`：六种不同产品场景的响应式设计总览与入口。
 - `assets/effects.html`：增强效果交互示例，配合基础资产直接使用。
 - `assets/reference.html`、`assets/reference.css`、`assets/reference.js`：可直接打开的响应式参考界面。
 - `assets/workbench.html`、`assets/workbench.css`、`assets/workbench.js`：任务队列、项目文件、内容编辑三种非图库参考。
