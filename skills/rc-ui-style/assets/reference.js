@@ -57,7 +57,7 @@
     const theme = draftSettings.theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : draftSettings.theme;
     app.dataset.theme = theme;
     app.dataset.density = draftSettings.density;
-    app.dataset.motion = draftSettings.reduceMotion || systemMotion.matches ? 'reduced' : 'standard';
+    app.dataset.motion = draftSettings.reduceMotion || systemMotion.matches ? 'reduced' : 'system';
     app.dataset.transparency = draftSettings.reduceTransparency ? 'reduced' : 'standard';
     const targetTheme = theme === 'dark' ? '浅色' : '深色';
     $('#theme-shortcut').setAttribute('aria-label', `切换为${targetTheme}`);
