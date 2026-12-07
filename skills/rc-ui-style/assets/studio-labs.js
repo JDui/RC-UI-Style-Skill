@@ -46,10 +46,10 @@
     const canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
     pane.append(canvas);
-    const ctx = canvas.getContext('2d', { alpha: false });
+    const glass = window.RCPhotoGlass?.create(canvas);
     // The exhibit samples a known photograph. Its pixels never require a transparent window.
     pane.setAttribute('data-rc-photo-sample', '');
-    if (!ctx) pane.style.setProperty('--glass-photo', 'url(' + JSON.stringify(image.src) + ')');
+    if (!glass) pane.style.setProperty('--glass-photo', 'url(' + JSON.stringify(image.src) + ')');
     const replayButton = host.querySelector('#glass-replay');
     const autoButton = host.querySelector('#glass-auto');
     const compare = host.querySelector('#glass-compare');
@@ -64,6 +64,7 @@
     let nextSweep = 0;
     let queued = 0;
     let drag = null;
+    let lightX, lightY;
 
     function draw() {
       queued = 0;
@@ -75,51 +76,18 @@
       const left = inset + travel * Number(position.value) / 100;
       pane.style.left = left + 'px';
       if (pane.dataset.material !== 'glass' || !image.naturalWidth) return;
-      // Match object-fit: cover before offsetting samples along the rounded bevel.
-      const scale = Math.max(fieldWidth / image.naturalWidth, fieldHeight / image.naturalHeight);
-      const photoWidth = image.naturalWidth * scale, photoHeight = image.naturalHeight * scale;
-      const centreX = left + width / 2 + (photoWidth - fieldWidth) / 2;
-      const centreY = fieldHeight / 2 + (photoHeight - fieldHeight) / 2;
-      if (!ctx) {
-        // Use the same magnified crop when a 2D canvas is unavailable.
-        const zoom = 1.12;
-        pane.style.backgroundSize = (photoWidth * zoom) + 'px ' + (photoHeight * zoom) + 'px';
-        pane.style.backgroundPosition = (width / 2 - centreX * zoom) + 'px ' +
-          (height / 2 - centreY * zoom - 4) + 'px';
+      if (glass) {
+        glass.draw(image, { fieldWidth, fieldHeight, left, top: (fieldHeight - height) / 2,
+          width, height, radius: 32, lightX, lightY });
         return;
       }
-      const dpr = Math.min(devicePixelRatio || 1, 2);
-      const bufferWidth = Math.round(width * dpr), bufferHeight = Math.round(height * dpr);
-      if (canvas.width !== bufferWidth || canvas.height !== bufferHeight) {
-        canvas.width = bufferWidth;
-        canvas.height = bufferHeight;
-      }
-      ctx.setTransform(bufferWidth / width, 0, 0, bufferHeight / height, 0, 0);
-      ctx.clearRect(0, 0, width, height);
-      const radius = Math.min(32, height / 2);
-      const rim = Math.min(15, height * .14);
-      const steps = Math.ceil(rim * dpr);
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps, edge = (1 - t) ** 2;
-        const d = rim * t;
-        const r = Math.max(0, radius - d);
-        const magnification = 1.12 + .48 * edge;
-        const offsetX = 7 * edge, offsetY = 13 * edge - 4;
-        ctx.save();
-        ctx.beginPath();
-        const right = width - d, bottom = height - d;
-        ctx.moveTo(d + r, d);
-        ctx.arcTo(right, d, right, bottom, r);
-        ctx.arcTo(right, bottom, d, bottom, r);
-        ctx.arcTo(d, bottom, d, d, r);
-        ctx.arcTo(d, d, right, d, r);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(image, width / 2 - centreX * magnification + offsetX,
-          height / 2 - centreY * magnification + offsetY,
-          photoWidth * magnification, photoHeight * magnification);
-        ctx.restore();
-      }
+      const scale = Math.max(fieldWidth / image.naturalWidth, fieldHeight / image.naturalHeight);
+      const photoWidth = image.naturalWidth * scale, photoHeight = image.naturalHeight * scale;
+      const centerX = left + width / 2 + (photoWidth - fieldWidth) / 2;
+      const zoom = 1.075;
+      pane.style.backgroundSize = (photoWidth * zoom) + 'px ' + (photoHeight * zoom) + 'px';
+      pane.style.backgroundPosition = (width / 2 - centerX * zoom) + 'px ' +
+        (height / 2 - photoHeight / 2 * zoom) + 'px';
     }
 
     function scheduleDraw() {
@@ -183,7 +151,7 @@
       if (raw) reason = '当前显示原图，再按“原图对照”可返回。';
       pane.hidden = raw;
       pane.dataset.material = mode;
-      canvas.hidden = mode !== 'glass' || !ctx;
+      canvas.hidden = mode !== 'glass' || !glass;
       replayButton.disabled = Boolean(reason) || !window.RCSweep?.canPlay(pane);
       autoButton.disabled = replayButton.disabled;
       phase.disabled = raw || mode !== 'glass' || !runtimeAvailable || !window.RCSweep;
@@ -236,10 +204,20 @@
       pane.setPointerCapture(event.pointerId);
     });
     pane.addEventListener('pointermove', event => {
+      if (allowsMotion() && pane.dataset.material === 'glass') {
+        const bounds = pane.getBoundingClientRect();
+        lightX = Math.max(-1, Math.min(1, (event.clientX - bounds.left) / bounds.width * 2 - 1));
+        lightY = Math.max(-1, Math.min(1, (event.clientY - bounds.top) / bounds.height * 2 - 1));
+        scheduleDraw();
+      }
       if (drag?.id !== event.pointerId) return;
       const inset = Math.min(12, stage.clientWidth * .025);
       const travel = Math.max(1, stage.clientWidth - pane.offsetWidth - 2 * inset);
       position.value = String(Math.round(drag.value + (event.clientX - drag.startX) * 100 / travel));
+      scheduleDraw();
+    });
+    pane.addEventListener('pointerleave', () => {
+      lightX = lightY = undefined;
       scheduleDraw();
     });
     pane.addEventListener('lostpointercapture', () => { drag = null; });

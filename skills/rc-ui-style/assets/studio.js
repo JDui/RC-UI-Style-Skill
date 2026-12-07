@@ -140,8 +140,40 @@
   const background = document.getElementById('photo-background');
   const photoGlass = document.getElementById('overview-photo-glass');
   const photoFeature = photoGlass.closest('[data-rc-sweep-root]');
+  const photoCanvas = photoGlass.querySelector('.photo-glass-image');
+  const photoLens = window.RCPhotoGlass?.create(photoCanvas);
+  const opaqueUI = matchMedia('(prefers-reduced-transparency: reduce), (forced-colors: active)');
   let photoVisible = !('IntersectionObserver' in window);
+  let paintRequest = 0;
+
+  function paintPhotoGlass() {
+    paintRequest = 0;
+    const img = background.lastElementChild;
+    const visible = photoLens && current?.id === 'overview' && photoVisible && !document.hidden &&
+      !opaqueUI.matches && img?.naturalWidth && background.children.length === 1;
+    if (!visible) {
+      photoCanvas.hidden = true;
+      return;
+    }
+    const field = background.getBoundingClientRect();
+    const box = photoGlass.getBoundingClientRect();
+    const painted = photoLens.draw(img, {
+      fieldWidth: field.width, fieldHeight: field.height,
+      left: box.left - field.left + photoGlass.clientLeft, top: box.top - field.top + photoGlass.clientTop,
+      width: photoGlass.clientWidth, height: photoGlass.clientHeight,
+      radius: parseFloat(getComputedStyle(photoGlass).borderTopLeftRadius)
+    });
+    photoCanvas.hidden = !painted;
+  }
+  function schedulePhotoGlass() {
+    if (!paintRequest) paintRequest = requestAnimationFrame(paintPhotoGlass);
+  }
+  opaqueUI.addEventListener('change', schedulePhotoGlass);
+  const glassResize = new ResizeObserver(schedulePhotoGlass);
+  glassResize.observe(photoGlass);
+  glassResize.observe(background);
   function syncPhotoGlass() {
+    schedulePhotoGlass();
     const active = current?.id === 'overview' && photoVisible && !document.hidden && motionOn();
     const entering = active && photoFeature.dataset.rcEffectsActive !== 'true';
     photoFeature.dataset.rcEffectsActive = String(active);
@@ -156,7 +188,10 @@
   }
   const firstPhoto = background.firstElementChild;
   if (!firstPhoto.complete) {
-    firstPhoto.addEventListener('load',() => window.RCSweep?.play(photoGlass),{once:true});
+    firstPhoto.addEventListener('load',() => {
+      schedulePhotoGlass();
+      window.RCSweep?.play(photoGlass);
+    },{once:true});
   }
   let photoIndex = 0, photoVersion = 0;
   async function stepPhoto(step) {
@@ -170,12 +205,17 @@
     if (version !== photoVersion) return;
     const prev = background.lastElementChild;
     background.replaceChildren(prev,image);
+    photoCanvas.hidden = true;
     document.getElementById('photo-counter').textContent = String(pos+1).padStart(2,'0')+' / 06';
     window.RCSweep?.play(photoGlass);
     if (motionOn() && image.animate) {
       const animation = image.animate([{opacity:0,transform:'scale(1.035)'},{opacity:1,transform:'scale(1)'}],{duration:510,easing:'cubic-bezier(.2,.7,.2,1)'});
-      animation.finished.then(() => prev.remove(),() => prev.remove());
-    } else prev.remove();
+      const finish = () => { prev.remove(); schedulePhotoGlass(); };
+      animation.finished.then(finish,finish);
+    } else {
+      prev.remove();
+      schedulePhotoGlass();
+    }
   }
   document.getElementById('photo-prev').addEventListener('click',() => stepPhoto(-1));
   document.getElementById('photo-next').addEventListener('click',() => stepPhoto(1));

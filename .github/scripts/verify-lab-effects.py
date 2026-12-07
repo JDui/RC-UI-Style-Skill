@@ -75,16 +75,28 @@ def verify(page, site):
     base = snapshot(pane)
     assert ImageStat.Stat(base).stddev[0] > 18, "Glass is a flat block"
 
-    # Compare the center of the actual pane to the exact same unmodified forest crop.
+    # Keep the stage at the same size for both captures. The comparison control
+    # can reflow its status line and change the photo's object-fit crop.
     scene = snapshot(stage)
+    raw = Image.open(BytesIO(stage.screenshot(scale="css", style="#glass-pane { visibility: hidden !important }"))).convert("L")
     box, field = pane.bounding_box(), stage.bounding_box()
     x, y = box["x"] - field["x"], box["y"] - field["y"]
-    roi = tuple(round(v) for v in (x + .2 * box["width"], y + .2 * box["height"],
-                                   x + .8 * box["width"], y + .8 * box["height"]))
+    w, h = box["width"], box["height"]
+
+    def difference(region):
+        roi = tuple(round(n) for n in region)
+        return ImageStat.Stat(ImageChops.difference(scene.crop(roi), raw.crop(roi))).mean[0]
+
+    center = difference((x + .42*w, y + .42*h, x + .58*w, y + .58*h))
+    # Sample inside both vertical bevels, away from the CSS silhouette and corners.
+    edge = min(14, w * .06)
+    left = difference((x + 2, y + .2*h, x + edge, y + .8*h))
+    right = difference((x+w-edge, y + .2*h, x+w-2, y + .8*h))
+    rim = (left + right) / 2
+    assert rim > 12 and rim > center * 1.35, f"Expected a clear center and refracting rim: {center=:.1f}, {rim=:.1f}"
     compare = lab.locator("#glass-compare")
     compare.click()
     expect(pane).to_be_hidden()
-    assert changed(scene.crop(roi), snapshot(stage).crop(roi)) > .12, "Missing photo refraction"
     compare.click()
 
     for value, side in [(30, 0), (70, 1)]:
