@@ -256,3 +256,17 @@
 .workbench-app[data-editor-narrow="true"] .wb-editor-tabs { display:flex; }
 .wb-editor-status { color:var(--rc-muted); margin-top:-12px !important; margin-bottom:20px !important; }
 .wb-editor-status[data-error="true"] { color:var(--wb-danger); padding:11px 14px; border:1px solid var(--wb-danger); border-radius:10px; background:var(--wb-danger-bg); }
+
+.workbench-app .wb-topbar.rc-liquid-glass {
+  border-radius: 0;
+  border-top: 0;
+  border-inline: 0;
+  background: var(--rc-solid);
+}
+.workbench-app .wb-selection.rc-liquid-glass {
+  border-radius: 14px;
+  background: var(--rc-solid);
+}
+.workbench-app[data-performance="low"] .wb-selection.rc-liquid-glass {
+  box-shadow: none;
+}
