@@ -148,7 +148,7 @@
 .rc-effects .rc-liquid-glass::before { content:""; position:absolute; z-index:-1; inset:0; border-radius:inherit; pointer-events:none; background:radial-gradient(120% 90% at 8% 0%,rgba(255,255,255,.24),transparent 52%),linear-gradient(155deg,rgba(255,255,255,.12),transparent 42%,rgba(255,255,255,.06)); }
 .rc-effects[data-theme="dark"] .rc-liquid-glass { --rc-lg-tint:rgba(28,40,58,.58); --rc-lg-edge:rgba(220,238,255,.24); --rc-lg-sheen:rgba(240,248,255,.22); --rc-lg-shadow:0 14px 42px rgba(0,0,0,.32); }
 .rc-effects [data-rc-sweep] { position:relative; isolation:isolate; }
-.rc-effects [data-rc-sweep]::after { content:""; position:absolute; z-index:2; inset:-35% auto -35% -65%; width:34%; pointer-events:none; opacity:0; transform:skewX(-18deg); background:linear-gradient(90deg,transparent,rgba(255,255,255,.04) 18%,rgba(255,255,255,.42) 50%,rgba(255,255,255,.08) 82%,transparent); filter:blur(3px); }
+.rc-effects [data-rc-sweep]::after { content:""; position:absolute; z-index:-1; inset:-35% auto -35% -65%; width:34%; pointer-events:none; opacity:0; transform:skewX(-18deg); background:linear-gradient(90deg,transparent,rgba(255,255,255,.04) 18%,rgba(255,255,255,.42) 50%,rgba(255,255,255,.08) 82%,transparent); filter:blur(3px); }
 .rc-effects [data-rc-sweep][data-sweep-active="true"]::after { animation:rc-liquid-sweep 780ms cubic-bezier(.2,.7,.2,1) both; }
 @keyframes rc-liquid-sweep { 0% { opacity:0; transform:translateX(0) skewX(-18deg); } 12% { opacity:.5; } 78% { opacity:.28; } 100% { opacity:0; transform:translateX(520%) skewX(-18deg); } }
 @media (prefers-reduced-motion:reduce) { .rc-effects [data-rc-sweep]::after { display:none; } }
@@ -223,9 +223,9 @@
   .rc-effects [data-rc-spotlight]::before { display: none; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .rc-effects :is(.rc-surface, .rc-island) { background: var(--rc-solid); }
+  .rc-effects :is(.rc-surface, .rc-island, .rc-liquid-glass) { background: var(--rc-solid); }
 }
-.rc-effects[data-performance="low"] :is(.rc-surface, .rc-island) {
+.rc-effects[data-performance="low"] :is(.rc-surface, .rc-island, .rc-liquid-glass) {
   background: var(--rc-solid);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
