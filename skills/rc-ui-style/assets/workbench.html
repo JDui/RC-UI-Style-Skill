@@ -7,9 +7,12 @@
   <title>任务队列 · RC 工作台</title>
   <link rel="stylesheet" href="rc-ui.css">
   <link rel="stylesheet" href="workbench.css">
+  <link rel="stylesheet" href="rc-effects.css">
   <script src="workbench.js" defer></script>
+  <script src="rc-effects.js" defer></script>
+  <script src="rc-effects-boot.js" defer></script>
 </head>
-<body class="rc-ui workbench-app" data-theme="light" data-scene="tasks" data-editor-pane="edit">
+<body class="rc-ui rc-effects workbench-app" data-theme="light" data-scene="tasks" data-editor-pane="edit" data-effect-profile="restrained" data-performance="normal" data-transparency="standard">
   <script>
     (() => {
       const requested = new URLSearchParams(location.search).get('theme');
@@ -51,7 +54,7 @@
       <div class="wb-sidebar-foot"><a href="reference.html">打开图库示例<svg class="wb-icon" aria-hidden="true"><use href="#wb-arrow"/></svg></a><p>离线示例 · 无外部服务</p></div>
     </aside>
     <div class="wb-workspace">
-      <header class="wb-topbar"><div class="wb-breadcrumb"><span>示例项目</span><svg class="wb-icon" aria-hidden="true"><use href="#wb-chevron"/></svg><span id="wb-current-label">任务队列</span></div><span class="wb-local-indicator"><span aria-hidden="true"></span>本地工作区</span></header>
+      <header class="wb-topbar rc-liquid-glass" data-rc-sweep><div class="wb-breadcrumb"><span>示例项目</span><svg class="wb-icon" aria-hidden="true"><use href="#wb-chevron"/></svg><span id="wb-current-label">任务队列</span></div><span class="wb-local-indicator"><span aria-hidden="true"></span>本地工作区</span></header>
       <main id="wb-main" class="wb-main" tabindex="-1">
         <section id="tasks-scene" class="wb-scene" aria-labelledby="tasks-title">
           <div class="wb-heading"><div><p class="wb-eyebrow">处理与执行</p><h1 id="tasks-title" tabindex="-1">任务队列</h1><p class="wb-description">查看进度，管理等待和暂停的任务。</p></div><div class="wb-heading-actions"><button id="pause-running" class="rc-button" type="button" disabled><svg class="wb-icon" aria-hidden="true"><use href="#wb-pause"/></svg>暂停运行任务</button><button id="start-waiting" class="rc-button rc-button--primary" type="button"><svg class="wb-icon" aria-hidden="true"><use href="#wb-play"/></svg>开始等待任务</button></div></div>
@@ -66,7 +69,7 @@
             </div>
             <aside class="wb-task-aside" aria-label="执行记录"><section class="wb-notes-panel"><h2>执行记录</h2><ol id="task-events" class="wb-event-list"><li><span class="wb-event-mark" aria-hidden="true"></span><div><strong>载入示例任务</strong><p>8 个任务，包含等待、暂停和失败状态。</p></div></li></ol></section><section class="wb-note"><svg class="wb-icon" aria-hidden="true"><use href="#wb-list"/></svg><div><h2>本地演示</h2><p>开始后按本地计数推进，不会读取或修改磁盘文件。</p></div></section></aside>
           </div>
-          <div id="task-selection" class="wb-selection" hidden aria-label="所选任务操作"><strong id="task-selection-count">已选择 0 项</strong><div><button id="pause-selected" class="rc-button" type="button">暂停所选</button><button id="resume-selected" class="rc-button" type="button">继续所选</button><button id="cancel-selected" class="rc-button rc-button--danger" type="button">取消所选</button><button id="clear-task-selection" class="wb-icon-button" type="button" aria-label="清除任务选择"><svg class="wb-icon" aria-hidden="true"><use href="#wb-close"/></svg></button></div><p id="task-selection-note">操作适用于当前所选的任务。</p></div>
+          <div id="task-selection" class="wb-selection rc-liquid-glass" data-rc-sweep hidden aria-label="所选任务操作"><strong id="task-selection-count">已选择 0 项</strong><div><button id="pause-selected" class="rc-button" type="button">暂停所选</button><button id="resume-selected" class="rc-button" type="button">继续所选</button><button id="cancel-selected" class="rc-button rc-button--danger" type="button">取消所选</button><button id="clear-task-selection" class="wb-icon-button" type="button" aria-label="清除任务选择"><svg class="wb-icon" aria-hidden="true"><use href="#wb-close"/></svg></button></div><p id="task-selection-note">操作适用于当前所选的任务。</p></div>
         </section>
 
         <section id="files-scene" class="wb-scene" aria-labelledby="files-title" hidden>
