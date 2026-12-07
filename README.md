@@ -54,6 +54,7 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 | [分辨率衔接与操作一致性](skills/rc-ui-style/references/audit-responsive.md) | 同实例双向变形、断点/短高度/折叠、状态与焦点保持、动作契约、单次副作用与下一步操作 |
 | [布局与留白审查](skills/rc-ui-style/references/audit-layout.md) | 边缘/中心/基线与光学重心、容器与网格、分组留白、密度、浮层锚点、响应式与字体/媒体边界 |
 | [字体渲染与排版](skills/rc-ui-style/references/typography.md) | 实际字面与字重、中日文回退、明暗笔画与对比度、加载、DPI/缩放、动效终态和原生合成 |
+| [Liquid Glass 3.0 与扫掠动画](skills/rc-ui-style/references/liquid-glass-3.md) | 玻璃分层、折射能力边界、边缘高光、扫掠触发、性能与无障碍降级 |
 | [组件状态审查](skills/rc-ui-style/references/audit-components.md) | 命中与点穿、二次确认、浮层焦点、表单/IME、列表虚拟化、播放器、拖拽、状态和生命周期 |
 | [按钮、文案与描述审查](skills/rc-ui-style/references/content-style.md) | 动作与真实副作用、危险确认、默认值和生效范围、可访问名称、结果未知与部分完成 |
 | [审查报告模板](skills/rc-ui-style/references/audit-report-template.md) | 环境、过渡关系、检查账本、问题卡、相邻采样帧、几何值、修复与复验；覆盖率和通过比例分开 |
@@ -213,6 +214,7 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 - `references/acceptance.md`：视觉、交互、响应式及可访问性验收，含独立子线程分模块评分、证据覆盖率、阻断规则和复验模板。
 - `references/source-map.md`：六个原有参考项目的固定版本证据，以及 Kiseki 的来源边界与例外。
 - `references/kiseki-effects.md`：Kiseki 效果目录、证据等级、适用场景与融合矩阵。
+- `references/liquid-glass-3.md`：Liquid Glass 3.0 材质分层、折射边界、扫掠动画、性能与无障碍规范。
 - `references/effects-recipes.md`：增强效果的实现配方、接口、生命周期与降级约定。
 - `assets/rc-ui.css`：可选、局部作用域的 CSS 起始模板。
 - `assets/rc-typography.css`：显式启用的字体与排版基线，映射到目标项目 token 后使用。
