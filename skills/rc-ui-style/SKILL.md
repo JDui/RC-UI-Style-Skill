@@ -11,8 +11,8 @@ description: 设计、实现、审查和修正 RedialC 风格的 UI：轻磨砂�
 
 - 检查目标界面的现有主题、组件、样式加载顺序和最终覆盖值。修改已有项目时，优先延续其语言，不用本包整体替换局部修复。
 - 区分紧凑悬浮工具、内容图库、任务队列、文件列表、编辑表单、桌面设置、数据仪表盘与展示首页，再选择密度和容器层级。
-- 设计或重设计时读 [HTML 参考与截图](references/visual-reference.md)，按需打开 [参考页](assets/reference.html) 查看实际布局与材质。审查已有项目以其实现、用户要求和证据为准；参考页的示例对象、文案与数据不决定目标产品业务。
-- 按任务选择不同结构的示例：[SNS 聊天](assets/chat.html)、[数字资产管理](assets/asset-manager.html)、[3D 视窗](assets/viewport3d.html)、[任务/文件/编辑工作台](assets/workbench.html)，以及图库与设置。检查各自的会话草稿、批量对象、相机/画布、任务和表单状态，不把图库网格当作所有产品的布局模板。
+- 设计或重设计时先读 [场景设计总览](assets/scenarios.html) 选择产品形态，再读 [HTML 参考与截图](references/visual-reference.md)，按需打开对应可操作范例查看实际布局与材质。审查已有项目以其实现、用户要求和证据为准；参考页的示例对象、文案与数据不决定目标产品业务。
+- 按任务选择不同结构的示例：[场景设计总览](assets/scenarios.html)、[图库与设置](assets/reference.html)、[SNS 聊天](assets/chat.html)、[数字资产管理](assets/asset-manager.html)、[3D 视窗](assets/viewport3d.html)、[任务/文件/编辑工作台](assets/workbench.html) 和 [效果实验室](assets/effects.html)。检查各自的会话草稿、批量对象、相机/画布、任务和表单状态，不把图库网格当作所有产品的布局模板。
 - 每次 UI 审查均须先读 [字体渲染规范](references/typography.md)，再打开 [字体对照页](assets/typography.html)；核对目标平台的实际字面和字形，不把示例环境的像素结果推广到 Windows、macOS 或原生引擎。
 - 参考图必须从可运行界面实际截图；需要修改文字、对齐或布局时先改源码再截图，禁止用生成图或后期拼字冒充运行结果。照片在不同主题下保持原色和亮度；静态截图不证明动画、交互或真机表现已经通过。
 - 功能要求及用户本次指示优先于风格默认值。本 skill 不授权仓库推送、部署、删除或无关重构。
@@ -125,7 +125,7 @@ description: 设计、实现、审查和修正 RedialC 风格的 UI：轻磨砂�
 - 基础时长与项目例外：读 [动效规则](references/motion.md)；2.0 场景切换、图表和面板必须读 [连续性规范](references/motion-v2.md)。
 - 氛围、材质切换、光标聚光、局部视差、导航岛、Bento、媒体联动与内容编排：先读 [效果目录](references/kiseki-effects.md)，再读 [实现配方](references/effects-recipes.md)。目录中的观测、源码证据与 RC 合成建议必须分开。
 - 新界面可从 [局部 CSS 模板](assets/rc-ui.css) 和 [组件示例](assets/components.html) 选取片段；已有项目映射到自身 token，不无条件导入。
-- 需要增强实现时，按 [实现配方](references/effects-recipes.md) 选用 [效果 CSS](assets/rc-effects.css)、[效果脚本](assets/rc-effects.js) 和 [效果示例](assets/effects.html)。保留原基础模板的可用性；示例数据与播放器状态不冒充真实业务。
+- 需要增强实现时，按 [实现配方](references/effects-recipes.md) 选用 [效果 CSS](assets/rc-effects.css)、[运行时](assets/rc-effects.js)、[扫掠事件桥](assets/rc-effects-boot.js) 和 [效果示例](assets/effects.html)。保留原基础模板的可用性；示例数据与播放器状态不冒充真实业务。
 - 遇到风格冲突或需要复刻具体参考项目：读 [来源与例外](references/source-map.md)，查当前实现后再决定，不把历史数值当永久事实。
 - 检查新 UI 或全量文案时读取 [文案与操作语义规范](references/content-style.md)，关联全部可见文字、可访问名称、动态状态和真实行为，修复共享组件中的共同原因。
 - 审查任务按上方入口选择专题；全面审查先读 [流程](references/audit-workflow.md)，使用 [报告模板](references/audit-report-template.md) 保留对象、检查编号、问题与复验关联，禁止仅交付主观评分。
