@@ -177,6 +177,8 @@
 }
 /* A sweep is a one-shot moving reflection band, never a loading indicator. */
 .rc-effects [data-rc-sweep] { position: relative; isolation: isolate; }
+.rc-effects [data-rc-sweep]:focus-visible { outline: 2px solid var(--rc-accent); outline-offset: 3px; }
+.rc-effects [data-rc-sweep]:focus-within { border-color: var(--rc-accent); }
 .rc-effects [data-rc-sweep] > * { position: relative; z-index: 2; }
 .rc-effects [data-rc-sweep]::after {
   content: "";
