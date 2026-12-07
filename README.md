@@ -71,6 +71,8 @@ RedialC 的个人 UI 风格技能包：轻磨砂、分级圆角矩形、细描�
 | 场景 | 本地入口参数 | 可以实际操作 |
 |---|---|---|
 | 场景设计总览 | [scenarios.html](skills/rc-ui-style/assets/scenarios.html) | 六种产品形态的视觉策略、材质范围与实际范例入口 |
+| 基础组件 | [components.html](skills/rc-ui-style/assets/components.html) | 控件状态、主题切换、性能降级与 Liquid Glass 3.0 表面 |
+| 效果实验室 | [effects.html](skills/rc-ui-style/assets/effects.html) | 材质切换、表现强度、扫掠高光、运行时初始化与销毁 |
 | 字体对照 | [typography.html](skills/rc-ui-style/assets/typography.html) | 明暗切换、中日英与数字字样、字号/行高对照和恢复默认 |
 | SNS 聊天 | [chat.html](skills/rc-ui-style/assets/chat.html) | 会话切换、独立消息草稿、本地发送、资料与返回 |
 | 数字资产管理 | [asset-manager.html](skills/rc-ui-style/assets/asset-manager.html) | 目录与分类、筛选多选、资产属性、审核状态与清单导出 |
