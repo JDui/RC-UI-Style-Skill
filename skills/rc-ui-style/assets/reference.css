@@ -316,11 +316,9 @@
   border-radius: 0;
   border-top: 0;
   border-inline: 0;
-  background: var(--surface);
 }
 .reference-app .selection-bar.rc-liquid-glass {
   border-radius: 16px;
-  background: var(--surface);
 }
 .reference-app .selection-bar.rc-liquid-glass:focus-within {
   border-color: var(--rc-accent);
