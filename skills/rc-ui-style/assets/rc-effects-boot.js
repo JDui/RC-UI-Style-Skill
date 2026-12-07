@@ -6,6 +6,8 @@
 
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reducedTransparency = window.matchMedia('(prefers-reduced-transparency: reduce)');
+  let lastInput = 'pointer';
   const lastSweep = new WeakMap();
   const cleanupByElement = new WeakMap();
   const activeElements = new Set();
@@ -13,6 +15,7 @@
   function enabled() {
     return !document.hidden &&
       !reducedMotion.matches &&
+      !reducedTransparency.matches &&
       root.dataset.motion !== 'reduced' &&
       root.dataset.performance !== 'low' &&
       root.dataset.transparency !== 'reduced';
@@ -65,9 +68,13 @@
     triggerSweep(target, 'pointer');
   }, true);
 
+  root.addEventListener('pointerdown', event => {
+    lastInput = event.pointerType === 'touch' ? 'touch' : 'pointer';
+  }, true);
+  root.addEventListener('keydown', () => { lastInput = 'keyboard'; }, true);
   root.addEventListener('focusin', event => {
     const target = event.target instanceof Element ? event.target.closest('[data-rc-sweep]') : null;
-    if (target) triggerSweep(target, 'focus');
+    if (target && lastInput === 'keyboard') triggerSweep(target, 'focus');
   }, true);
 
   function stopAllSweeps() {
@@ -79,6 +86,9 @@
   });
   reducedMotion.addEventListener('change', () => {
     if (reducedMotion.matches) stopAllSweeps();
+  });
+  reducedTransparency.addEventListener('change', () => {
+    if (reducedTransparency.matches) stopAllSweeps();
   });
 
   const preferenceObserver = new MutationObserver(() => {
