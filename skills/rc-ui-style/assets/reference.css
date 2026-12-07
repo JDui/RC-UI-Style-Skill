@@ -311,3 +311,17 @@
   .reference-app *, .reference-app *::before, .reference-app *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .reference-app .rc-button:hover, .reference-app .rc-button:active { transform: none; }
 }
+
+.reference-app .workspace-bar.rc-liquid-glass {
+  border-radius: 0;
+  border-top: 0;
+  border-inline: 0;
+  background: var(--surface);
+}
+.reference-app .selection-bar.rc-liquid-glass {
+  border-radius: 16px;
+  background: var(--surface);
+}
+.reference-app .selection-bar.rc-liquid-glass:focus-within {
+  border-color: var(--rc-accent);
+}
