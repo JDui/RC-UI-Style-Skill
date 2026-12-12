@@ -33,3 +33,29 @@
 @media (forced-colors:active) {
   [aria-pressed="true"] .rc-symbol {color:Highlight}
 }
+
+/* Size the controls, not the type. RCBar reads its trigger budget in CSS px. */
+:root {
+  --rc-control: 28px;
+  --rc-field-height: 32px;
+  --rc-inset: 10px;
+}
+@media (pointer: coarse) {
+  :root { --rc-control: 44px; --rc-field-height: 44px; }
+}
+
+/* Keep native selection, keyboard navigation and touch pickers. The visible
+   chevron has the same edge inset as the first letter, plus a separate gap. */
+@media (forced-colors: none) {
+  .rc-ui select:not([multiple]):not([size]) {
+    appearance: none;
+    padding-inline: var(--rc-inset) calc(var(--rc-inset) + 10px + 7px);
+    background-image: url(rc-chevron.svg);
+    background-repeat: no-repeat;
+    background-position: right var(--rc-inset) center;
+    background-size: 10px 6px;
+    cursor: pointer;
+  }
+  .rc-ui select:not([multiple]):not([size]):dir(rtl) { background-position: left var(--rc-inset) center; }
+  .rc-ui select:not([multiple]):not([size]):disabled { cursor: not-allowed; }
+}

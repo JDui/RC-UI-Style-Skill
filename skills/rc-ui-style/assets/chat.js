@@ -183,10 +183,10 @@
   }
 
   function fitComposer() {
-    const minimum = matchMedia('(max-height:520px)').matches ? 44 : 64;
-    const maximum = Math.max(minimum, Math.min(140, innerHeight * .24));
-    input.style.height = `${minimum}px`;
-    input.style.height = `${Math.max(minimum, Math.min(input.scrollHeight,maximum))}px`;
+    // CSS owns the two-line minimum and the viewport cap. Reset before
+    // measuring so deleting text can also shrink a previously long draft.
+    input.style.height = '0px';
+    input.style.height = `${input.scrollHeight + input.offsetHeight - input.clientHeight}px`;
   }
 
   function syncComposer() {

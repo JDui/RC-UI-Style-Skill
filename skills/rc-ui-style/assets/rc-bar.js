@@ -66,7 +66,7 @@
       const gap = parseFloat(style.columnGap) || 0;
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       const available = bar.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      const trigger = parseFloat(style.getPropertyValue('--rc-hit')) || 36;
+      const trigger = parseFloat(style.getPropertyValue('--rc-hit')) || 28;
       // Read natural widths in one batch. Flexible slots declare a minimum budget in rem.
       for (const item of items) {
         if (item.node.parentNode === bar) {

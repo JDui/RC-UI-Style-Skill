@@ -55,8 +55,8 @@
 .asset-app .am-field > span:first-child { font-size:12px; color:var(--rc-muted); }
 .asset-app .rc-input { min-height:38px; font-size:12px; background:var(--am-page); }
 .asset-app .am-search-input { position:relative; min-width:0; }
-.asset-app .am-search-input > .am-icon { position:absolute; width:16px; height:16px; top:50%; left:12px; transform:translateY(-50%); color:var(--rc-muted); pointer-events:none; }
-.asset-app .am-search .rc-input { padding-left:36px; }
+.asset-app .am-search-input > .am-icon { position:absolute; width:16px; height:16px; top:50%; left:9px; transform:translateY(-50%); color:var(--rc-muted); pointer-events:none; }
+.asset-app .am-search .rc-input { padding-left:31px; }
 .asset-app .am-result-tools { min-height:52px; display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; color:var(--rc-muted); font-size:12px; }
 .asset-app .am-select-label { display:inline-flex; align-items:center; gap:7px; min-height:38px; cursor:pointer; }
 .asset-app input[type="checkbox"] { width:16px; height:16px; margin:0; accent-color:var(--rc-accent); cursor:pointer; }

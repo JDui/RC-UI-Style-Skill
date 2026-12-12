@@ -7,8 +7,16 @@
 **在输入方式、字体设置和可用高度相同的条件下，收窄模块不得增加抬头行数或高度。** 打开收纳面板时，原内容首行、裁切框、聊天输入区的位置保持不变。禁止用多行 flex、自动增高、裁切整行、缩小整页或降低全部字号来处理溢出。正文、表单错误和必要确认保留正常重排，独立于操作条。
 
 - 按组件实际内容盒排版。主列采用 `minmax(0,1fr)`，嵌套 flex/grid 子项同时允许 `min-inline-size:0` 与 `min-block-size:0`。给会话、检查器等各自指定滚动区域。外框不随长列表增高。
-- 桌面紧凑工具命中区从 36 逻辑像素起，粗指针从 44 起，图标通常为 16–18。切换宽度不改变输入设备。先预留焦点环和安全区，再定内边距。字号放大后允许按文字高度重新确定单行最小高度，禁止裁掉字形。
+- 桌面紧凑工具从 28 逻辑像素起，表单从 32 起，粗指针操作区从 44 起。图标通常为 16–18。切换宽度不改变输入设备。先预留焦点环和安全区，再定内边距。字号放大后允许按文字高度重新确定单行最小高度，禁止裁掉字形。
 - 给对象名一个弹性槽。路径优先保留末段，文件名保留后缀，数字、单位和有后果的动作名称不得截成歧义短语。完整值可经聚焦或打开详情获得。
+
+## 把边距分给控件
+
+[任务队列](../index.html#tasks)采用单行布局。按钮、输入框、选择框与图标按钮共享中心线，按钮边框算入高度。桌面按钮左右各留 9px，图标与文字隔 5px，控件间隔 6px。搜索框在 10–17rem 间伸缩。宽度不足时先收低优先级命令。
+
+选择框为文字和箭头各留 10px 外边距。10px 宽的箭头前再留 7px，末端总内边距为 27px。保留原生下拉选择器的键盘操作和系统弹出行为。[共享样式](../assets/rc-identity.css)仅替换单选下拉框的箭头，强制颜色模式使用系统指示。触控时量原生控件的矩形，避免外框高 44px 而控件只有 42px。
+
+[动效实验室](../index.html#effects)在外壳里直接从“折射玻璃”和“材质参数”开始。独立打开时保留页面标题。与局部参数相关的主题开关放在同一行，严禁装饰或重复标题单独扩大抬头。
 
 ## 分配有限的宽度
 
@@ -29,18 +37,27 @@
 
 在[基础组件](../index.html#components)拖动“容器宽度”。[示例源码](../assets/components.html)演示同级分组、显示格式开关、筛选和视图切换。[各场景接入](../assets/studio-bars.js)展示图库、工作台、资产与 3D 视窗等不同取舍。
 
-以下片段放在已有页面中，路径相对于本包根目录。用应用自身的按钮、输入和主题样式。
+以下片段放在已有页面中，路径相对于本包根目录。复用时可以将颜色和控件样式映射到应用的现有主题。
 
 ```html
+<link rel="stylesheet" href="assets/rc-ui.css">
 <link rel="stylesheet" href="assets/rc-bar.css">
+<link rel="stylesheet" href="assets/rc-identity.css">
+<style>
+  #files { padding: 6px; }
+  #files h2 { margin: 0; font-size: 1rem; }
+  #files select { width: auto; min-height: var(--rc-hit); padding-block: 1px; }
+</style>
+<div class="rc-ui">
 <header id="files">
-  <h2 class="rc-bar-title" data-rc-reserve="5" style="margin:0">项目文件</h2>
-  <label data-rc-priority="2">排序
-    <select><option>名称</option><option>日期</option></select>
+  <h2 class="rc-bar-title" data-rc-reserve="5">项目文件</h2>
+  <label class="rc-label" data-rc-priority="2">排序
+    <select class="rc-input"><option>名称</option><option>日期</option></select>
   </label>
-  <label data-rc-priority="1"><input type="checkbox">显示格式</label>
-  <button type="button">导出清单</button>
+  <label class="rc-label" data-rc-priority="1"><input type="checkbox">显示格式</label>
+  <button type="button" class="rc-button">导出清单</button>
 </header>
+</div>
 <script src="assets/rc-bar.js"></script>
 <script>
   const files = RCBar.mount(document.getElementById('files'), '更多文件操作');
@@ -61,6 +78,10 @@
 | 近方形、分屏 | 主区和当前最有用的辅区 | 其余辅区按需打开，选中与滚动锚点不变 |
 | 窄且高 | 单主区与上下文动作 | 同级切换或抽屉替代叠高工具行 |
 | 窄且短 | 一个对象、一个任务 | 合并同类动作，浮层翻转或自身滚动，始终能退回 |
+
+### 高侧栏的两处锚点
+
+[展示台](../index.html#editor)将总览固定在品牌下方。把应用场景和设计工具作为一组计算，分组名也计入高度。理想中心距窗口顶端为窗口高度的 2/3。设工作组高度为 G，窗口高度为 H，起点取 2H/3 − G/2，限制在总览下沿与可容纳末项的上限之间。[样式](../assets/studio.css)用两个可伸缩空隙实现，短窗先让空隙退到零，剩余内容单独滚动。切换为手机场景菜单后按正常阅读顺序排列。
 
 ## 复验
 

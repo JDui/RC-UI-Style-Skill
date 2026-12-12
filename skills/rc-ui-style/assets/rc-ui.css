@@ -64,7 +64,7 @@
 .rc-ui .rc-muted { color: var(--rc-muted); }
 .rc-ui .rc-number { font-variant-numeric: lining-nums tabular-nums; }
 .rc-ui .rc-button, .rc-ui .rc-input {
-  min-height: 36px;
+  min-height: var(--rc-field-height,32px);
   border: 1px solid var(--rc-line);
   border-radius: var(--rc-radius-control);
   background: var(--rc-panel);
@@ -73,14 +73,14 @@
 }
 .rc-ui .rc-button {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 7px 12px; cursor: pointer;
+  padding: 4px 10px; cursor: pointer;
   transition: background-color var(--rc-fast), border-color var(--rc-fast),
     box-shadow var(--rc-fast), transform var(--rc-fast) var(--rc-ease-out);
 }
 .rc-ui .rc-button--primary { background: var(--rc-accent); color: var(--rc-on-accent); border-color: var(--rc-accent); }
 .rc-ui .rc-button--danger { color: #ad2438; background: #fff0f2; border-color: #d99ba5; }
 .rc-ui[data-theme="dark"] .rc-button--danger { color: #ffb4bf; background: #391d28; border-color: #8f4b60; }
-.rc-ui .rc-input { padding: 7px 10px; width: 100%; min-width: 0; }
+.rc-ui .rc-input { padding: 4px 10px; width: 100%; min-width: 0; }
 .rc-ui .rc-field { display: grid; gap: 5px; }
 .rc-ui .rc-label { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; }
 .rc-ui .rc-label input { accent-color: var(--rc-accent); }

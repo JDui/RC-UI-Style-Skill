@@ -1,15 +1,20 @@
 /* Load after local component styles. The overflow panel stays in the theme root. */
 .rc-bar {
-  --rc-hit:36px;
+  --rc-hit:var(--rc-control,28px);
   display:flex;
   flex-flow:row nowrap;
   align-items:center;
-  gap:8px;
+  gap:6px;
   min-width:0;
   white-space:nowrap;
 }
 .rc-bar > :not(dialog,[data-rc-reserve]) {flex:none}
 .rc-bar > [data-rc-reserve] {min-width:0}
+.rc-ui .rc-bar > :is(.rc-label,.rc-button) {
+  min-height:var(--rc-hit);padding-block:0;gap:5px;font-size:.8125rem;
+}
+.rc-ui .rc-bar > .rc-label input {margin:0}
+.rc-ui .rc-bar > .rc-button {padding-inline:9px;border-radius:6px}
 .rc-bar > .rc-bar-title {flex:1 1 auto;overflow:hidden;text-overflow:ellipsis}
 .rc-bar > .rc-overflow-toggle {
   display:inline-flex;align-items:center;justify-content:center;

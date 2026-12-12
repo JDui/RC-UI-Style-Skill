@@ -542,9 +542,16 @@
     active.scrollIntoView({block:'nearest'});
     markTab();
   });
-  const resize = new ResizeObserver(() => markTab());
+  const resize = new ResizeObserver(() => {
+    // A short touch rail can scroll. Keep the active destination in view when
+    // the available height changes, without overriding manual scrolling.
+    if (nav.parentElement === rail && nav.scrollHeight > nav.clientHeight) {
+      nav.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest',behavior:'instant'});
+    }
+    markTab();
+  });
   resize.observe(nav);
-  resize.observe(nav.querySelector('.tab'));
+  for (const group of nav.querySelectorAll('.tab-group')) resize.observe(group);
   for (const query of [mobile,slim]) query.addEventListener('change', dock);
   dock();
   drawIndex();

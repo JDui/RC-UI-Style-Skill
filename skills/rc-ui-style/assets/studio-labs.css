@@ -212,8 +212,11 @@ html[data-studio] .lab, html[data-studio] .type-shell {
   padding: var(--studio-lab-pad);
 }
 html[data-studio] .lab[data-compact="true"] { max-width: min(438px,100%); }
-html[data-studio] .lab-header { align-items: center; margin-bottom: 10px; }
-html[data-studio] .lab-header h1, html[data-studio] .demo-toolbar h1, html[data-studio] .intro h1 {
+html[data-studio] .lab > h1 {
+  position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;
+}
+html[data-studio] .lab {padding-block:clamp(8px,1.1dvh,12px)}
+html[data-studio] .demo-toolbar h1, html[data-studio] .intro h1 {
   font-size: 1.125rem;
   line-height: 1.4;
   font-weight: 600;
@@ -292,7 +295,6 @@ html[data-studio] .type-shell .section-heading { margin-bottom: 14px; }
   html[data-studio] .lab-toolbar { gap: 5px; margin: 12px 0; }
   html[data-studio] .lab .rc-nav-island { max-width: 100%; }
   html[data-studio] .type-shell .topbar { float: none; width: max-content; }
-  html[data-studio] .lab-header { gap: 8px; }
   html[data-studio] .optic-console > span { margin: 0; }
 }
 @media (prefers-contrast: more), (forced-colors: active) {
@@ -371,7 +373,11 @@ html[data-studio-motion="off"] .rc-effects [data-rc-reveal] { opacity: 1 !import
 .glass-header, .glass-controls { display:flex; align-items:center; gap:5px; }
 .glass-header { justify-content:space-between; }
 .glass-header h2 {white-space:nowrap}
-.rc-ui .glass-controls .rc-button { padding: 4px 10px; min-width:36px; font-size:.8125rem; white-space:nowrap; }
+.rc-ui .glass-controls .rc-button, .lab .bench-heading .rc-button {
+  min-height:var(--rc-control);min-width:var(--rc-control);padding:0 9px;gap:5px;
+  font-size:.8125rem;white-space:nowrap;border-radius:6px;
+}
+.lab .bench-heading .rc-button[aria-pressed=true] {color:var(--rc-accent);background:var(--rc-accent-soft)}
 .glass-controls button[aria-pressed="true"] { color:var(--rc-accent); background:var(--rc-accent-soft); border-color:var(--rc-accent); }
 .glass-sliders {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2cqw,24px)}
 .glass-sliders label { display:grid;align-items:center;grid-template-columns:1fr auto;gap:3px;min-width:0;font-size:.8125rem;white-space:nowrap }
@@ -440,7 +446,6 @@ html[data-studio-motion="off"] .rc-effects [data-rc-reveal] { opacity: 1 !import
   background:repeating-linear-gradient(90deg,var(--rc-line) 0 1px, transparent 1px 8px) left top / 100% 5px no-repeat;
 }
 .rc-ui #resource-bar {
-  --rc-hit:44px;
   max-width:100%;background:var(--rc-bg);border:1px solid var(--rc-line);
   border-right:2px solid var(--rc-accent);border-radius:9px 3px 3px 9px;padding:5px 6px 5px 10px;gap:6px;
 }
@@ -524,20 +529,20 @@ html[data-studio] .type-shell .specimen-header { padding: 12px clamp(14px,1.7vw,
 .lab .optics-bench {gap:12px;grid-template-columns:minmax(0,1fr) clamp(256px,25%,360px);margin-bottom:12px}
 .lab .optics-bench > .rc-surface {padding:14px;gap:10px;min-width:0}
 .lab .optics-bench .glass-stage {min-height:clamp(200px,calc(40dvh - 106px),510px)}
-.lab .optics-bench .lab-settings {display:grid;align-content:space-between}
+.lab .optics-bench .lab-settings {display:grid;align-content:start}
 .lab .lab-settings .rc-field {display:grid;align-items:center;grid-template-columns:5em 1fr;gap:10px;font-size:.8125rem}
-.lab .lab-settings .rc-input {font-size:.8125rem;padding:5px 8px}
+.lab .lab-settings .rc-input {font-size:.8125rem;min-height:var(--rc-control);padding-block:2px;border-radius:6px}
 .lab .optics-bench .lab-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;padding-top:8px}
-.lab .lab-options .rc-label {gap:6px;font-size:.8125rem;white-space:nowrap}
+.lab .lab-options .rc-label {gap:6px;font-size:.8125rem;min-height:var(--rc-control);white-space:nowrap}
 .lab .lab-options input {margin:0;accent-color:var(--rc-accent)}
 .lab .lab-options .rc-label:has(:disabled) {color:var(--rc-muted)}
 .lab .lab-toolbar .rc-nav-island {padding:3px;border-radius:10px}
-.lab .lab-toolbar .rc-filter {font-size:.8125rem;padding:4px 12px;min-height:34px}
+.lab .lab-toolbar .rc-filter {font-size:.8125rem;padding:2px 10px;min-height:var(--rc-control)}
 .lab #tiles {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(244px,100%),1fr));align-items:start;gap:12px}
 .lab #tiles > * {grid-column:auto;height:auto;min-width:0}
 .lab #tiles h2,.lab .optics-bench h2 {font-size:1rem;font-weight:620}
 .lab #tiles .rc-surface {min-width:0;grid-template-columns:minmax(0,1fr);gap:9px;padding:14px}
-.lab #tiles .rc-button:not(.ripple-pad) {min-height:36px;font-size:.8125rem;padding:4px 10px}
+.lab #tiles .rc-button:not(.ripple-pad) {min-height:var(--rc-control);font-size:.8125rem;padding:2px 9px;border-radius:6px}
 .lab #tiles .rc-disclosure {padding-top:5px}
 .lab #tiles .rc-disclosure summary {font-size:.8125rem;font-weight:520;padding-inline:0}
 .lab #tiles .lab-copy {font-size:.8125rem}
@@ -552,7 +557,7 @@ html[data-studio] .type-shell .specimen-header { padding: 12px clamp(14px,1.7vw,
 .lab .optic-console {gap:6px 10px;padding:8px 12px;font-size:.8125rem;display:grid;grid-template-columns:auto 1fr auto}
 .lab .optic-console > span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .lab .optic-console input {margin:0;width:100%}
-.lab .optic-replay {min-height:36px;font-size:.8125rem}
+.lab .optic-replay {min-height:var(--rc-control);font-size:.8125rem;padding-block:2px}
 .lab #tiles .rc-carousel-controls {gap:5px;justify-content:start}
 .lab #tiles .rc-carousel-controls .lab-status {margin-inline-start:auto}
 .lab #tiles :is(.lab-slide img,.rc-media img) {height:clamp(132px,16dvh,246px);object-fit:cover;aspect-ratio:auto;max-height:none}
@@ -576,7 +581,7 @@ html[data-studio] .type-shell .specimen-header { padding: 12px clamp(14px,1.7vw,
   .lab .optics-bench {grid-template-columns:minmax(0,1fr)}
   .lab .optics-bench .lab-settings {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .lab .lab-settings .rc-field {grid-template-columns:1fr;gap:3px;font-size:.75rem}
-  .lab .lab-settings .rc-input {min-width:0;padding-inline:4px}
+  .lab .lab-settings .rc-input {min-width:0}
   .lab .optics-bench .lab-settings .bench-heading {grid-column:1/-1;margin-bottom:0}
   .lab #tiles[data-filter=all] > :nth-child(3) {grid-column:1/-1}
 }
@@ -586,7 +591,7 @@ html[data-studio] .type-shell .specimen-header { padding: 12px clamp(14px,1.7vw,
   .lab .lab-toolbar .rc-filter {padding-inline:6px}
 }
 @media (pointer:coarse) {
-  .lab .lab-options .rc-label,.lab .lab-header .rc-button,.lab #tiles .rc-button:not(.ripple-pad),.lab .optic-replay,.lab .lab-toolbar .rc-filter,.lab .lab-settings .rc-input {min-height:44px}
+  .lab .lab-options .rc-label,.lab #tiles .rc-button:not(.ripple-pad),.lab .optic-replay,.lab .lab-toolbar .rc-filter,.lab .lab-settings .rc-input {min-height:44px}
 }
 @media (min-width:920px) {
   html[data-studio] .demo-wrap > .demo-columns {align-self:stretch;grid-template-rows:1fr auto}
@@ -602,30 +607,32 @@ html[data-studio] .type-shell .specimen-header { padding: 12px clamp(14px,1.7vw,
 .lab .samples button[aria-pressed=true] {outline:2px solid var(--rc-accent);outline-offset:2px}
 .lab .samples button:focus-visible {outline:3px solid var(--rc-text);outline-offset:2px}
 .lab .samples button:hover img {opacity:.86}
-.lab .lab-settings .bench-heading {min-height:36px;display:flex;align-items:center}
+.lab .lab-settings .bench-heading {min-height:var(--rc-control);display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0}
 .lab .lab-settings .rc-label {cursor:pointer}
 @container rc-lab (min-width:770px) {
-  .lab .optics-bench .lab-settings {gap:8px}
+  .lab .optics-bench .lab-settings {
+    gap:10px;grid-template-rows:repeat(4,auto) 1fr auto;
+  }
+  /* Let the available cell decide how many rows fit. Changing the sample
+     arrangement must never enlarge the bench or recrop the glass. */
+  .lab .samples {
+    container: samples / size;min-height:52px;padding-block:4px;
+    grid-auto-rows:minmax(44px,1fr);
+  }
+  .lab .samples button {position:relative}
+  .lab .samples img {position:absolute;inset:0;height:100%}
   .lab .optics-bench .glass-stage {min-height:clamp(206px,37dvh - 72px,510px)}
 }
 @container rc-lab (max-width:769px) {
-  .lab .lab-settings .bench-heading {min-height:24px}
   .lab .samples {margin-block:4px}
 }
 @media (forced-colors:none) and (prefers-contrast:no-preference) {
-  html[data-print=on] .lab-page .lab-header {background-color:var(--rc-bg)}
-  html[data-print=on] .lab-page:not([data-performance=low]) .lab-header::after {
-    content:"";min-width:0;flex:1;align-self:stretch;
-    background:url(studio-band.svg) center / auto 100% no-repeat;
-    mask:linear-gradient(90deg,transparent,#000 22% 78%,transparent) center / min(100%,226px) 100% no-repeat;
-  }
-  html[data-print=on] .lab-header button {order:1}
   html[data-print=on] .lab-page[data-atmosphere=on][data-effect-profile=showcase] {
     --rc-texture:none;
   }
 }
-@container rc-lab (max-width:380px) {
-  html[data-print=on] .lab .lab-header::after {display:none}
+@container samples (min-height:112px) {
+  .lab .samples button {grid-column:span 2}
 }
 
 /* One example surface per tone. Symbols stay independent of the background. */
@@ -635,7 +642,7 @@ html[data-studio] .type-shell .specimen-header { padding: 12px clamp(14px,1.7vw,
 }
 .symbol-strip h2, #symbol-dialog h2 {font-size:1rem;line-height:1.5;font-weight:620;margin:0;white-space:nowrap}
 #symbol-actions {display:flex;align-items:center;gap:4px}
-#symbol-open {margin-left:auto;flex:none;white-space:nowrap}
+#symbol-open {margin-left:auto;flex:none;white-space:nowrap;min-height:var(--rc-control);padding:0 9px;font-size:.8125rem;border-radius:6px}
 #symbol-dialog {
   width:min(460px,100vw - 24px);max-width:none;max-height:calc(100dvh - 24px);
   box-sizing:border-box;overflow:auto;overscroll-behavior:contain;
@@ -647,7 +654,7 @@ html[data-studio] .type-shell .specimen-header { padding: 12px clamp(14px,1.7vw,
 #symbol-dialog button, #symbol-actions button {
   font:inherit;font-size:.8125rem;border:0;color:inherit;background:transparent;
   border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  cursor:pointer;min-height:36px;padding:0 10px;
+  cursor:pointer;min-height:var(--rc-field-height);padding:0 10px;
 }
 #symbol-dialog button:hover, #symbol-actions button:hover {background:var(--rc-bg)}
 #symbol-dialog #symbol-close {min-width:36px;margin-right:-6px}
@@ -655,6 +662,7 @@ html[data-studio] .type-shell .specimen-header { padding: 12px clamp(14px,1.7vw,
 #symbol-dialog [aria-pressed=true], #symbol-actions [aria-pressed=true] {
   background:var(--rc-accent-soft);color:var(--rc-accent);
 }
+#symbol-actions button {min-height:var(--rc-control);border-radius:6px}
 #symbol-actions [aria-pressed=true] .rc-symbol {fill:currentColor}
 #symbol-options {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-block:12px}
 #symbol-options button {padding-inline:2px;gap:4px;white-space:nowrap}

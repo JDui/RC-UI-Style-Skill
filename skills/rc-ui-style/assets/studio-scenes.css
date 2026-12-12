@@ -211,6 +211,7 @@ html[data-studio] .chat-app #chat-info-toggle { margin-left: 0; }
 html[data-studio] .chat-app .chat-messages { background: var(--chat-surface); }
 html[data-studio] .chat-app .message-composer {
   border-radius: 0;
+  border: 0;
   border-top: 1px solid var(--rc-line);
   background: var(--rc-solid);
   backdrop-filter: none;
@@ -220,10 +221,11 @@ html[data-studio] .chat-app .message-composer::before { display: none; }
 html[data-studio] .chat-app .message-composer > *,
 html[data-studio] .chat-app .chat-threads { max-width: none; }
 html[data-studio] .chat-app .message-bubble { border-color: transparent; }
-html[data-studio] .chat-app .conversation-header { padding-inline: clamp(12px, 2.3vw, 40px); }
+html[data-studio] .chat-app .conversation-header { padding-inline: 12px; }
 @media (min-width: 761px) {
-  html[data-studio] .chat-app .chat-messages { padding-inline: clamp(24px, 3.1vw, 88px); }
-  html[data-studio] .chat-app .message-composer { padding-inline: clamp(24px, 3.1vw, 88px); }
+  html[data-studio] .chat-app :is(.chat-messages,.message-composer,.conversation-header) {
+    padding-inline:clamp(16px,1.4vw,28px);
+  }
 }
 
 /* Use the entire panel for 3D. On narrow screens the native tabs swap in full-height inspectors. */
@@ -369,7 +371,7 @@ html[data-studio] :is(.reference-app, .asset-app, .workbench-app) .rc-bar {
   display: flex;
   flex-flow: row nowrap;
   min-height: var(--rc-hit);
-  gap: 8px;
+  gap: 6px;
   align-items: center;
   justify-content: flex-start;
   margin-bottom: 14px;
@@ -383,8 +385,8 @@ html[data-studio] .asset-app #asset-page-title { position: absolute; clip-path: 
   html[data-studio] .asset-app #asset-result-count { position: absolute; clip-path: inset(50%); }
 }
 html[data-studio] .asset-app #asset-result-count { overflow: hidden; text-overflow: ellipsis; }
-html[data-studio] .rc-bar > :is(.wb-field,.am-field,.toolbar-control) { width: 8.2rem; }
-html[data-studio] .rc-bar > :is(.wb-search,.am-search,.search-control) { width: clamp(10rem,24vw,21rem); flex: 0 1 auto; min-width: 10rem; margin: 0; }
+html[data-studio] .rc-bar > :is(.wb-field,.am-field,.toolbar-control) { width: 7.25rem; }
+html[data-studio] .rc-bar > :is(.wb-search,.am-search,.search-control) { width: clamp(10rem,21vw,17rem); flex: 0 1 auto; min-width: 10rem; margin: 0; }
 html[data-studio] .rc-bar .rc-overflow :is(.wb-field,.am-field,.toolbar-control) { width: 100%; }
 html[data-studio] :is(.workbench-app,.reference-app,.asset-app) .rc-bar > :is(.rc-button,.wb-icon-button,.icon-button,.primary-nav),
 html[data-studio] .reference-app .rc-bar :is(.nav-item,.search-field,.sort-field),
@@ -394,10 +396,26 @@ html[data-studio] :is(.workbench-app,.asset-app) .rc-bar .rc-input {
   padding-block: 0;
   font-size: .8125rem;
   line-height: 1.4;
-  border-radius: 8px;
+  border-radius: 6px;
 }
-html[data-studio] .rc-bar > .rc-button { white-space: nowrap; padding-inline: 10px; }
-html[data-studio] .reference-app .rc-bar .sort-field select { height: 100%; min-height: 0; padding-block: 0; }
+html[data-studio] .rc-bar > .rc-button { white-space: nowrap; padding-inline: 9px; gap: 5px; }
+html[data-studio] .rc-bar > :is(.wb-icon-button,.icon-button,.studio-icon-button) {
+  width:var(--rc-hit); min-width:var(--rc-hit); flex-basis:var(--rc-hit); padding:0;
+}
+html[data-studio] .rc-bar > :is(.rc-button,.wb-icon-button,.icon-button,.am-icon-button) svg {width:16px;height:16px}
+html[data-studio] .reference-app .rc-bar .search-field {gap:6px;padding-inline:9px}
+html[data-studio] .reference-app .rc-bar .search-field input {padding-block:0;height:100%}
+html[data-studio] .reference-app .rc-bar .search-field svg {width:16px;height:16px}
+/* Put the stroke on the native picker so its own tap target spans the row. */
+html[data-studio] .reference-app .rc-bar .sort-field {width:100%;border:0}
+html[data-studio] .rc-bar :is(.wb-input-icon,.am-search-input) {display:flex}
+html[data-studio] .rc-bar .rc-overflow :is(button,input,select) {min-height:max(34px,var(--rc-hit))}
+html[data-studio] .rc-bar > .rc-overflow-toggle {border-radius:6px}
+
+html[data-studio] .reference-app .rc-bar .sort-field select {
+  height:100%; min-height:var(--rc-hit); padding-block:0;
+  border:1px solid var(--rc-line); border-radius:inherit;
+}
 html[data-studio] .reference-app .rc-bar .primary-nav { flex: none; }
 html[data-studio] .reference-app .rc-bar .nav-item { flex: none; gap: 6px; padding-inline: 10px; }
 html[data-studio] .rc-bar .rc-overflow :is(#theme-shortcut,#asset-theme,#wb-theme) {
@@ -428,9 +446,8 @@ html[data-studio] .reference-app .primary-nav .nav-count { display: none; }
   html[data-studio] .studio-app .studio-viewport-footer { min-height: 0; padding-block: 2px; }
   html[data-studio] .studio-app .studio-viewport-panel { min-height: 0; }
   html[data-studio] .studio-app .viewport-stage { min-height: 96px; }
-  html[data-studio] .chat-app .message-composer { padding-block: 6px; }
+  html[data-studio] .chat-app .message-composer { padding-top: 6px; }
   html[data-studio] .chat-app .chat-messages { padding-block: 12px; }
-  html[data-studio] .chat-app .composer-footer #message-help { max-width: none; }
 }
 
 html[data-studio] .chat-app .conversation-header { min-height: 56px; padding-block: 5px; }
@@ -442,17 +459,15 @@ html[data-studio] .chat-app .conversation-title p { margin: 0; line-height: 1.5;
   html[data-studio] .studio-app .studio-viewport-footer { padding-block: 0; }
   html[data-studio] .studio-app .studio-viewport-toolbar { padding-block: 2px; }
   html[data-studio] .studio-app .studio-statusbar { min-height: 22px; padding-block: 1px; }
-  html[data-studio] .chat-app .composer-label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; }
-  html[data-studio] .chat-app .message-composer { padding-block: 3px; }
+  html[data-studio] .chat-app .message-composer { padding-top: 3px; }
 }
 
 /* The toolbar, list headings, and primary actions share the same outer edges. */
-html[data-studio] { --scene-gap:clamp(8px,1vw,14px) }
+html[data-studio] { --scene-gap:clamp(8px,.9vw,12px) }
 html[data-studio] :is(.reference-app .main-content,.workbench-app .wb-main,.asset-app .am-main) {
-  padding-block:clamp(8px,1.45dvh,16px);
+  padding-block:clamp(8px,1.1dvh,12px);
 }
 html[data-studio] :is(.reference-app,.workbench-app,.asset-app) .rc-bar {margin-bottom:var(--scene-gap)}
-html[data-studio] :is(.workbench-app,.asset-app,.reference-app) .rc-bar > :is(.rc-button,.nav-item) {padding-inline:12px}
 html[data-studio] .reference-app .photo-grid,html[data-studio] .asset-app .am-grid {gap:var(--scene-gap)}
 html[data-studio] .asset-app .am-card-body {padding:10px 11px}
 html[data-studio] .asset-app .am-card-filename {margin:3px 0 6px}
@@ -482,9 +497,36 @@ html[data-studio] .workbench-app .wb-stats > div {padding-block:8px}
 html[data-studio] .workbench-app .wb-stats strong {font-size:1.25rem}
 html[data-studio] .workbench-app :is(.wb-editor-layout,.wb-task-layout,.wb-file-layout) {gap:var(--scene-gap)}
 html[data-studio] .workbench-app .wb-notes-panel {padding:16px}
-html[data-studio] .workbench-app #draft-form {padding:var(--scene-gutter);gap:14px}
-html[data-studio] .workbench-app .wb-panel-title {padding:12px var(--scene-gutter)}
+html[data-studio] .workbench-app #draft-form {padding:clamp(12px,1vw,16px);gap:12px}
+html[data-studio] .workbench-app #draft-form .wb-field {gap:5px}
+html[data-studio] .workbench-app #draft-form :is(input,select,button),
+html[data-studio] .asset-app #asset-properties-form :is(.rc-input:not(textarea),button) {
+  min-height:var(--rc-field-height);padding-block:4px;border-radius:7px;
+}
+html[data-studio] .workbench-app .wb-panel-title {padding:10px clamp(12px,1vw,16px)}
 html[data-studio] .workbench-app .wb-article {padding:clamp(18px,2.2vw,38px)}
+html[data-studio] .workbench-app .wb-editor-panel {container:draft / inline-size}
+@container draft (min-width:470px) {
+  html[data-studio] #draft-form {grid-template-columns:minmax(0,1fr) minmax(9rem,27%)}
+  html[data-studio] #draft-form > :not(:has(#draft-title,#draft-category)) {grid-column:1/-1}
+}
+/* Only the editor determines the two-column height. A long preview scrolls
+   inside its own column, without pushing the form actions down the page. */
+@media (min-width:1101px) {
+  html[data-studio] .workbench-app[data-scene=editor] .wb-main {
+    display:grid;grid-template-columns:minmax(0,1fr);min-height:100dvh;
+  }
+  html[data-studio] #editor-scene:not([hidden]) {
+    display:grid;grid-template: auto auto 1fr / minmax(0,1fr);
+  }
+  html[data-studio] .workbench-app .wb-editor-layout {align-items:stretch}
+  html[data-studio] .workbench-app :is(.wb-editor-panel,.wb-preview-panel) {display:flex;flex-direction:column}
+  html[data-studio] .workbench-app #draft-form {width:100%;flex:1;grid-template-rows:auto auto 1fr auto}
+  html[data-studio] .workbench-app #draft-body {flex:1 0 auto;height:29dvh;min-height:210px}
+  html[data-studio] .workbench-app .wb-article {
+    flex:1;min-height:0;contain:size;overflow:auto;overflow-wrap:anywhere;
+  }
+}
 html[data-studio] .workbench-app .wb-progress-count {white-space:nowrap}
 @media (min-width:600px) {
   html[data-studio] .workbench-app .wb-stats > div {display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;min-height:46px}
@@ -498,8 +540,8 @@ html[data-studio] .workbench-app .wb-progress-count {white-space:nowrap}
   html[data-studio] .workbench-app .wb-task-actions {justify-content:flex-start;gap:6px}
   html[data-studio] .workbench-app .wb-action-heading {text-align:center}
   html[data-studio] .workbench-app .wb-list-heading .wb-action-heading {width:72px}
-  html[data-studio] .workbench-app :is(.wb-task-actions .rc-button,.wb-task-actions .wb-icon-button,.wb-file-row > .rc-button) {min-height:36px}
-  html[data-studio] .workbench-app .wb-task-actions .wb-icon-button {width:36px}
+  html[data-studio] .workbench-app :is(.wb-task-actions .rc-button,.wb-task-actions .wb-icon-button,.wb-file-row > .rc-button) {min-height:var(--rc-control);padding-block:3px;border-radius:6px}
+  html[data-studio] .workbench-app .wb-task-actions .wb-icon-button {width:var(--rc-control);height:var(--rc-control);min-width:var(--rc-control);padding:0}
   html[data-studio] .workbench-app :is(.wb-task-name,.wb-file-name) {gap:10px}
 }
 @media (max-width:900px) {

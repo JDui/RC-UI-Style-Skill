@@ -65,8 +65,8 @@
 .wb-search { width:min(380px,100%); margin-right:auto; }
 .wb-status-filter { width:150px; }
 .wb-input-icon { display:block; position:relative; }
-.wb-input-icon>.wb-icon { position:absolute; top:50%; transform:translateY(-50%); left:12px; width:16px; height:16px; color:var(--rc-muted); pointer-events:none; }
-.wb-input-icon input { padding-left:36px !important; }
+.wb-input-icon>.wb-icon { position:absolute; top:50%; transform:translateY(-50%); left:9px; width:16px; height:16px; color:var(--rc-muted); pointer-events:none; }
+.wb-input-icon input.rc-input { padding-left:31px; }
 .wb-check-target { display:inline-flex; justify-content:center; align-items:center; min-height:38px; width:34px; flex:0 0 34px; cursor:pointer; }
 .wb-list-heading,.wb-task-row { display:grid; grid-template-columns:34px minmax(200px,1fr) minmax(170px,.7fr) 144px; align-items:center; gap:12px; }
 .wb-list-heading { min-height:43px; padding:0 20px; background:var(--wb-subtle); border-top:1px solid var(--rc-line); border-bottom:1px solid var(--rc-line); color:var(--rc-muted); font-size:12px; }

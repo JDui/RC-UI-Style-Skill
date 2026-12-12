@@ -5,7 +5,7 @@
   <script src="studio-routes.js"></script>
   <script src="studio-embed.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RC UI · 效果实验室</title>
+  <title>RC UI · 动效实验室</title>
   <link rel="stylesheet" href="rc-ui.css">
   <link rel="stylesheet" href="rc-effects.css">
   <style>
@@ -13,12 +13,11 @@
     .lab { container: rc-lab / inline-size; max-width: 1200px; margin: 0 auto; padding: 36px 24px 28px; }
     .lab[data-compact="true"] { max-width: 438px; }
     .lab h1, .lab h2, .lab p { margin: 0; }
-    .lab h1 { font-size: clamp(24px, 3vw, 34px); letter-spacing: normal; line-height: 1.2; }
+    .lab h1 { font-size: 1.125rem; line-height: 1.4; margin-bottom: 12px; }
     .lab h2 { font-size: 17px; line-height: 1.4; }
     .lab a { color: var(--rc-accent); text-underline-offset: 3px; }
     .lab button, .lab select, .lab input { font: inherit; }
     .lab code { font-size: 12px; overflow-wrap: anywhere; }
-    .lab-header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 20px; margin-bottom: 24px; }
     .lab-settings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
     .lab-settings .rc-field { font-size: 12px; color: var(--rc-muted); }
     .lab-options { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 20px; border-top: 1px solid var(--rc-line); padding-top: 10px; }
@@ -80,12 +79,7 @@
 <body data-rc-pattern="auto" class="rc-ui rc-effects lab-page" data-theme="light" data-effect-profile="expressive" data-surface="glass" data-performance="normal" data-motion="system" data-atmosphere="off" data-transparency="standard" data-rc-manual-effects="true">
 <main class="lab rc-scene" id="lab">
   <div class="rc-atmosphere" aria-hidden="true"></div>
-  <header class="lab-header">
-    <div>
-      <h1>光学实验台</h1>
-    </div>
-    <button type="button" class="rc-button" data-rc-theme-toggle aria-pressed="false" disabled>深色模式</button>
-  </header>
+  <h1>动效实验室</h1>
   <noscript>JavaScript 未启用：所有内容与轮播条目仍可阅读，增强控件保持禁用。</noscript>
   <div class="optics-bench">
     <section class="rc-surface glass-demo" data-glass-specimen>
@@ -96,7 +90,13 @@
       </figure>
     </section>
     <section class="rc-surface lab-settings" aria-label="效果设置">
-    <h2 class="bench-heading">材质参数</h2>
+    <header class="bench-heading">
+      <h2>材质参数</h2>
+      <button type="button" class="rc-button" data-rc-theme-toggle aria-pressed="false" title="切换实验室深色模式" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M20.3 14.2A8.5 8.5 0 0 1 9.8 3.7a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+        深色模式
+      </button>
+    </header>
     <label class="rc-field">表现强度
       <select class="rc-input" id="profile" disabled>
         <option value="restrained">克制</option>

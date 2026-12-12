@@ -162,7 +162,7 @@
 }
 .control-panel.rc-bar > .range-control { flex: 1 1 0; gap: 0; align-content: center; height: 46px; }
 .control-panel.rc-bar > .weight-control { display: flex; align-items: center; }
-.control-panel.rc-bar :is(select,.reset-button) { min-height: var(--rc-hit); }
+.control-panel.rc-bar :is(select,.reset-button) { min-height: var(--rc-hit); padding-block: 2px; border-radius: 6px; }
 .control-panel.rc-bar .rc-overflow { padding: 15px; gap: 15px; }
 .control-panel.rc-bar .rc-overflow .range-control { gap: 0; }
 .control-panel.rc-bar .rc-overflow input { height: var(--rc-hit); }

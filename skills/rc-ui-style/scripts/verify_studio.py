@@ -442,6 +442,120 @@ def identity_and_focus(page):
     print("Surface tones, symbol identity, radial reveal, rapid reversal and fallbacks passed", flush=True)
 
 
+def compact_controls(page, touch):
+    """Compare the actual control faces and anchors after a layout change."""
+    height = 44 if touch else 28
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 2346, "height": 1265})
+    tasks = scene(page, "tasks")
+    expect(page.locator("#size-toggle")).to_have_css("height", f"{height}px")
+    assert page.evaluate("""() => {
+      const [overview, apps, tools] = [...document.querySelectorAll('.rail .tab-group')]
+        .map(el => el.getBoundingClientRect());
+      const rail = document.querySelector('.rail');
+      return overview.top < 70 && apps.top > overview.bottom &&
+        Math.abs((apps.top + tools.bottom)/2 - innerHeight*2/3) < 2 &&
+        tools.bottom < innerHeight && getComputedStyle(rail,'::after').backgroundImage === 'none';
+    }"""), "Desktop navigation drifted from the lower third"
+    assert tasks.evaluate("""height => {
+      const rects = ['pause-running','task-search','task-filter','wb-theme','start-waiting']
+        .map(id => document.getElementById(id).getBoundingClientRect());
+      const select = getComputedStyle(document.getElementById('task-filter'));
+      return rects.every((r,i) => r.height === height && r.top === rects[0].top &&
+        (!i || Math.abs(r.left - rects[i-1].right - 6) < 1)) &&
+        select.paddingLeft === '10px' && parseFloat(select.paddingRight) >= 27 &&
+        select.backgroundImage.includes('rc-chevron.svg') &&
+        select.backgroundPositionX.includes('10px');
+    }""", height), "Mismatched toolbar or unbalanced select"
+    for w, h in [(1280, 720), (890, 521), (320, 480), (1440, 900)]:
+        page.set_viewport_size({"width": w, "height": h})
+        settle(page)
+        expect(tasks.locator("#tasks-scene .rc-bar")).to_have_css("height", f"{height}px")
+        if h > 520:
+            assert page.evaluate("""() => {
+              const active = document.querySelector('.tab[aria-selected=true]').getBoundingClientRect();
+              const marker = document.querySelector('.nav-indicator').getBoundingClientRect();
+              return Math.abs(active.y - marker.y) < 1 && active.bottom <= innerHeight + 1;
+            }"""), (w, h)
+    editor = scene(page, "editor")
+    body = editor.locator("#draft-body")
+    text = body.input_value()
+    geometry = """() => ['#editor-form-panel','#editor-preview-panel','#restore-draft'].map(q => {
+        const r = document.querySelector(q).getBoundingClientRect();
+        return [r.top, r.bottom];
+    })"""
+    original = editor.evaluate(geometry)
+    assert original[0] == original[1], original
+    assert editor.locator("#draft-title").bounding_box()["y"] == editor.locator("#draft-category").bounding_box()["y"]
+    body.fill("这是一段较长的预览文字。\n\n" * 100)
+    settle(page)
+    assert editor.locator(".wb-article").evaluate("el => el.scrollHeight > el.clientHeight")
+    assert editor.evaluate(geometry) == original, "Preview expanded the page"
+    body.fill(text)
+    gallery = scene(page, "gallery")
+    expect(gallery.locator("#photo-sort")).to_have_css("height", f"{height}px")
+    page.emulate_media(forced_colors="active")
+    assert gallery.locator("#photo-sort").evaluate(
+        "el => getComputedStyle(el).appearance !== 'none' && getComputedStyle(el).backgroundImage === 'none'")
+    page.emulate_media(forced_colors="none")
+    scene(page, "font-comparison")
+    page.set_viewport_size({"width": 1200, "height": 521})
+    settle(page)
+    expect(page.locator("#tab-font-comparison")).to_be_in_viewport(ratio=0.99)
+    page.set_viewport_size({"width": 1440, "height": 900})
+    chat = scene(page, "chat")
+    message = chat.get_by_role("textbox", name="消息", exact=True)
+    expect(message).to_be_visible()
+    assert chat.evaluate("""() => {
+      const center = el => el.y + el.height/2;
+      const box = selector => document.querySelector(selector).getBoundingClientRect();
+      return box('.conversation-account').height === 52 &&
+        Math.abs(center(box('.account-avatar')) - center(box('#send-message'))) <= 1 &&
+        box('#message-input').top - box('#message-form').top <= 12;
+    }"""), "Unaligned chat footer or redundant composer label"
+    before = chat.locator("#message-form").bounding_box()
+    message.fill("确认收件时间")
+    message.press("Enter")
+    expect(chat.locator("#chat-send-status")).to_contain_text("本地消息")
+    assert chat.locator("#message-form").bounding_box() == before, "Send feedback moved the input"
+    lab = scene(page, "effects")
+    assert lab.evaluate("""height => {
+      const a = document.querySelector('.glass-header').getBoundingClientRect();
+      const b = document.querySelector('.bench-heading').getBoundingClientRect();
+      return a.top < 32 && a.height === height && b.height === height &&
+        Math.abs(a.top - b.top) < 1 && !document.querySelector('.lab-header');
+    }""", height), "Duplicate or uneven effects headings"
+    # Cross the sample-grid threshold in both directions. Only the glass
+    # stage can request additional height, never the thumbnails beside it.
+    assert lab.evaluate("""() => {
+      const stage = document.querySelector('.glass-stage');
+      const bench = document.querySelector('.optics-bench');
+      const samples = [...document.querySelectorAll('.samples button')];
+      const original = stage.style.minHeight;
+      const rows = new Set();
+      let last = null;
+      try {
+        for (const delta of [1,-1]) {
+          for (let i = 0; i <= 230; i++) {
+            stage.style.minHeight = (delta === 1 ? 180 + i : 410 - i) + 'px';
+            const h = bench.offsetHeight;
+            if (last !== null && Math.abs(h - last) > 1) return false;
+            if (samples.some(e => e.offsetHeight < 44)) return false;
+            rows.add(new Set(samples.map(e => e.offsetTop)).size);
+            last = h;
+          }
+        }
+        return rows.has(1) && rows.has(2);
+      } finally { stage.style.minHeight = original; }
+    }"""), "Sample grid changed bench height or shrank its touch targets"
+    theme = lab.locator(".bench-heading [data-rc-theme-toggle]")
+    theme.click()
+    expect(theme).to_have_attribute("aria-pressed", "true")
+    theme.click()
+    expect(theme).to_have_attribute("aria-pressed", "false")
+    print("Navigation anchor, toolbar metrics, editor columns, chat receipt and lab headings passed", flush=True)
+
+
 def matrix(page, sizes):
     keys = page.locator(".tab").evaluate_all("tabs => tabs.map(t => t.hash.slice(1))")
     for key in keys:
@@ -547,6 +661,7 @@ def main():
             matrix(page, [(320, 280), (390, 844), (812, 375), (900, 900), (1280, 720),
                           (2560, 1440), (3440, 1440)])
             identity_and_focus(page)
+            compact_controls(page, touch)
             assert not errors, errors
             page.close()
         browser.close()

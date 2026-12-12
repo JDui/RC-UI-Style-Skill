@@ -1,10 +1,10 @@
-# RC UI Style Skill · 2.8
+# RC UI Style Skill · 2.9
 
 RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一行。** 先省去重复信息，再把次要操作分组放进“更多”。放宽窗口，原控件和正在编辑的内容回到栏内。
 
 **[打开交互展示台][demo]**　·　[图标与浮窗][components]　·　[试用色散玻璃][effects]　·　[安装与使用](#安装与使用)　·　[设计规范][skill]
 
-<a href="https://jdui.github.io/RC-UI-Style-Skill/"><img src="skills/rc-ui-style/assets/screenshots/studio-overview.jpg" width="760" alt="RC UI Studio 2.8 的单行工具栏、山谷照片、铜色低多边形光环和场景索引"></a>
+<a href="https://jdui.github.io/RC-UI-Style-Skill/"><img src="skills/rc-ui-style/assets/screenshots/studio-overview.jpg" width="760" alt="RC UI Studio 2.9 的单行工具栏、山谷照片、铜色低多边形光环和场景索引"></a>
 
 ## 逛展示台
 
@@ -20,7 +20,28 @@ RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一�
 | [3D 视窗][viewport] | 旋转相机、选择对象，调整窗口比例后继续操作。 |
 | [Liquid Glass 3.0 · 扫掠高光][effects] | 选择第二张底图「波段」，把色散从 0 拖到 100。点按玻璃观察波纹，再暂停、对照原图、返回玻璃，检查光带的位置。[查看扫光动图][sweep-recording] |
 
-每个表面只选一种底纹。浅色优先点阵，暗色优先网格。波段只出现在留白足够的标题区域，几何碎片只出现在侧栏底部。工具栏的几何图形按钮可关闭装饰，浏览器记住选择。
+每个表面最多选一种底纹。浅色优先点阵，暗色优先网格。侧栏和抬头留素，波段只在实验室的折射样本中出现。工具栏的几何图形按钮可关闭装饰，浏览器记住选择。
+
+<details>
+<summary>查看 2.9 的控件、聊天、实验室和侧栏截图</summary>
+
+**[任务队列](https://jdui.github.io/RC-UI-Style-Skill/#tasks)**　使用鼠标时，工具栏控件统一为 28px 高，间隔 6px。下拉文字与箭头各距边框 10px。触控保留 44px 高的操作区。
+
+![任务队列工具栏](skills/rc-ui-style/assets/screenshots/compact-tasks.png)
+
+**[会话消息][chat]**　输入框从内容起点开始。账户头像、操作提示、计数和发送按钮共用一条水平中心线。
+
+![会话底部对齐](skills/rc-ui-style/assets/screenshots/compact-chat.png)
+
+**[动效实验室][effects]**　首行直接对齐折射玻璃与材质参数。主题开关位于参数栏中，背景样本使用剩余高度。
+
+![实验室首行](skills/rc-ui-style/assets/screenshots/compact-effects.jpg)
+
+**[内容编辑](https://jdui.github.io/RC-UI-Style-Skill/#editor)**　场景总览靠近品牌。空间足够时，两组常用入口的共同中心落在窗口下三分线。缩短窗口时，先收掉空隙，再允许侧栏滚动。双栏编辑区上下对齐，预览独立滚动。
+
+![编辑器与侧栏分组](skills/rc-ui-style/assets/screenshots/compact-editor.png)
+
+</details>
 
 打开右上角「自适应」或图库大图，观察背景从浮窗中心向远角虚化。按 Esc 返回。减少动效模式直接呈现终态，低性能模式用静态遮罩。
 
@@ -64,7 +85,7 @@ python skills/rc-ui-style/scripts/verify_studio.py --benchmark
 python skills/rc-ui-style/scripts/verify_references.py --output verification-local.json
 ```
 
-[展示台测试][studio-test]覆盖按像素双向缩放、焦点与选区、草稿旋转、加载与反向切换、连续换图、原图往返、双向扫光的位置连续性、边缘色散与波纹采样预算、底纹互斥、图标一致性、浮窗首帧与快速反向，以及鼠标和触控模拟下的场景尺寸抽查。独立页面沿用[原有矩阵和操作验证][reference]。浏览器测试不能代替目标系统字体、触屏、输入法与 GPU 实测。
+[展示台测试][studio-test]覆盖按像素双向缩放、焦点与选区、草稿旋转、加载与反向切换、连续换图、原图往返、双向扫光的位置连续性、边缘色散与波纹采样预算、抬头等高、选择框内缩、侧栏位置、发送前后输入区几何、底纹互斥、图标一致性、浮窗首帧与快速反向，以及鼠标和触控模拟下的场景尺寸抽查。独立页面沿用[原有矩阵和操作验证][reference]。浏览器测试不能代替目标系统字体、触屏、输入法与 GPU 实测。
 
 `--benchmark` 单独测量同一张森林照片上移动 580 × 226 像素玻璃的绘制成本。每种 DPR 预热 15 次、采样 100 次，输出画布实际尺寸、单次调用中位数和 P95。比较不同版本时，用同一台设备、同一浏览器和 `--url` 指向各自的展示台根目录。该数据不含页面合成，不能推算整页帧率。
 

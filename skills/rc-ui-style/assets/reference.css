@@ -86,8 +86,7 @@
 .reference-app .search-field input { min-width: 0; width: 100%; padding: 8px 0; border: 0; background: transparent; color: var(--rc-text); font-size: 13px; outline: none; }
 .reference-app .search-field input::placeholder { color: var(--rc-muted); opacity: 1; }
 .reference-app .sort-field, .reference-app .select-control { display: flex; align-items: center; position: relative; border: 1px solid var(--rc-line); border-radius: 10px; background: var(--surface); }
-.reference-app .sort-field select, .reference-app .select-control select { appearance: none; width: 100%; min-height: 37px; padding: 8px 35px 8px 13px; border: 0; border-radius: 10px; background: transparent; color: var(--rc-text); cursor: pointer; font-size: 13px; }
-.reference-app .sort-field .icon, .reference-app .select-control .icon { position: absolute; pointer-events: none; right: 11px; width: 14px; height: 14px; }
+.reference-app .sort-field select, .reference-app .select-control select { width: 100%; min-height: 37px; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--rc-text); cursor: pointer; font-size: 13px; }
 .reference-app option { background: var(--surface); color: var(--rc-text); }
 .reference-app .photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 20px; row-gap: 24px; }
 .reference-app .photo-card { min-width: 0; }
@@ -236,8 +235,7 @@
   .reference-app .search-field { height: 44px; flex: 1; padding: 0 10px; gap: 7px; }
   .reference-app .search-field input { font-size: 13px; }
   .reference-app .sort-field { width: 120px; flex-shrink: 0; }
-  .reference-app .sort-field select { min-height: 42px; padding-left: 10px; padding-right: 28px; font-size: 13px; }
-  .reference-app .sort-field .icon { right: 8px; }
+  .reference-app .sort-field select { min-height: 42px; font-size: 13px; }
   .reference-app .photo-grid, .reference-app[data-density="compact"] .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; row-gap: 16px; }
   .reference-app[data-density="compact"] .photo-grid { column-gap: 8px; row-gap: 10px; }
   .reference-app .photo-open { border-radius: 12px; }

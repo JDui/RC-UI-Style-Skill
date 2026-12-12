@@ -67,9 +67,8 @@
           <div id="chat-threads" class="chat-threads"></div>
         </div>
         <form id="message-form" class="message-composer rc-liquid-glass" data-rc-sweep>
-          <div class="composer-label"><label for="message-input">消息</label></div>
-          <textarea id="message-input" rows="2" maxlength="2000" placeholder="输入消息" aria-describedby="message-help chat-send-status"></textarea>
-          <div class="composer-footer"><p id="message-help">Enter 发送，Shift + Enter 换行</p><span id="message-length" class="message-length">0 / 2000</span><button id="send-message" class="rc-button rc-button--primary" type="submit" disabled><svg class="chat-icon" aria-hidden="true"><use href="#chat-icon-send"/></svg>发送</button></div>
+          <textarea id="message-input" aria-label="消息" rows="2" maxlength="2000" placeholder="输入消息" aria-describedby="message-help"></textarea>
+          <div class="composer-footer"><p id="message-help"><span>Enter 发送</span> <span>Shift + Enter 换行</span></p><span id="message-length" class="message-length">0 / 2000</span><button id="send-message" class="rc-button rc-button--primary" type="submit" disabled><svg class="chat-icon" aria-hidden="true"><use href="#chat-icon-send"/></svg>发送</button></div>
           <p id="chat-send-status" class="chat-send-status" role="status" aria-live="polite"></p>
         </form>
       </main>
