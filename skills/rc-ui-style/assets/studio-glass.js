@@ -3,36 +3,88 @@
 (() => {
   'use strict';
 
-  const sources = new WeakMap();
+  const mipDepth = [0, 1, 1, 2, 3];
   const zoom = 1.075;
   const maxSlope = .94;
   const arcHeight = 1 - Math.sqrt(1 - maxSlope * maxSlope);
   const specularLobe = Float32Array.from({ length: 513 }, (_, i) => Math.pow(i / 512, 38));
 
-  function readPhoto(image, frost) {
-    const url = image.currentSrc || image.src;
-    const cached = sources.get(image);
-    if (cached && cached.url === url && cached.frost === frost) return cached;
-    const scratch = document.createElement('canvas');
-    // Build one low-pass image per source and frost setting. Both the bevel and
-    // the center use the same texels, so the two passes meet without a seam.
-    const limit = [1600, 800, 480, 300, 180][frost];
-    const scale = Math.min(1, limit / Math.max(image.naturalWidth, image.naturalHeight));
-    scratch.width = Math.max(1, Math.round(image.naturalWidth * scale));
-    scratch.height = Math.max(1, Math.round(image.naturalHeight * scale));
-    const ctx = scratch.getContext('2d', { alpha: false, willReadFrequently: true });
-    const photo = { url, frost, scratch, width: scratch.width, height: scratch.height, pixels: null };
+  // Filter two byte channels in parallel in separate 16-bit lanes. The peak
+  // sum is 16 * 255, so neither the sum nor rounding carries into the next lane.
+  const mask = 0x00ff00ff;
+  // Separable binomial kernels: [1 2 1]/4 or [1 4 6 4 1]/16.
+  function gaussian(a, b, c, d, e, light) {
+    const middle = (b & mask) + (d & mask);
+    if (light) return ((middle + 2*(c & mask) + 0x00020002) >>> 2) & mask;
+    return (((a & mask) + 4*middle + 6*(c & mask) + (e & mask) + 0x00080008) >>> 4) & mask;
+  }
+
+  // Clamp the taps at both ends of each line, including single-pixel axes.
+  function blurLines(src, dst, length, lines, step, stride, light) {
+    for (let line = 0; line < lines; line++) {
+      const start = line * stride, end = start + (length - 1) * step;
+      for (let i = start; i <= end; i += step) {
+        const a = src[Math.max(start, i - 2*step)], b = src[Math.max(start, i - step)];
+        const d = src[Math.min(end, i + step)], e = src[Math.min(end, i + 2*step)];
+        const c = src[i];
+        const lo = gaussian(a, b, c, d, e, light);
+        const hi = gaussian(a >>> 8, b >>> 8, c >>> 8, d >>> 8, e >>> 8, light);
+        dst[i] = lo | (hi << 8);
+      }
+    }
+  }
+
+  function rasterize(source, width, height) {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(source, 0, 0, width, height);
+    return ctx;
+  }
+
+  function photoSource(image, url) {
+    const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
+    const width = Math.max(1, Math.round(image.naturalWidth * scale));
+    const height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const base = scale === 1 ? image : rasterize(image, width, height)?.canvas;
+    return { image, url, levels: [{ bitmap: base, width, height }] };
+  }
+
+  // Build only the missing mip levels. Never blur the pyramid in place:
+  // changing the order of frost settings must not change the resulting photo.
+  function readPhoto(source, frost) {
+    const { levels } = source;
+    const depth = mipDepth[frost];
+    while (levels.length <= depth) {
+      const prev = levels[levels.length - 1];
+      const width = Math.ceil(prev.width / 2), height = Math.ceil(prev.height / 2);
+      const bitmap = prev.bitmap && rasterize(prev.bitmap, width, height)?.canvas;
+      levels.push({ bitmap, width, height });
+    }
+    const { bitmap, width, height } = levels[depth];
+    const ctx = bitmap && rasterize(bitmap, width, height);
+    const photo = { frost, width, height, scratch: ctx?.canvas, pixels: null };
     if (ctx) {
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(image, 0, 0, scratch.width, scratch.height);
       try {
-        photo.pixels = ctx.getImageData(0, 0, scratch.width, scratch.height).data;
+        const frame = ctx.getImageData(0, 0, width, height);
+        const pixels = frame.data;
+        if (frost) {
+          const rgba = new Uint32Array(pixels.buffer, pixels.byteOffset, width * height);
+          const temp = new Uint32Array(rgba.length);
+          blurLines(rgba, temp, width, height, 1, width, frost === 1);
+          blurLines(temp, rgba, height, width, width, 1, frost === 1);
+          // The native center, refracting rim and moving waves share texels.
+          ctx.putImageData(frame, 0, 0);
+        }
+        photo.pixels = pixels;
       } catch (error) {
         if (error.name !== 'SecurityError') throw error;
         // An external image still supports the native magnified crop below.
       }
     }
-    sources.set(image, photo);
     return photo;
   }
 
@@ -76,7 +128,8 @@
           // Bake the fixed key light into two coefficients once per shape.
           const grazing = 1 - nz;
           const half = Math.max(0, tilt * (-.336 * nx - .383 * ny) + .861 * nz);
-          const specular = specularLobe[Math.min(512, Math.round(half * 512))];
+          const lobe = Math.min(512, half * 512), k = Math.min(511, lobe | 0);
+          const specular = specularLobe[k] + (specularLobe[k+1] - specularLobe[k]) * (lobe - k);
           const reflect = Math.min(.8, .6 * specular * Math.min(1, grazing * 9) + .9 * grazing * grazing);
           light[2 * i] = (1 - reflect) * (1 - grazing * .12);
           light[2 * i + 1] = 255 * reflect;
@@ -93,29 +146,31 @@
   }
 
   function channel(photo, x, y, c) {
-    const u = Math.max(0, Math.min(photo.width - 1, x));
-    const v = Math.max(0, Math.min(photo.height - 1, y));
+    const { pixels, width, height } = photo;
+    const u = Math.max(0, Math.min(width - 1, x));
+    const v = Math.max(0, Math.min(height - 1, y));
     const ix = u | 0, iy = v | 0;
-    const a = (iy * photo.width + ix) * 4 + c;
-    const b = ix + 1 < photo.width ? a + 4 : a;
-    const stride = iy + 1 < photo.height ? photo.width * 4 : 0;
+    const a = (iy * width + ix) * 4 + c, b = iy + 1 < height ? a + width * 4 : a;
+    const step = ix + 1 < width ? 4 : 0;
     const fx = u - ix, fy = v - iy;
-    const upper = photo.pixels[a] * (1 - fx) + photo.pixels[b] * fx;
-    const lower = photo.pixels[a + stride] * (1 - fx) + photo.pixels[b + stride] * fx;
-    return upper + (lower - upper) * fy;
+    const top = pixels[a] + (pixels[a+step] - pixels[a]) * fx;
+    const bottom = pixels[b] + (pixels[b+step] - pixels[b]) * fx;
+    return top + (bottom - top) * fy;
   }
 
   function sampleRim(ctx, patch, photo, centerX, centerY, photoWidth, photoHeight, dispersion) {
     const { coords, light, data } = patch;
     const sx = photo.width / photoWidth, sy = photo.height / photoHeight;
+    const dest = data.data;
+    const ox = centerX * sx - .5, oy = centerY * sy - .5;
+    const spreadX = dispersion * sx, spreadY = dispersion * sy;
     for (let i = 0; i < coords.length; i+=4) {
-      const u = (centerX + coords[i]) * sx - .5;
-      const v = (centerY + coords[i+1]) * sy - .5;
-      const dx = coords[i+2] * dispersion * sx, dy = coords[i+3] * dispersion * sy;
+      const u = ox + coords[i] * sx, v = oy + coords[i+1] * sy;
+      const dx = coords[i+2] * spreadX, dy = coords[i+3] * spreadY;
       const t = light[i/2], r = light[i/2+1];
-      data.data[i] = channel(photo,u+dx,v+dy,0)*t + r;
-      data.data[i+1] = channel(photo,u,v,1)*t + r;
-      data.data[i+2] = channel(photo,u-dx,v-dy,2)*t + r;
+      dest[i] = channel(photo,u+dx,v+dy,0)*t + r;
+      dest[i+1] = channel(photo,u,v,1)*t + r;
+      dest[i+2] = channel(photo,u-dx,v-dy,2)*t + r;
     }
     ctx.putImageData(data, patch.x0, patch.y0);
   }
@@ -123,7 +178,7 @@
   function create(canvas) {
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return null;
-    let shape = '', crop = '', previousImage, sample;
+    let shape = '', crop = '', source, previousImage, sample;
     // Specular motion lives on the clipped rim; the optical texture stays put.
     const rim = document.createElement('span');
     rim.className = 'rc-glass-rim';
@@ -144,12 +199,10 @@
       if (!image.naturalWidth || !image.naturalHeight || width < 2 || height < 2 || !fieldWidth || !fieldHeight) return false;
       if (lightX != null || lightY != null) illuminate(lightX, lightY);
       const grain = Math.max(0, Math.min(4, Math.round(frost) || 0));
-      // Do not rasterize a diffuse layer at text resolution. Keep controls native.
-      // Keep narrow navigation strips at full CSS resolution. A tall frosted
-      // lens can downsample its diffuse layer while the outline stays vector.
-      const density = Math.max([1.5, 1, .8, .75, .72][grain], Math.min(1, 96/height));
-      const dpr = Math.min(window.devicePixelRatio || 1, density, Math.sqrt(360000 / (width * height)));
-      const cols = Math.round(width * dpr), rows = Math.round(height * dpr);
+      // Filter the photograph, not the bevel. The output grid and normal map
+      // stay fixed when switching frost, including on high-DPI screens.
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(360000 / (width * height)));
+      const cols = Math.max(1, Math.round(width * dpr)), rows = Math.max(1, Math.round(height * dpr));
       const r = Math.max(0, Math.min(radius, width / 2, height / 2));
       const key = [cols, rows, width, height, r].join('/');
       if (shape !== key) {
@@ -159,7 +212,17 @@
         shape = key;
         crop = '';
       }
-      const photo = readPhoto(image, grain);
+      const url = image.currentSrc || image.src;
+      if (source?.image !== image || source.url !== url) {
+        source = photoSource(image, url);
+      }
+      // Only keep the last two settings for back-and-forth comparisons.
+      if (source.current?.frost !== grain) {
+        const next = source.last?.frost === grain ? source.last : readPhoto(source, grain);
+        source.last = source.current;
+        source.current = next;
+      }
+      const photo = source.current;
       const nextCrop = [fieldWidth, fieldHeight, left, top, dispersion].join('/');
       if (photo === previousImage && crop === nextCrop) return true;
       const scale = Math.max(fieldWidth / image.naturalWidth, fieldHeight / image.naturalHeight);
@@ -181,7 +244,7 @@
     function release() {
       shape = crop = '';
       patches = [];
-      previousImage = sample = null;
+      source = previousImage = sample = null;
       canvas.width = canvas.height = 1;
       illuminate();
     }

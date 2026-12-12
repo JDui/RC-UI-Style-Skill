@@ -4,7 +4,7 @@
 
 本页对应 RC UI Style 2.9。使用[分级收纳](../index.html#components)、[基线与单位](../index.html#typography)和[微磨砂折射](../index.html#effects)检查正在运行的范例。外壳提供场景视口预设、自定义尺寸与宽高互换。独立页面保留自己的导航，展示台通过[场景接入](../assets/studio-bars.js)合并重复工具。
 
-运行 `python scripts/verify_studio.py` 复验展示台（依赖 Python Playwright 与 Chromium，可用 `--browser` 指定）。脚本在本地临时端口启动页面，也可用 `--url` 指向已经部署的同源站点。覆盖冷加载、连续反向切换、工具栏逐像素双向变化、下拉箭头间距、侧栏上下留白比例、悬浮输入栏与末条消息的间距、实验室标题、输入选区、草稿旋转、连续换图、原图对照、扫光双向恢复、色散与波纹预算、纹样与实际底色、收藏图标同源、首开与中途反向、低性能模式及两种输入下的尺寸抽样。实际布局规则见[单行抬头与分级收纳](adaptive-header.md)。
+运行 `python scripts/verify_studio.py` 复验展示台（依赖 Python Playwright 与 Chromium，可用 `--browser` 指定）。脚本在本地临时端口启动页面，也可用 `--url` 指向已经部署的同源站点。覆盖冷加载、连续反向切换、工具栏逐像素双向变化、下拉箭头间距、侧栏上对齐与分组间距、悬浮输入栏与末条消息的间距、实验室标题、输入选区、草稿旋转、连续换图、磨砂斜线与缓存复用、原图对照、扫光双向恢复、色散与波纹预算、纹样与实际底色、收藏图标同源、首开与中途反向、低性能模式及两种输入下的尺寸抽样。实际布局规则见[单行抬头与分级收纳](adaptive-header.md)。
 
 下方 2.3 的截图、捕获清单和 312 例结果保留为历史证据，不能用于证明 2.9 的字体、玻璃材质或动画已通过视觉验证。修改参考图必须先改源码，再重新截图。3D 视窗由实际渲染器绘制，不使用静态图片冒充运行画布。
 
@@ -85,7 +85,7 @@ Win11、2560×1440 显示器、系统与浏览器 100% 是支持 Windows 的项�
 
 ## 参考截图
 
-当前展示台可对照[紧凑会话列表](../assets/screenshots/compact-chat-list.png)、[桌面悬浮输入栏](../assets/screenshots/compact-chat.png)、[手机附件与草稿](../assets/screenshots/compact-chat-files.png)和[侧栏的上下留白](../assets/screenshots/compact-editor.png)。
+当前展示台可对照[紧凑会话列表](../assets/screenshots/compact-chat-list.png)、[桌面悬浮输入栏](../assets/screenshots/compact-chat.png)、[手机附件与草稿](../assets/screenshots/compact-chat-files.png)、[侧栏的分组间距](../assets/screenshots/compact-editor.png)和[磨砂斜线对照](liquid-glass-3.md#磨砂预滤波与倒角精度)。
 
 以下为 **2.3 历史截图**，均为原始视口 PNG，DPR 1；没有装饰机框、重绘文字或后期界面拼接。截图 DPR 与验证矩阵中的高 DPR 条件分别记录；2.4 字体与排版变更需要新的对应证据。
 

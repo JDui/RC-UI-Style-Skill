@@ -35,20 +35,15 @@ svg.ui-icon {width:1.12em;height:1.12em;display:block;flex:none;stroke:currentCo
 .brand b {font-weight:480}
 .tabs {flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--faint) transparent;isolation:isolate;position:relative;padding:10px}
 .tab-group {display:flex;flex-direction:column;gap:2px}
-/* Keep the overview next to the brand. Divide only the remaining height
-   above and below the working groups, including the 2px / 8px minimum gaps.
-   When the spacers reach zero, the navigation scrolls. */
+/* Flow from the brand down. Only the space after the last group grows. */
 .rail .tabs {
   --row:max(var(--rc-control),clamp(28px,4.2dvh,38px));
-  display:flex;flex-direction:column;padding-block:8px;
+  display:flex;flex-direction:column;gap:12px;padding-block:8px;
 }
 .rail .tab-group {flex:none}
-.rail .tab-group:has(#tab-overview) {order:-1;margin-bottom:2px}
-.rail .tabs::before {content:"";flex:1 0 0}
-.rail .tabs::after {content:"";flex:4 0 0}
 .rail .tab {min-height:var(--row)}
-.rail .group-title {padding-block:clamp(6px,1.4dvh,14px) 4px}
-.rail .tab-group:has(#tab-overview) .tab {font-weight:600}
+.rail .group-title {padding-block:0;margin-bottom:4px}
+.rail #tab-overview {font-weight:600}
 .group-title {font-size:.75rem;color:var(--muted);padding:clamp(10px,2vh,20px) 10px 5px;font-weight:540;letter-spacing:.04em}
 .tab {display:flex;position:relative;align-items:center;flex-shrink:0;gap:10px;min-height:max(var(--hit),min(4.25dvh,40px));padding:5px 11px;font-size:.875rem;border-radius:8px;text-align:left;white-space:nowrap;color:color-mix(in srgb,var(--ink) 62%,var(--muted));line-height:1.35;z-index:1}
 .tab svg {font-size:.97rem}
@@ -144,9 +139,8 @@ svg.ui-icon {width:1.12em;height:1.12em;display:block;flex:none;stroke:currentCo
   html[data-compact=true] .app {grid-template-columns:58px minmax(0,1fr)}
   html[data-compact=true] :is(.brand span,.tab span,.group-title) {display:none}
   html[data-compact=true] :is(.brand,.tab) {justify-content:center;padding-inline:0}
-  html[data-compact=true] .tabs {padding:8px 6px}
+  html[data-compact=true] .tabs {padding:8px 6px;gap:6px}
   html[data-compact=true] .tab-group+.tab-group {border-top:1px solid var(--faint);padding-top:6px}
-  html[data-compact=true] .tab-group+.tab-group+.tab-group {margin-top:6px}
 }
 
 .overview {container:overview / size;overflow:auto;overscroll-behavior:contain;scrollbar-color:#c4c3b9 var(--paper);scrollbar-width:thin}

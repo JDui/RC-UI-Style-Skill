@@ -209,9 +209,69 @@ def return_paths(page):
     print("Gallery origin, chat list, task and asset filters, history focus passed", flush=True)
 
 
+def frost_quality(frame):
+    """Measure subpixel deviation of a diagonal at its half-intensity crossing."""
+    results = frame.evaluate("""async () => {
+      const pattern = document.createElement('canvas');
+      pattern.width = 1200;
+      pattern.height = 600;
+      const ctx = pattern.getContext('2d');
+      ctx.fillRect(0,0,1200,600);
+      ctx.fillStyle = 'white';
+      ctx.beginPath();
+      ctx.moveTo(0,78);
+      ctx.lineTo(1200,522);
+      ctx.lineTo(1200,600);
+      ctx.lineTo(0,600);
+      ctx.fill();
+      const img = new Image();
+      img.src = pattern.toDataURL();
+      await img.decode();
+      const canvas = document.createElement('canvas'), lens = RCPhotoGlass.create(canvas);
+      const box = {width:600, height:300, fieldWidth:1200, fieldHeight:600, left:300, top:150, radius:32};
+      const measurements = [];
+      for (const frost of [0,1,2,3,4]) {
+        lens.draw(img, {...box, frost});
+        const {width, height} = canvas;
+        const pixels = canvas.getContext('2d').getImageData(0,0,width,height).data;
+        let sum = 0, squares = 0, count = 0, peak = 0;
+        // Measure the center only. A constant subpixel translation is not aliasing.
+        for (let x = Math.ceil(.16*width); x < .84*width; x++) {
+          const red = y => pixels[4*(width*y+x)];
+          let y = 1;
+          while (y < height && red(y) < 127.5) y++;
+          if (y === height) throw Error('Missing diagonal');
+          const step = red(y) - red(y-1);
+          const crossing = y - .5 + (127.5 - red(y-1)) / step;
+          const error = (crossing/height - .5)*300 - ((x+.5)/width - .5)*600*.37;
+          sum += error;
+          squares += error*error;
+          peak = Math.max(peak, step);
+          count++;
+        }
+        measurements.push({width, height, peak, rms:Math.sqrt(squares/count - (sum/count)**2)});
+      }
+      const photo = lens.sample().photo;
+      lens.draw(img, {...box, frost:4, left:308});
+      if (lens.sample().photo !== photo) throw Error('Drag rebuilt filtered photo');
+      lens.draw(img, {...box, frost:3});
+      lens.draw(img, {...box, frost:4});
+      if (lens.sample().photo !== photo) throw Error('A/B comparison lost cached photo');
+      lens.release();
+      if (lens.sample() || canvas.width !== 1) throw Error('Lens did not release');
+      return measurements;
+    }""")
+    sizes = {(row["width"], row["height"]) for row in results}
+    assert len(sizes) == 1 and results[0]["width"] >= 600, results
+    assert results[0]["peak"] > 120 and results[2]["rms"] < .09 and results[4]["rms"] < .3, results
+    assert all(a["peak"] > b["peak"] for a, b in zip(results, results[1:])), results
+    print("Frost 0–4 diagonal deviation in CSS px", [round(row["rms"], 4) for row in results], flush=True)
+
+
 def optics(page):
     frame = scene(page, "effects")
     frame.wait_for_function("() => document.querySelector('.glass-pane canvas')?.width > 1")
+    frost_quality(frame)
     frame.evaluate("""() => {
       const proto = CanvasRenderingContext2D.prototype;
       const put = proto.putImageData;
@@ -315,20 +375,30 @@ def spectrum(page):
     assert shift < .5, shift
     phase.press("Home")
     gain = frame.locator("#glass-dispersion")
-    gain.press("Home")
-    settle(page)
     pane = frame.locator("#glass-pane")
+    # The middle of the left rim can fall entirely in one flat stripe.
+    # Sample both bevels across the color transitions, excluding the corners.
     pixels = """pane => {
       const c = pane.querySelector('canvas:not(.rc-caustics)');
       const ctx = c.getContext('2d');
-      const sample = x => Array.from(ctx.getImageData(x, c.height/2-16, 14, 32).data);
-      return [sample(2),sample(c.width/2)];
+      const strip = x => Array.from(ctx.getImageData(x, .2*c.height, 14, .6*c.height).data);
+      return [strip(2), strip(c.width-16), strip(c.width/2)];
     }"""
-    flat, center = pane.evaluate(pixels)
-    gain.press("End")
-    settle(page)
-    split, after = pane.evaluate(pixels)
-    assert center == after and sum(abs(x-y) for x,y in zip(flat,split)) > 200
+    for frost in (4, 2, 0):
+        frame.locator("#glass-frost").evaluate("""(el, value) => {
+          el.value = value;
+          el.dispatchEvent(new Event('input'));
+        }""", frost)
+        gain.press("Home")
+        settle(page)
+        left, right, center = pane.evaluate(pixels)
+        gain.press("End")
+        settle(page)
+        split_left, split_right, after = pane.evaluate(pixels)
+        assert center == after, frost
+        for flat, split in ((left, split_left), (right, split_right)):
+            assert flat[1::4] == split[1::4], "Green channel moved with dispersion"
+            assert sum(abs(x-y) for x,y in zip(flat, split)) > len(flat) // 4, frost
     pane.evaluate("""el => {
       for (let i=0; i<3; i++) el.click();
       for (const wave of el.querySelectorAll('.rc-ripple-wave')) {
@@ -470,18 +540,26 @@ def compact_controls(page, touch):
     page.set_viewport_size({"width": 2346, "height": 1265})
     tasks = scene(page, "tasks")
     expect(page.locator("#size-toggle")).to_have_css("height", f"{height}px")
-    for w, h in [(2560, 1440), (1440, 900), (890, 900), (2346, 1265)]:
+    for w, h in [(2560, 1440), (1440, 900), (890, 900), (890, 1440), (2346, 1265)]:
         page.set_viewport_size({"width": w, "height": h})
         settle(page)
-        upper, lower = page.evaluate("""() => {
-          const [overview, apps, tools] = [...document.querySelectorAll('.rail .tab-group')]
-            .map(el => el.getBoundingClientRect());
+        assert page.evaluate("""() => {
+          const box = el => el.getBoundingClientRect();
           const rail = document.querySelector('.rail');
-          if (overview.top >= 70 || getComputedStyle(rail,'::after').backgroundImage !== 'none')
-            throw Error('Overview or rail decoration changed');
-          return [apps.top - overview.bottom, rail.getBoundingClientRect().bottom - tools.bottom];
-        }""")
-        assert upper > 0 and abs(4 * upper - lower) < 1, (w, h, upper, lower)
+          const [overview, apps, tools] = rail.querySelectorAll('.tab-group');
+          const icons = document.documentElement.dataset.compact === 'true';
+          const spacing = (previous, group) => {
+            const first = group.querySelector('.tab');
+            const title = group.querySelector('.group-title');
+            return box(group).top - box(previous).bottom === (icons ? 6 : 12) &&
+              (icons ? box(first).top - box(group).top === 7 :
+                box(first).top - box(title).bottom === 6 && box(title).top === box(group).top) &&
+              box(first.nextElementSibling).top - box(first).bottom === 2;
+          };
+          return box(overview).top - box(rail.querySelector('.brand')).bottom === 8 &&
+            spacing(overview, apps) && spacing(apps, tools) &&
+            getComputedStyle(rail,'::after').backgroundImage === 'none';
+        }"""), ("Sidebar alignment or group spacing changed", w, h)
     assert tasks.evaluate("""height => {
       const rects = ['pause-running','task-search','task-filter','wb-theme','start-waiting']
         .map(id => document.getElementById(id).getBoundingClientRect());

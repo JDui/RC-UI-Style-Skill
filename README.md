@@ -39,11 +39,17 @@ RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一�
 
 ![深色手机界面中的图片缩略图、文件和发送按钮](skills/rc-ui-style/assets/screenshots/compact-chat-files.png)
 
-**[动效实验室][effects]**　首行直接对齐折射玻璃与材质参数。主题开关位于参数栏中，背景样本使用剩余高度。
+**[动效实验室][effects]**　首行对齐折射玻璃与材质参数。试试「波段」底图，依次切换磨砂 0、2、4 档，观察斜线、弧线与倒角。
 
 ![实验室首行](skills/rc-ui-style/assets/screenshots/compact-effects.jpg)
 
-**[内容编辑](https://jdui.github.io/RC-UI-Style-Skill/#editor)**　场景总览靠近品牌。扣除总览和两组导航的高度后，剩余留白上方占 1/5，下方占 4/5。缩短窗口时先收留白，再允许侧栏滚动。双栏编辑区上下对齐，预览独立滚动。
+同一视口下的 2 档磨砂。照片按需生成 mipmap，再做横向、纵向两次快速高斯近似。拖动、扫光和波纹共用滤好的像素，倒角绘制精度独立于磨砂强度。[采样规则][glass] · [渲染代码][lens]
+
+| 旧版单次缩图 | 逐级缩图与快速高斯 |
+| --- | --- |
+| ![旧版波段斜线的台阶](skills/rc-ui-style/assets/screenshots/frost-before.png) | ![预滤波后的波段斜线与倒角](skills/rc-ui-style/assets/screenshots/frost-mipmap.png) |
+
+**[内容编辑](https://jdui.github.io/RC-UI-Style-Skill/#editor)**　侧栏从品牌下方向下排列。组内间隔 2px，组间留 12px，余量留在末项下方。短窗可以单独滚动侧栏。双栏编辑区上下对齐，预览独立滚动。
 
 ![编辑器与侧栏分组](skills/rc-ui-style/assets/screenshots/compact-editor.png)
 
@@ -92,7 +98,7 @@ python skills/rc-ui-style/scripts/verify_studio.py --benchmark
 python skills/rc-ui-style/scripts/verify_references.py --output verification-local.json
 ```
 
-[展示台测试][studio-test]覆盖按像素双向缩放、焦点与选区、草稿旋转、加载与反向切换、连续换图、原图往返、双向扫光的位置连续性、边缘色散与波纹采样预算、抬头等高、选择框内缩、侧栏剩余留白比例、会话行高与未读标记、悬浮输入栏与末条消息的间距、底纹互斥、图标一致性、浮窗首帧与快速反向，以及鼠标和触控模拟下的场景尺寸抽查。独立页面沿用[原有矩阵和操作验证][reference]。浏览器测试不能代替目标系统字体、触屏、输入法与 GPU 实测。
+[展示台测试][studio-test]覆盖按像素双向缩放、焦点与选区、草稿旋转、加载与反向切换、连续换图、原图往返、双向扫光的位置连续性、磨砂斜线误差与缓存复用、两侧色散与波纹采样预算、抬头等高、选择框内缩、侧栏上对齐与分组间距、会话行高与未读标记、悬浮输入栏与末条消息的间距、底纹互斥、图标一致性、浮窗首帧与快速反向，以及鼠标和触控模拟下的场景尺寸抽查。独立页面沿用[原有矩阵和操作验证][reference]。浏览器测试不能代替目标系统字体、触屏、输入法与 GPU 实测。
 
 `--benchmark` 单独测量同一张森林照片上移动 580 × 226 像素玻璃的绘制成本。每种 DPR 预热 15 次、采样 100 次，输出画布实际尺寸、单次调用中位数和 P95。比较不同版本时，用同一台设备、同一浏览器和 `--url` 指向各自的展示台根目录。该数据不含页面合成，不能推算整页帧率。
 
