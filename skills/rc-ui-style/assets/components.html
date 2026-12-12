@@ -28,14 +28,24 @@
   <script src="studio-labs.js" defer></script>
   <link rel="stylesheet" href="rc-bar.css">
   <script src="rc-bar.js" defer></script>
+  <link rel="stylesheet" href="rc-identity.css">
+  <link rel="stylesheet" href="rc-focus.css">
+  <script src="rc-focus.js" defer></script>
+  <script src="rc-symbols.js" defer></script>
+  <script src="studio-symbols.js" defer></script>
 </head>
-<body class="rc-ui rc-effects" data-theme="light" data-effect-profile="expressive" data-performance="normal" data-transparency="standard" data-motion="system">
+<body data-rc-pattern="auto" class="rc-ui rc-effects" data-theme="light" data-effect-profile="expressive" data-performance="normal" data-transparency="standard" data-motion="system">
 <main class="demo-wrap rc-stack">
   <header class="demo-toolbar">
     <h1 class="rc-bar-title" data-rc-reserve="6">组件预览</h1>
     <label class="rc-label" data-rc-priority="1"><input id="performance" type="checkbox">低性能模式</label>
     <button class="rc-button" id="theme" type="button" aria-pressed="false">深色模式</button>
   </header>
+  <section class="rc-card symbol-strip" aria-labelledby="symbol-title">
+    <h2 id="symbol-title">图标与底纹</h2>
+    <div id="symbol-actions" role="group" aria-label="切换图标状态"></div>
+    <button class="rc-button" type="button" id="symbol-open" aria-haspopup="dialog" aria-controls="symbol-dialog">预览浮窗</button>
+  </section>
   <section class="rc-panel rc-stack component-assets">
     <div class="measure-row">
       <h2>分级收纳</h2>
@@ -100,6 +110,18 @@
     </figure>
   </section>
 </main>
+<dialog id="symbol-dialog" aria-labelledby="symbol-heading">
+  <header>
+    <h2 id="symbol-heading">图标与底纹</h2>
+    <button id="symbol-close" type="button" aria-label="关闭浮窗" autofocus><svg data-symbol="close"></svg></button>
+  </header>
+  <div class="symbol-pair">
+    <figure data-rc-tone="light" data-rc-pattern="auto"><svg data-symbol="favorite"></svg><figcaption>浅色 · 点阵</figcaption></figure>
+    <figure data-rc-tone="dark" data-rc-pattern="auto"><svg data-symbol="favorite"></svg><figcaption>暗色 · 网格</figcaption></figure>
+  </div>
+  <div id="symbol-options" role="group" aria-label="选择图标"></div>
+  <p role="status" id="symbol-caption"></p>
+</dialog>
 <script>
 (() => {
   const root = document.body;

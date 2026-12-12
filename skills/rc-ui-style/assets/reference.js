@@ -95,6 +95,13 @@
     image.closest('.photo-card').querySelector('.photo-dimensions').textContent = dimensions.get(id);
   }
 
+  function syncFavorite(button, photo) {
+    const saved = favorites.has(photo.id);
+    button.setAttribute('aria-pressed', String(saved));
+    button.setAttribute('aria-label', (saved ? '取消收藏 ' : '收藏 ') + photo.name);
+    button.title = saved ? '取消收藏' : '添加收藏';
+  }
+
   function renderGallery() {
     const currentFocus = document.activeElement;
     const focusedId = currentFocus?.closest?.('.photo-card')?.dataset.id;
@@ -157,10 +164,10 @@
       const favorite = document.createElement('button');
       favorite.type = 'button';
       favorite.className = 'icon-button favorite-button';
-      favorite.setAttribute('aria-pressed', String(favorites.has(photo.id)));
-      favorite.setAttribute('aria-label', `${favorites.has(photo.id) ? '取消收藏' : '收藏'} ${photo.name}`);
-      favorite.title = favorites.has(photo.id) ? '取消收藏' : '添加收藏';
-      favorite.innerHTML = icon('star');
+      syncFavorite(favorite, photo);
+      const star = window.RCSymbols.create('favorite');
+      star.classList.add('icon');
+      favorite.append(star);
       favorite.addEventListener('click', () => toggleFavorite(photo.id));
       caption.append(copy, favorite);
       card.append(open, caption);
@@ -184,8 +191,15 @@
   function toggleFavorite(id) {
     const adding = !favorites.has(id);
     adding ? favorites.add(id) : favorites.delete(id);
-    renderGallery();
-    if (activePhotoId === id) updateDetailFavorite();
+    const button = document.querySelector('[data-id="' + id + '"] .favorite-button');
+    if (collection === 'favorites') renderGallery();
+    else {
+      $('#favorite-count').textContent = String(favorites.size);
+      if (button) syncFavorite(button, photos.find(photo => photo.id === id));
+    }
+    const detail = activePhotoId === id && $('#photo-dialog').open;
+    if (detail) updateDetailFavorite();
+    window.RCSymbols.pulse(detail ? $('#detail-favorite') : button);
     announce(adding ? '已添加收藏，仅本次打开有效' : '已取消收藏');
   }
 

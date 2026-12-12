@@ -613,24 +613,88 @@ html[data-studio] .type-shell .specimen-header { padding: 12px clamp(14px,1.7vw,
   .lab .samples {margin-block:4px}
 }
 @media (forced-colors:none) and (prefers-contrast:no-preference) {
-  html[data-print=on] body:is(.lab-page,:has(.demo-wrap),.typography-app,.font-proof):not([data-performance=low]) {
-    --mesh:color-mix(in srgb,currentColor 5%,transparent);
-    background-image:linear-gradient(90deg,var(--mesh) 1px,transparent 1px),linear-gradient(var(--mesh) 1px,transparent 1px);
-    background-size:26px 26px;
-  }
+  html[data-print=on] .lab-page .lab-header {background-color:var(--rc-bg)}
   html[data-print=on] .lab-page:not([data-performance=low]) .lab-header::after {
-    content:"";min-width:0;flex:1;height:36px;
+    content:"";min-width:0;flex:1;align-self:stretch;
     background:url(studio-band.svg) center / auto 100% no-repeat;
-    mask-image:linear-gradient(90deg,transparent,#000 30% 70%,transparent);
+    mask:linear-gradient(90deg,transparent,#000 22% 78%,transparent) center / min(100%,226px) 100% no-repeat;
   }
   html[data-print=on] .lab-header button {order:1}
-  html[data-print=on] .lab-page .rc-atmosphere {background:url(studio-band.svg) 85% 42% / 65% auto no-repeat}
-  html[data-print=on] .lab-page[data-atmosphere=on][data-effect-profile=showcase] .rc-atmosphere {opacity:.6}
-  html[data-print=on] .lab #tiles [data-rc-tilt] {
-    background-image:radial-gradient(color-mix(in srgb,var(--rc-accent) 19%,transparent) 1px,transparent 1.3px);
-    background-size:7px 7px;background-clip:padding-box;
+  html[data-print=on] .lab-page[data-atmosphere=on][data-effect-profile=showcase] {
+    --rc-texture:none;
   }
 }
 @container rc-lab (max-width:380px) {
   html[data-print=on] .lab .lab-header::after {display:none}
+}
+
+/* One example surface per tone. Symbols stay independent of the background. */
+.rc-ui .demo-wrap .symbol-strip {
+  grid-column:1/-1;container:symbols / inline-size;
+  display:flex;align-items:center;gap:12px;padding:6px 10px 6px 16px;
+}
+.symbol-strip h2, #symbol-dialog h2 {font-size:1rem;line-height:1.5;font-weight:620;margin:0;white-space:nowrap}
+#symbol-actions {display:flex;align-items:center;gap:4px}
+#symbol-open {margin-left:auto;flex:none;white-space:nowrap}
+#symbol-dialog {
+  width:min(460px,100vw - 24px);max-width:none;max-height:calc(100dvh - 24px);
+  box-sizing:border-box;overflow:auto;overscroll-behavior:contain;
+  background:var(--rc-solid);color:var(--rc-text);
+  border:1px solid var(--rc-line);border-radius:16px;
+  padding:0 16px 14px;box-shadow:0 18px 62px -18px #0d171e55;
+}
+#symbol-dialog header {display:flex;justify-content:space-between;align-items:center;min-height:52px}
+#symbol-dialog button, #symbol-actions button {
+  font:inherit;font-size:.8125rem;border:0;color:inherit;background:transparent;
+  border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  cursor:pointer;min-height:36px;padding:0 10px;
+}
+#symbol-dialog button:hover, #symbol-actions button:hover {background:var(--rc-bg)}
+#symbol-dialog #symbol-close {min-width:36px;margin-right:-6px}
+#symbol-dialog button:focus-visible,#symbol-actions button:focus-visible {outline:2px solid var(--rc-accent);outline-offset:1px}
+#symbol-dialog [aria-pressed=true], #symbol-actions [aria-pressed=true] {
+  background:var(--rc-accent-soft);color:var(--rc-accent);
+}
+#symbol-actions [aria-pressed=true] .rc-symbol {fill:currentColor}
+#symbol-options {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-block:12px}
+#symbol-options button {padding-inline:2px;gap:4px;white-space:nowrap}
+#symbol-dialog button .rc-symbol,#symbol-actions button .rc-symbol {width:18px;height:18px}
+#symbol-caption {margin:0;border-top:1px solid var(--rc-line);padding-top:12px;color:var(--rc-muted);font-size:.8125rem}
+.symbol-pair {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.symbol-pair figure {
+  position:relative;display:grid;place-items:center;margin:0;
+  min-height:clamp(100px,19dvh,166px);border-radius:9px;
+  background-color:#f3eee4;color:#9e3820;border:1px solid #88674720;
+}
+.symbol-pair [data-rc-tone=dark] {background-color:#20272e;color:#ffb38f}
+.symbol-pair .rc-symbol {width:clamp(38px,7.25dvh,60px);height:auto;stroke-width:1.4;margin-bottom:16px}
+.symbol-pair figcaption {position:absolute;bottom:8px;left:10px;font-size:.75rem;letter-spacing:.03em}
+html[data-print=off] .symbol-pair figcaption,body[data-performance=low] .symbol-pair figcaption {display:none}
+@container symbols (max-width:540px) {
+  #symbol-actions button span {display:none}
+  #symbol-actions button {width:36px;padding:0}
+}
+@container symbols (max-width:415px) {
+  .symbol-strip h2 {position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+  #symbol-actions {gap:0}
+  #symbol-open {font-size:.8125rem;padding-inline:7px}
+}
+@media (pointer:coarse) {
+  #symbol-dialog button, #symbol-actions button, #symbol-open {min-height:44px;min-width:44px}
+}
+@media (max-width:390px) {
+  .rc-ui .demo-wrap .symbol-strip {padding-inline:4px;gap:4px}
+  #symbol-dialog {padding-inline:12px}
+  #symbol-options button {flex-direction:column;gap:3px;min-height:54px}
+}
+@media (max-height:440px) {
+  #symbol-dialog header {min-height:44px}
+  .symbol-pair figure {min-height:70px}
+  .symbol-pair figcaption {bottom:2px}
+  #symbol-options {margin-block:6px}
+  #symbol-caption {padding-top:6px}
+}
+@media (forced-colors:active),(prefers-contrast:more) {
+  .symbol-pair figcaption {display:none}
+  #symbol-dialog button[aria-pressed=true], #symbol-actions [aria-pressed=true] {outline:2px solid Highlight}
 }

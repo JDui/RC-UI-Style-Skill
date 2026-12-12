@@ -17,6 +17,9 @@
   <link rel="stylesheet" href="rc-bar.css">
   <script src="rc-bar.js" defer></script>
   <script src="studio-bars.js" defer></script>
+  <link rel="stylesheet" href="rc-identity.css">
+  <link rel="stylesheet" href="rc-focus.css">
+  <script src="rc-focus.js" defer></script>
 </head>
 <body class="rc-ui rc-effects asset-app" data-theme="light" data-effect-profile="restrained" data-performance="normal" data-transparency="standard" data-motion="system">
   <script>
@@ -48,7 +51,7 @@
       <div class="am-brand"><span class="am-mark" aria-hidden="true">RC</span><div><strong>资产管理</strong></div><button id="asset-theme" class="am-icon-button" type="button" aria-label="切换为深色"><svg class="am-icon" aria-hidden="true"><use href="#am-moon"/></svg></button></div>
       <details id="asset-directory" class="am-directory" open>
         <summary id="asset-directory-toggle"><svg class="am-icon" aria-hidden="true"><use href="#am-folder"/></svg><span id="asset-directory-label">全部资产</span><svg class="am-icon am-down" aria-hidden="true"><use href="#am-chevron"/></svg></summary>
-        <div class="am-directory-body"><nav aria-label="资产分类">
+        <div class="am-directory-body" data-rc-flyout><nav aria-label="资产分类">
           <button type="button" data-asset-folder="all" aria-current="page"><svg class="am-icon" aria-hidden="true"><use href="#am-grid"/></svg><span>全部资产</span><span data-folder-count="all">9</span></button>
           <button type="button" data-asset-folder="model"><svg class="am-icon" aria-hidden="true"><use href="#am-cube"/></svg><span>模型</span><span data-folder-count="model">3</span></button>
           <button type="button" data-asset-folder="material"><svg class="am-icon" aria-hidden="true"><use href="#am-material"/></svg><span>材质</span><span data-folder-count="material">3</span></button>
@@ -61,7 +64,7 @@
     <div class="am-workspace">
       <header class="am-topbar rc-liquid-glass" data-rc-sweep><div class="am-breadcrumb"><span>室内场景</span><svg class="am-icon" aria-hidden="true"><use href="#am-chevron"/></svg><span id="asset-breadcrumb">全部资产</span></div></header>
       <div class="am-main-layout">
-        <main id="asset-main" class="am-main" tabindex="-1">
+        <main id="asset-main" class="am-main" data-rc-pattern="auto" tabindex="-1">
           <div class="am-page-heading"><div><h1 id="asset-page-title" tabindex="-1">全部资产</h1><p id="asset-result-count" aria-live="polite">9 个资产</p></div><button id="asset-export" class="rc-button rc-button--primary" type="button" disabled aria-describedby="asset-export-help"><svg class="am-icon" aria-hidden="true"><use href="#am-download"/></svg>导出所选清单</button></div>
           <p id="asset-export-help" class="am-export-help">仅导出所选资产的属性。</p>
           <div class="am-toolbar rc-liquid-glass"><label class="am-field am-search"><span>搜索资产</span><span class="am-search-input"><svg class="am-icon" aria-hidden="true"><use href="#am-search"/></svg><input id="asset-search" class="rc-input" type="search" placeholder="名称或标签" autocomplete="off" spellcheck="false"></span></label><label class="am-field"><span>审核状态</span><select id="asset-status-filter" class="rc-input"><option value="all">全部状态</option><option value="review">待检查</option><option value="approved">已通过</option><option value="changes">需调整</option></select></label><label class="am-field"><span>排序</span><select id="asset-sort" class="rc-input"><option value="default">默认顺序</option><option value="name">按名称排序</option><option value="size">按大小排序</option></select></label></div>

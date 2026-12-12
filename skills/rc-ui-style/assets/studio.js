@@ -156,6 +156,9 @@
       card.href = '#'+scene.id;
       const illustration = art[scene.id] ?? '<span class="mini-sheet"><i></i><i></i><i></i></span>';
       card.innerHTML = '<div class="card-art art-'+scene.id+'" aria-hidden="true">'+illustration+'</div><div class="card-caption"><strong>'+scene.label+'</strong>'+icon('enter')+'</div>';
+      if (!['gallery','effects'].includes(scene.id)) {
+        card.firstElementChild.dataset.rcTone = scene.id === 'viewport3d' ? 'dark' : 'light';
+      }
       index.append(card);
     });
     if (animate && motionOn()) {

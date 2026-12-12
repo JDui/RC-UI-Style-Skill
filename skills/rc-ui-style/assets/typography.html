@@ -16,8 +16,11 @@
   <script src="rc-effects.js" defer></script>
   <script src="rc-effects-boot.js" defer></script>
   <link rel="stylesheet" href="studio-labs.css">
+  <link rel="stylesheet" href="rc-identity.css">
+  <link rel="stylesheet" href="rc-focus.css">
+  <script src="rc-focus.js" defer></script>
 </head>
-<body class="rc-ui rc-effects rc-type typography-app" data-theme="light" data-effect-profile="restrained" data-performance="normal" data-transparency="standard" data-motion="system">
+<body data-rc-pattern="auto" class="rc-ui rc-effects rc-type typography-app" data-theme="light" data-effect-profile="restrained" data-performance="normal" data-transparency="standard" data-motion="system">
   <script>
     (() => {
       const requested = new URLSearchParams(location.search).get('theme');

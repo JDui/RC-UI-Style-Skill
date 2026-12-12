@@ -17,6 +17,9 @@
   <link rel="stylesheet" href="rc-bar.css">
   <script src="rc-bar.js" defer></script>
   <script src="studio-bars.js" defer></script>
+  <link rel="stylesheet" href="rc-identity.css">
+  <link rel="stylesheet" href="rc-focus.css">
+  <script src="rc-focus.js" defer></script>
 </head>
 <body class="rc-ui rc-effects workbench-app" data-theme="light" data-scene="tasks" data-editor-pane="edit" data-effect-profile="restrained" data-performance="normal" data-transparency="standard" data-motion="system">
   <script>
@@ -48,7 +51,7 @@
     <symbol id="wb-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
   </svg>
   <a class="wb-skip" href="#wb-main">跳到主要内容</a>
-  <div class="wb-shell">
+  <div class="wb-shell" data-rc-pattern="auto">
     <aside class="wb-sidebar" aria-label="工作台导航">
       <div class="wb-brand"><span class="wb-brand-mark" aria-hidden="true">RC</span><div><strong>工作台</strong></div><button id="wb-theme" class="wb-icon-button" type="button" aria-label="切换为深色"><svg class="wb-icon" aria-hidden="true"><use href="#wb-moon"/></svg></button></div>
       <p class="wb-nav-label">工作区</p>

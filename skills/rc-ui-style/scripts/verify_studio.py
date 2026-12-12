@@ -342,6 +342,106 @@ def spectrum(page):
     print("Glass geometry, bidirectional resumption, RGB rim, ripple budget and pattern toggle passed", flush=True)
 
 
+def identity_and_focus(page):
+    page.set_viewport_size({"width": 1280, "height": 800})
+    page.emulate_media(reduced_motion="no-preference")
+    scene(page, "overview")
+    field = page.locator(".rc-focus-field")
+    texture = """el => {
+        const s = getComputedStyle(el).backgroundImage;
+        return [(s.match(/radial-gradient/g)||[]).length,(s.match(/linear-gradient/g)||[]).length];
+    }"""
+    paper = page.locator(".overview")
+    assert paper.evaluate(texture) == [1, 0]
+    page.locator("#shell-theme").click()
+    assert paper.evaluate(texture) == [0, 2]
+    top = page.locator("#scene-index").evaluate("el => el.offsetTop")
+    page.locator("#pattern-toggle").click()
+    assert paper.evaluate(texture) == [0, 0]
+    assert top == page.locator("#scene-index").evaluate("el => el.offsetTop")
+    page.locator("#pattern-toggle").click()
+    page.locator("#shell-theme").click()
+    # Sample the actual CSS transitions, independent of the host frame rate.
+    page.locator("#size-toggle").focus()
+    progress = page.evaluate("""async () => {
+      document.getElementById('size-toggle').click();
+      await Promise.resolve();
+      const field = document.querySelector('.rc-focus-field');
+      const d = document.getElementById('size-picker');
+      const box = d.getBoundingClientRect();
+      const travel = field.getAnimations().find(a => a.transitionProperty === '--rc-reach');
+      const entry = d.getAnimations().find(a => a.transitionProperty === 'opacity');
+      if (!travel || !entry) throw new Error('Missing first-open transition');
+      const at = t => {
+        travel.pause();
+        travel.currentTime = travel.effect.getTiming().duration*t;
+        return Number(getComputedStyle(field).getPropertyValue('--rc-reach'));
+      };
+      const samples = [at(0),at(.25),at(.6),at(1)];
+      travel.play();
+      return [parseFloat(field.style.getPropertyValue('--rc-x'))-box.x-box.width/2,
+        parseFloat(field.style.getPropertyValue('--rc-y'))-box.y-box.height/2, ...samples];
+    }""")
+    x, y, start, quarter, later, end = progress
+    assert max(abs(x), abs(y)) < 1 and start == 0 and .35 < quarter < later < end == 1, progress
+    # Close, reopen before the old exit finishes, and verify its cleanup cannot
+    # hide the new field. Native Escape must still restore the original focus.
+    page.evaluate("""async () => {
+      const d = document.getElementById('size-picker');
+      d.close();
+      await new Promise(requestAnimationFrame);
+      document.getElementById('size-toggle').click();
+    }""")
+    page.wait_for_timeout(425)
+    expect(field).to_have_css("opacity", "1")
+    page.keyboard.press("Escape")
+    expect(field).to_be_hidden()
+    expect(page.locator("#size-toggle")).to_be_focused()
+
+    frame = scene(page, "components")
+    local = frame.locator(".rc-focus-field")
+    frame.locator("#symbol-open").click()
+    expect(local).to_have_css("opacity", "1")
+    expect(field).to_have_css("opacity", "1")
+    assert field.evaluate("el => getComputedStyle(el).clipPath.startsWith('polygon')")
+    assert frame.locator("[data-rc-tone=light]").evaluate(texture) == [1, 0]
+    assert frame.locator("[data-rc-tone=dark]").evaluate(texture) == [0, 2]
+    for key in ["favorite", "like", "pin", "bookmark", "filter", "share", "download", "more"]:
+        frame.locator(f"#symbol-options [data-key={key}]").click()
+        expect(frame.locator(f"figure [data-symbol={key}] path")).to_have_count(2)
+    page.keyboard.press("Escape")
+    expect(frame.locator("#symbol-open")).to_be_focused()
+    expect(local).to_be_hidden()
+    expect(field).to_be_hidden()
+    frame.locator("#performance").check()
+    frame.locator("#symbol-open").click()
+    expect(local).to_have_css("backdrop-filter", "none")
+    expect(local).to_have_attribute("data-static", "")
+    page.keyboard.press("Escape")
+    frame.locator("#performance").uncheck()
+
+    page.emulate_media(reduced_motion="reduce")
+    gallery = scene(page, "gallery")
+    star = gallery.locator(".favorite-button").first
+    svg = star.locator("svg")
+    expect(svg).to_have_attribute("data-symbol", "favorite")
+    shape = svg.locator("path").get_attribute("d")
+    assert gallery.locator('[data-symbol="favorite"] path').evaluate_all(
+        "paths => paths.length >= 4 && paths.every(p=>p.getAttribute('d')===paths[0].getAttribute('d'))")
+    assert shape != frame.locator('[data-symbol="like"] path').first.get_attribute("d")
+    node = star.element_handle()
+    initial = star.get_attribute("aria-pressed")
+    star.click()
+    assert node.evaluate('e=>e.isConnected') and star.get_attribute("aria-pressed") != initial
+    star.click()
+    expect(star).to_have_attribute("aria-pressed", initial)
+    gallery.locator(".photo-open").first.click()
+    expect(gallery.locator(".rc-focus-field")).to_have_attribute("data-static", "")
+    page.keyboard.press("Escape")
+    expect(field).to_be_hidden()
+    print("Surface tones, symbol identity, radial reveal, rapid reversal and fallbacks passed", flush=True)
+
+
 def matrix(page, sizes):
     keys = page.locator(".tab").evaluate_all("tabs => tabs.map(t => t.hash.slice(1))")
     for key in keys:
@@ -355,7 +455,7 @@ def matrix(page, sizes):
               for (const doc of [document, frame?.contentDocument].filter(Boolean)) {
                 const root = doc.documentElement;
                 if (root.scrollWidth > root.clientWidth+1) errors.push('root overflow');
-                for (const bar of doc.querySelectorAll('.rc-bar,.conversation-header,.studio-viewport-footer,.index-head,.lab-toolbar,.proof-header')) {
+                for (const bar of doc.querySelectorAll('.rc-bar,.conversation-header,.studio-viewport-footer,.index-head,.lab-toolbar,.proof-header,.symbol-strip')) {
                   if (!bar.clientWidth) continue;
                   if (bar.scrollWidth > bar.clientWidth+1 || bar.scrollHeight > bar.clientHeight+1)
                     errors.push('clipped ' + (bar.id || bar.className));
@@ -446,6 +546,7 @@ def main():
             return_paths(page)
             matrix(page, [(320, 280), (390, 844), (812, 375), (900, 900), (1280, 720),
                           (2560, 1440), (3440, 1440)])
+            identity_and_focus(page)
             assert not errors, errors
             page.close()
         browser.close()

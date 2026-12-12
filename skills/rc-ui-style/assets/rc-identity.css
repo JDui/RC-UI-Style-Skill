@@ -1,0 +1,35 @@
+/* The nearest surface owns its tone. Assign a single motif to a surface,
+   never to its contents. A local tone overrides the theme of the window. */
+:root, [data-theme="light"]:not([data-rc-tone]), [data-rc-tone="light"] {
+  --rc-motif: dots;
+  --rc-texture: radial-gradient(circle, rgb(62 54 47 / 13%) .85px, transparent 1.1px);
+  --rc-pitch: 15px;
+}
+[data-theme="dark"]:not([data-rc-tone]), [data-rc-tone="dark"] {
+  --rc-motif: grid;
+  --rc-rule: rgb(199 217 232 / 6%);
+  --rc-texture: linear-gradient(90deg,var(--rc-rule) 1px,transparent 1px),
+                linear-gradient(var(--rc-rule) 1px,transparent 1px);
+  --rc-pitch: 25px;
+}
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+  html:not([data-print="off"]) [data-rc-pattern="auto"]:not([data-performance="low"], [data-performance="low"] *) {
+    background-image: var(--rc-texture);
+    background-size: var(--rc-pitch) var(--rc-pitch);
+    background-position: center;
+  }
+}
+
+.rc-symbol {
+  display:inline-block; flex:none; width:1.15em; height:1.15em;
+  fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round;
+  vertical-align:middle; pointer-events:none;
+}
+:is([aria-pressed="true"],[aria-current="page"]) .rc-symbol[data-symbol="favorite"],
+.reference-app :is(.favorite-button,#detail-favorite)[aria-pressed="true"] .icon,
+.reference-app [data-route="favorites"][aria-current="page"] .icon {
+  fill:currentColor;
+}
+@media (forced-colors:active) {
+  [aria-pressed="true"] .rc-symbol {color:Highlight}
+}

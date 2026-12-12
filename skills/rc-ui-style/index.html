@@ -18,6 +18,9 @@
   <script src="assets/studio-viewport.js" defer></script>
   <script src="assets/studio.js" defer></script>
   <script src="assets/studio-optics.js" defer></script>
+  <link rel="stylesheet" href="assets/rc-identity.css">
+  <link rel="stylesheet" href="assets/rc-focus.css">
+  <script src="assets/rc-focus.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#studio-main">跳到展示内容</a>
@@ -47,7 +50,7 @@
       </header>
       <main id="studio-main" tabindex="-1">
         <div id="viewport">
-        <section id="panel-overview" class="overview pane" hidden role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+        <section id="panel-overview" class="overview pane" data-rc-pattern="auto" hidden role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
           <div class="overview-inner">
             <div class="features">
               <article class="feature photo-feature rc-effects" data-rc-sweep-root>

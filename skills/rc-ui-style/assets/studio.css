@@ -94,7 +94,7 @@ svg.ui-icon {width:1.12em;height:1.12em;display:block;flex:none;stroke:currentCo
 .picker p {margin:10px 2px 0}
 #studio-main,#viewport,.pane {min-width:0;min-height:0;position:relative}
 #studio-main {overflow:clip;outline:0}
-#studio-main.preview {background:radial-gradient(var(--faint) .8px,transparent 1px) center / 14px 14px var(--rail)}
+#studio-main.preview {background:var(--rail)}
 #viewport,.pane {height:100%;width:100%;isolation:isolate;background:var(--paper)}
 .preview #viewport {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(var(--fit));box-shadow:0 0 0 1px var(--faint),0 4px 20px #12161020;overflow:clip}
 .pane {position:absolute;inset:0}
@@ -186,13 +186,13 @@ h1,h2,p {margin:0}
 .photo-control button:hover,.spin:hover {background:#ffffff28}
 .photo-control output {font-size:.76rem;white-space:nowrap;min-width:54px;text-align:center;font-variant-numeric:tabular-nums}
 .optic-feature {background:radial-gradient(ellipse at 57% 44%,#40322b,#26251f 55%,#1b1c19)}
-.optic-stage {background-image:radial-gradient(#d7ceba20 .8px,transparent 1px);background-size:16px 16px}
+
 #optic {width:100%;height:100%;display:block}
 .spin {border:1px solid #ffffff49;border-radius:50%;color:#f8eddb;width:var(--hit);height:var(--hit)}
 .optic-feature .feature-foot {pointer-events:none;background:linear-gradient(transparent,#191a17ca);padding-top:12px}
 .optic-feature .feature-foot a {pointer-events:auto}
 .collection {margin-top:clamp(16px,2.9cqh,32px)}
-.index-head {margin-bottom:12px}
+.index-head {margin-bottom:12px;min-height:42px}
 .index-title {display:flex;align-items:center;gap:10px}
 .index-head h2 {font-size:clamp(1.125rem,1.48cqw,1.45rem);font-weight:650}
 .index-title>span {font-size:.76rem;color:var(--muted);border:1px solid var(--faint);border-radius:5px;padding:0 5px}
@@ -208,7 +208,7 @@ h1,h2,p {margin:0}
 .scene-card:hover .card-caption svg {transform:translate(1px,-1px);color:var(--accent)}
 .card-caption strong {font-size:.9rem;font-weight:550}
 .art-gallery {background:#375c5d url(reference-media/02-coast.jpg) center 55% / cover;color:white}
-.art-viewport3d {background-color:#29363c;color:#f2f6f2;background-image:linear-gradient(30deg,#9bb7b52b 1px,transparent 1px),linear-gradient(150deg,#9bb7b52b 1px,transparent 1px);background-size:17px 28px}
+.art-viewport3d {background-color:#29363c;color:#f2f6f2}
 .facet {width:68px;height:68px;filter:drop-shadow(0 4px 5px #0003);transition:transform .52s var(--ease)}
 .scene-card:hover .facet {transform:rotate(-12deg) scale(1.075)}
 .art-chat {color:#3c3446;background:#d9cfde}
@@ -359,41 +359,35 @@ html[data-studio-motion=off] *,html[data-studio-motion=off] *:before,html[data-s
   .chrome.rc-bar {padding-left:max(8px, var(--gutter) - 5px)}
 }
 @media (forced-colors:none) and (prefers-contrast:no-preference) {
-  html[data-print=on] .overview {
-    --rule:color-mix(in srgb,var(--muted) 8%,transparent);
-    background-image:linear-gradient(90deg,var(--rule) 1px,transparent 1px),linear-gradient(var(--rule) 1px,transparent 1px);
-    background-size:26px 26px;
+  html[data-print=on] #studio-main.preview {
+    background-image:var(--rc-texture);background-size:var(--rc-pitch) var(--rc-pitch);
   }
   html[data-print=on] .rail {position:relative;isolation:isolate}
   html[data-print=on] .rail::after {
-    content:"";position:absolute;inset:auto 0 0;height:clamp(0px,100dvh - 765px,262px);
-    background:url(studio-print.svg) 35% 48% / cover no-repeat;
-    mask-image:linear-gradient(transparent,black 42%);opacity:.62;z-index:-1;
+    content:"";position:absolute;inset:auto 0 0;height:clamp(0px,100dvh - 674px,262px);
+    background:url(studio-facets.svg) center bottom / 100% auto no-repeat;
+    mask-image:linear-gradient(transparent,black 28%);opacity:.62;z-index:-1;
   }
   html[data-print=on] .optic-stage {
-    background-image:url(studio-orbit.svg),radial-gradient(#f6edd533 .9px,transparent 1px);
-    background-size:100% 100%,16px 16px;background-position:center;
-    background-repeat:no-repeat,repeat;
+    background:url(studio-orbit.svg) center / 100% 100% no-repeat;
   }
   html[data-print=on] .optic-feature {background:radial-gradient(ellipse at 51% 47%,#543c33,#20252b 65%,#171a20)}
   html[data-print=on] .spin {background:#17202691}
   html[data-print=on] .spin:hover {background:#664837}
+  html[data-print=on] .index-head {background-color:var(--paper)}
   html[data-print=on] .index-head::after {
     content:"";flex:1;height:42px;background:url(studio-band.svg) center / auto 100% no-repeat;
-    mask-image:linear-gradient(90deg,transparent,#000 24% 76%,transparent);
+    mask:linear-gradient(90deg,transparent,#000 22% 78%,transparent) center / min(100%,264px) 100% no-repeat;
   }
   html[data-print=on] .index-head .filters {order:1}
-  html[data-print=on] .card-art:not(.art-effects,.art-gallery)::before {
+  html[data-print=on] .card-art[data-rc-tone]::before {
     content:"";position:absolute;inset:0;z-index:-1;
-    background:radial-gradient(currentColor 1.1px, transparent 1.3px) 0 0 / 6px 6px;
-    mask-image:linear-gradient(112deg,black,transparent 42%);opacity:.28;
+    background-image:var(--rc-texture);background-size:9px 9px;
+    mask-image:linear-gradient(116deg,black,transparent 65%);
   }
-  html[data-print=on] .card-art:not(.art-effects,.art-gallery)::after {
-    content:"";position:absolute;right:-4%;bottom:-16%;width:31%;aspect-ratio:1;
-    background:repeating-linear-gradient(130deg,currentColor 0 2px,transparent 2px 6px);
-    opacity:.19;border-radius:50%;z-index:-1;
+  html[data-print=on] .card-art[data-rc-tone=dark]::before {
+    background-size:18px 18px;mask-image:none;
   }
-  html[data-print=on] .scene-card:nth-child(3n) .card-art::after {border-radius:0;clip-path:polygon(0 0,100% 30%,30% 100%);rotate:12deg}
 }
 @container overview (width < 640px) {
   html[data-print=on] .index-head::after {display:none}

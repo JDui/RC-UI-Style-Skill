@@ -1,40 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 640 400" fill="none">
+  <rect width="640" height="400" fill="#fff1d6"/>
   <defs>
-    <pattern id="mesh" width="24" height="24" patternUnits="userSpaceOnUse">
-      <path d="M0 24V0h24" stroke="#466877" stroke-width="1.5" opacity=".22"/>
-    </pattern>
-    <pattern id="dot" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(20)">
-      <circle cx="4" cy="4" r="1.95" fill="#153a45"/>
-    </pattern>
-    <pattern id="cut" width="8" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
-      <path d="M0 0v12" stroke="#faeed6" stroke-width="5"/>
-    </pattern>
-    <path id="band" d="M-40 320C104 420 136 166 280 234S485 310 689 52"/>
-    <path id="star" d="M0-34Q4-4 30 0Q4 4 0 34Q-4 4-30 0Q-4-4 0-34"/>
+    <path id="flow" d="M-52 188C73 306 154 29 312 152S480 276 689 45"/>
   </defs>
-  <rect width="640" height="400" fill="#f6eacb"/>
-  <rect width="640" height="400" fill="url(#mesh)"/>
-  <circle cx="490" cy="148" r="126" fill="#ed5836"/>
-  <path d="M337 148a126 126 0 0 0 252 0" fill="url(#dot)"/>
-  <path d="m186 64 130 32-84 101z" fill="#4b9b96"/>
-  <path d="m186 64 130 32-102 27z" fill="#236066"/>
-  <path d="m203 147 112 30-87 73z" fill="url(#dot)"/>
-  <path d="M0 0h140L0 197z" fill="#f1b33c"/>
-  <path d="M0 0h112L0 162z" fill="url(#cut)"/>
-  <path d="m590 396-22-115 89-9v145z" fill="#ed5836"/>
-  <circle cx="158" cy="324" r="117" fill="url(#dot)"/>
-  <g stroke-width="19">
-    <use href="#band" y="-41" stroke="#143c46"/>
-    <use href="#band" y="-21" stroke="#409891"/>
-    <use href="#band" y="-1" stroke="#fef1cb"/>
-    <use href="#band" y="19" stroke="#f8b331"/>
-    <use href="#band" y="39" stroke="#e65132"/>
+  <g stroke-width="35">
+    <use href="#flow" y="-120" stroke="#ed5c3b"/>
+    <use href="#flow" y="-71" stroke="#f1aa36"/>
+    <use href="#flow" y="-22" stroke="#157674"/>
+    <use href="#flow" y="27" stroke="#143646"/>
+    <use href="#flow" y="76" stroke="#fd7750"/>
+    <use href="#flow" y="125" stroke="#f1aa36"/>
+    <use href="#flow" y="174" stroke="#157674"/>
+    <use href="#flow" y="223" stroke="#143646"/>
   </g>
-  <use href="#star" transform="translate(140 123)" fill="#17313b"/>
-  <use href="#star" transform="translate(494 140) scale(1.5)" fill="#fff1da"/>
-  <use href="#star" transform="translate(552 83) scale(.46)" fill="#fff1da"/>
-  <use href="#star" transform="translate(295 350) scale(.7)" fill="#e65132"/>
-  <path d="m404 386 100-15-9-51z" fill="#204657"/>
-  <path d="m24 213 61-18-30 40z" fill="#e65132"/>
-  <g stroke="#224856" stroke-width="3"><circle cx="344" cy="51" r="18"/><path d="m548 355 22-22m-22 0 22 22"/></g>
 </svg>

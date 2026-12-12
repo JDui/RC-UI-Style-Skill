@@ -1,27 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 412" fill="none">
-  <defs>
-    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
-      <circle cx="3" cy="3" r="1.35" fill="#ef9f54"/>
-    </pattern>
-    <pattern id="bars" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
-      <path d="M0 0v6" stroke="#77cfc9" stroke-width="3"/>
-    </pattern>
-    <path id="orbit" d="M-30 142Q120 50 220 92T510 34"/>
-  </defs>
-  <circle cx="63" cy="80" r="116" fill="url(#dots)" opacity=".64"/>
-  <circle cx="442" cy="326" r="89" fill="url(#bars)" opacity=".42"/>
-  <g stroke-width="6">
-    <use href="#orbit" stroke="#377e77"/>
-    <use href="#orbit" y="10" stroke="#cb723c"/>
-    <use href="#orbit" y="20" stroke="#efb660"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 412" fill="none" preserveAspectRatio="none">
+  <g stroke="#ffc988" stroke-opacity=".24" stroke-width="1">
+    <path d="M-120 -4C-20 149 -220 230 -110 416"/>
+    <path d="M-90 -4C10 149 -190 230 -80 416"/>
+    <path d="M-60 -4C40 149 -160 230 -50 416"/>
+    <path d="M-30 -4C70 149 -130 230 -20 416"/>
+    <path d="M0 -4C100 149 -100 230 10 416"/>
+    <path d="M30 -4C130 149 -70 230 40 416"/>
+    <path d="M60 -4C160 149 -40 230 70 416"/>
+    <path d="M90 -4C190 149 -10 230 100 416"/>
+    <path d="M120 -4C220 149 20 230 130 416"/>
+    <path d="M150 -4C250 149 50 230 160 416"/>
+    <path d="M180 -4C280 149 80 230 190 416"/>
+    <path d="M210 -4C310 149 110 230 220 416"/>
+    <path d="M240 -4C340 149 140 230 250 416"/>
+    <path d="M270 -4C370 149 170 230 280 416"/>
+    <path d="M300 -4C400 149 200 230 310 416"/>
+    <path d="M330 -4C430 149 230 230 340 416"/>
+    <path d="M360 -4C460 149 260 230 370 416"/>
+    <path d="M390 -4C490 149 290 230 400 416"/>
+    <path d="M420 -4C520 149 320 230 430 416"/>
+    <path d="M450 -4C550 149 350 230 460 416"/>
+    <path d="M480 -4C580 149 380 230 490 416"/>
+    <path d="M510 -4C610 149 410 230 520 416"/>
+    <path d="M540 -4C640 149 440 230 550 416"/>
+    <path d="M570 -4C670 149 470 230 580 416"/>
+    <path d="M600 -4C700 149 500 230 610 416"/>
+    <path d="M630 -4C730 149 530 230 640 416"/>
+    <path d="M-4 -20C126 -155 318 -12 484 -146"/>
+    <path d="M-4 8C126 -127 318 16 484 -118"/>
+    <path d="M-4 36C126 -99 318 44 484 -90"/>
+    <path d="M-4 64C126 -71 318 72 484 -62"/>
+    <path d="M-4 92C126 -43 318 100 484 -34"/>
+    <path d="M-4 120C126 -15 318 128 484 -6"/>
+    <path d="M-4 148C126 13 318 156 484 22"/>
+    <path d="M-4 176C126 41 318 184 484 50"/>
+    <path d="M-4 204C126 69 318 212 484 78"/>
+    <path d="M-4 232C126 97 318 240 484 106"/>
+    <path d="M-4 260C126 125 318 268 484 134"/>
+    <path d="M-4 288C126 153 318 296 484 162"/>
+    <path d="M-4 316C126 181 318 324 484 190"/>
+    <path d="M-4 344C126 209 318 352 484 218"/>
+    <path d="M-4 372C126 237 318 380 484 246"/>
+    <path d="M-4 400C126 265 318 408 484 274"/>
+    <path d="M-4 428C126 293 318 436 484 302"/>
+    <path d="M-4 456C126 321 318 464 484 330"/>
+    <path d="M-4 484C126 349 318 492 484 358"/>
+    <path d="M-4 512C126 377 318 520 484 386"/>
+    <path d="M-4 540C126 405 318 548 484 414"/>
+    <path d="M-4 568C126 433 318 576 484 442"/>
   </g>
-  <g transform="rotate(-27 240 206)" stroke="#ffe2b6">
-    <ellipse cx="240" cy="206" rx="268" ry="98" opacity=".43"/>
-    <ellipse cx="240" cy="206" rx="258" ry="88" opacity=".54" stroke-dasharray="1 5"/>
-    <circle cx="14" cy="259" r="6" fill="#ffe1ab"/>
-  </g>
-  <path d="M84 221q2 25 23 27-21 2-23 28-2-26-22-28 20-2 22-27M405 160q2 18 17 19-15 2-17 19-1-17-16-19 15-1 16-19" fill="#fff3c5"/>
-  <path d="m355 301 42 2-9-22zM100 36l21 9-18 7z" fill="#f38049"/>
-  <path d="m355 301 43 2-6 10zM37 174l22 3-14 16z" fill="#59b1aa"/>
-  <circle cx="352" cy="45" r="11" stroke="#e6ac69" stroke-width="2"/>
 </svg>

@@ -156,7 +156,7 @@ html[data-studio] .asset-app .am-result-tools { flex-wrap: nowrap; gap: 8px; mar
 html[data-studio] .asset-app #asset-selection-count { min-width: 0; font-variant-numeric: tabular-nums; }
 html[data-studio] .asset-app .am-result-tools > :is(label,button) { flex: none; }
 @media (max-width: 900px) {
-  html[data-studio] .asset-app .am-directory[open] { z-index: 4; }
+  html[data-studio] .asset-app .am-directory[open] { z-index: 2147483647; }
   html[data-studio] .asset-app .am-directory summary { min-height: var(--rc-hit); padding: 0 8px; gap: 5px; }
   html[data-studio] .asset-app .am-directory-body {
     position: absolute; top: calc(100% + 5px); left: 0;
@@ -538,10 +538,4 @@ html[data-studio] .workbench-app .wb-progress-count {white-space:nowrap}
 }
 @media (pointer:coarse) {
   html[data-studio] .workbench-app :is(.wb-task-actions .rc-button,.wb-task-actions .wb-icon-button,.wb-file-row > .rc-button) {min-height:44px;min-width:44px}
-}
-@media (forced-colors:none) and (prefers-contrast:no-preference) {
-  html[data-print=on] :is(.workbench-app .wb-shell,.reference-app .app-shell,.asset-app .am-main,.chat-app .chat-messages) {
-    background-image:radial-gradient(color-mix(in srgb,var(--rc-muted) 14%,transparent) .85px,transparent 1px);
-    background-size:15px 15px;
-  }
 }

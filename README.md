@@ -1,10 +1,10 @@
-# RC UI Style Skill · 2.7
+# RC UI Style Skill · 2.8
 
 RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一行。** 先省去重复信息，再把次要操作分组放进“更多”。放宽窗口，原控件和正在编辑的内容回到栏内。
 
-**[打开交互展示台][demo]**　·　[试用色散玻璃][effects]　·　[安装与使用](#安装与使用)　·　[设计规范][skill]
+**[打开交互展示台][demo]**　·　[图标与浮窗][components]　·　[试用色散玻璃][effects]　·　[安装与使用](#安装与使用)　·　[设计规范][skill]
 
-<a href="https://jdui.github.io/RC-UI-Style-Skill/"><img src="skills/rc-ui-style/assets/screenshots/studio-overview.jpg" width="760" alt="RC UI Studio 2.7 的单行工具栏、山谷照片、铜色低多边形光环和场景索引"></a>
+<a href="https://jdui.github.io/RC-UI-Style-Skill/"><img src="skills/rc-ui-style/assets/screenshots/studio-overview.jpg" width="760" alt="RC UI Studio 2.8 的单行工具栏、山谷照片、铜色低多边形光环和场景索引"></a>
 
 ## 逛展示台
 
@@ -12,6 +12,7 @@ RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一�
 
 | 想看什么 | 可以试试 |
 | --- | --- |
+| [图标与浮窗][components] | 在第一行点按四芒星、爱心、图钉和书签。点「预览浮窗」，比较八种图标在明暗底纹上的轮廓。[查看展开与收回动图][focus-motion] |
 | [分级收纳][components] | 拖动容器宽度，观察“显示格式”和筛选组依次收起。点“切换方向”比较三种过渡的中断与反向。 |
 | [排版实验室][typography] | 开关对齐参考线，调整曝光、色温与角度，检查数字末位、单位与文字基线。 |
 | [图库][gallery] | 搜索照片、切换排序，打开大图后回到原来的位置。 |
@@ -19,7 +20,11 @@ RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一�
 | [3D 视窗][viewport] | 旋转相机、选择对象，调整窗口比例后继续操作。 |
 | [Liquid Glass 3.0 · 扫掠高光][effects] | 选择第二张底图「波段」，把色散从 0 拖到 100。点按玻璃观察波纹，再暂停、对照原图、返回玻璃，检查光带的位置。[查看扫光动图][sweep-recording] |
 
-工具栏上的几何图形按钮可以开关网格、波段和网点。偏好保存在当前浏览器。任务列表将操作与名称对齐，文件列表在窄窗中合并类型、大小和位置。
+每个表面只选一种底纹。浅色优先点阵，暗色优先网格。波段只出现在留白足够的标题区域，几何碎片只出现在侧栏底部。工具栏的几何图形按钮可关闭装饰，浏览器记住选择。
+
+打开右上角「自适应」或图库大图，观察背景从浮窗中心向远角虚化。按 Esc 返回。减少动效模式直接呈现终态，低性能模式用静态遮罩。
+
+任务列表将操作与名称对齐，文件列表在窄窗中合并类型、大小和位置。
 
 同页还有资产管理、任务队列、项目文件、内容编辑、设置与字形对照。首页的铜色几何体只在入场、转动和交互时绘制。可关闭展示动效，或跟随系统减少动态效果。
 
@@ -30,6 +35,8 @@ RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一�
 | 单行工具栏 | [分级与宽度预算][bar] · [样式][bar-css] · [布局与焦点][bar-js] · [各场景接入][adapters] |
 | 文字与对齐 | [混排、数值和单位][type] · [局部字体样式][type-css] |
 | 玻璃与扫光 | [材质分层][glass] · [照片采样与倒角][lens] · [波峰与色散][spectrum] · [反射带][sweep-css] · [触发与取消][sweep-js] |
+| 底纹与图标 | [表面选择][identity] · [SVG 语义映射][symbols] · [交互样例][symbol-demo] |
+| 临时浮窗 | [径向遮罩][focus-css] · [定位与交接][focus-js] · [动效规范][continuity] |
 | 场景与几何 | [交接与中断][continuity] · [切换实现][shell] · [按需绘制的低多边形][optics] |
 
 ## 安装与使用
@@ -57,7 +64,7 @@ python skills/rc-ui-style/scripts/verify_studio.py --benchmark
 python skills/rc-ui-style/scripts/verify_references.py --output verification-local.json
 ```
 
-[展示台测试][studio-test]覆盖按像素双向缩放、焦点与选区、草稿旋转、加载与反向切换、连续换图、原图往返、双向扫光的位置连续性、边缘色散与波纹采样预算，以及鼠标和触控模拟下的场景尺寸抽查。独立页面沿用[原有矩阵和操作验证][reference]。浏览器测试不能代替目标系统字体、触屏、输入法与 GPU 实测。
+[展示台测试][studio-test]覆盖按像素双向缩放、焦点与选区、草稿旋转、加载与反向切换、连续换图、原图往返、双向扫光的位置连续性、边缘色散与波纹采样预算、底纹互斥、图标一致性、浮窗首帧与快速反向，以及鼠标和触控模拟下的场景尺寸抽查。独立页面沿用[原有矩阵和操作验证][reference]。浏览器测试不能代替目标系统字体、触屏、输入法与 GPU 实测。
 
 `--benchmark` 单独测量同一张森林照片上移动 580 × 226 像素玻璃的绘制成本。每种 DPR 预热 15 次、采样 100 次，输出画布实际尺寸、单次调用中位数和 P95。比较不同版本时，用同一台设备、同一浏览器和 `--url` 指向各自的展示台根目录。该数据不含页面合成，不能推算整页帧率。
 
@@ -72,6 +79,12 @@ python skills/rc-ui-style/scripts/verify_references.py --output verification-loc
 [gallery]: https://jdui.github.io/RC-UI-Style-Skill/#gallery
 [chat]: https://jdui.github.io/RC-UI-Style-Skill/#chat
 [viewport]: https://jdui.github.io/RC-UI-Style-Skill/#viewport3d
+[identity]: skills/rc-ui-style/assets/rc-identity.css
+[symbols]: skills/rc-ui-style/assets/rc-symbols.js
+[symbol-demo]: skills/rc-ui-style/assets/studio-symbols.js
+[focus-css]: skills/rc-ui-style/assets/rc-focus.css
+[focus-js]: skills/rc-ui-style/assets/rc-focus.js
+[focus-motion]: skills/rc-ui-style/assets/screenshots/focus-reveal.webp
 [sweep-recording]: skills/rc-ui-style/assets/screenshots/glass-sweep.webp
 [effects]: https://jdui.github.io/RC-UI-Style-Skill/#effects
 [folder]: skills/rc-ui-style/

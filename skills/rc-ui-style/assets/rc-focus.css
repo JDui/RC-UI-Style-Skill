@@ -1,0 +1,52 @@
+/* Keep the native modal, Escape and focus handling. Only the light field
+   recedes on its own timeline. One mask reveals one fixed blur kernel. */
+@property --rc-reach {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.rc-focus-field {
+  position:fixed; inset:0; z-index:2147483646;
+  pointer-events:none; user-select:none; opacity:0;
+  background:rgb(19 25 32 / 17%);
+  -webkit-backdrop-filter:blur(5px);
+  backdrop-filter:blur(5px);
+  --edge:calc(var(--rc-reach) * var(--rc-distance));
+  mask-image:radial-gradient(circle at var(--rc-x) var(--rc-y),
+    black max(0px, var(--edge) - var(--rc-softness)), transparent var(--edge));
+  transition:opacity 165ms cubic-bezier(.32,0,.6,1), --rc-reach 185ms cubic-bezier(.45,0,.75,.45);
+}
+.rc-focus-field[data-active] {
+  --rc-reach:1; opacity:1;
+  transition:opacity 125ms ease-out, --rc-reach 305ms cubic-bezier(.22,.7,.24,1);
+}
+.rc-focus-field[data-static] {transition:none; mask-image:none}
+.rc-focus-field[data-flat] {
+  background:rgb(18 23 30 / 34%); mask-image:none;
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+.rc-focus-field[hidden] {display:none!important}
+dialog[data-rc-focus]::backdrop {
+  background:transparent!important;
+  -webkit-backdrop-filter:none!important; backdrop-filter:none!important;
+}
+dialog[data-rc-focus] {
+  animation:none!important;
+  transform-origin:center!important;
+  opacity:0; scale:.982;
+  transition:opacity 145ms ease-in, scale 155ms cubic-bezier(.45,0,.7,.6),
+    overlay 155ms allow-discrete, display 155ms allow-discrete;
+}
+dialog[data-rc-focus][open] {
+  opacity:1; scale:1;
+  transition:opacity 155ms ease-out, scale 255ms cubic-bezier(.17,.84,.24,1);
+}
+@starting-style {
+  dialog[data-rc-focus][open] {opacity:0;scale:.96}
+}
+dialog[data-rc-focus]:not([open]) {pointer-events:none}
+dialog[data-rc-focus="static"] {transition:none}
+@media (forced-colors:active) {
+  .rc-focus-field {display:none}
+  dialog[data-rc-focus] {outline:2px solid CanvasText}
+}

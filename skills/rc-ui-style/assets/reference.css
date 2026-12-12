@@ -106,7 +106,6 @@
 .reference-app .favorite-button { width: 30px; height: 30px; flex-basis: 30px; }
 .reference-app .favorite-button .icon { width: 16px; height: 16px; flex-basis: 16px; }
 .reference-app .favorite-button[aria-pressed="true"] { color: var(--rc-accent); }
-.reference-app .favorite-button[aria-pressed="true"] .icon { fill: var(--rc-accent-soft); }
 .reference-app .image-error { position: absolute; inset: 0; display: grid; place-items: center; padding: 18px; border: 1px dashed var(--rc-line); border-radius: inherit; color: var(--rc-muted); background: var(--soft-surface); font-size: 12px; }
 .reference-app .empty-state { display: grid; justify-items: center; align-content: center; min-height: 400px; text-align: center; }
 .reference-app .empty-symbol { display: grid; place-items: center; width: 50px; height: 50px; border: 1px solid var(--rc-line); border-radius: 14px; color: var(--rc-muted); background: var(--soft-surface); }
