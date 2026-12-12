@@ -33,3 +33,24 @@
 .rc-type :where(code, pre, kbd, samp) [lang] { font-family: var(--rc-font-mono); font-variant-ligatures: none; }
 /* Axis values belong in a verified project's font-face and tokens, not a global
    font-variation-settings declaration. Native antialiasing remains the default. */
+
+/* Independent axes: center icon targets, align text on its first baseline,
+   give like-valued numbers and their units separate tracks. */
+.rc-type {
+  --rc-type-section: 1.125rem;
+  --rc-line-control: 1.375;
+  --rc-unit-width: 2.25rem;
+  --rc-value-width: 6.5ch;
+  --rc-inline-gap: .5rem;
+}
+.rc-type .rc-type-section { font-size: var(--rc-type-section); font-weight: 600; line-height: 1.4; }
+.rc-type .rc-type-inline { display: inline-flex; align-items: baseline; gap: var(--rc-inline-gap); line-height: var(--rc-line-control); }
+.rc-type .rc-type-inline > svg { width: 1.125em; height: 1.125em; align-self: center; flex: none; }
+.rc-type .rc-measure {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) var(--rc-value-width) var(--rc-unit-width);
+  column-gap: var(--rc-inline-gap);
+  align-items: first baseline;
+}
+.rc-type .rc-measure > .rc-type-numeric { text-align: end; white-space: nowrap; }
+.rc-type .rc-measure > .rc-type-unit { font-size: var(--rc-type-caption); text-align: start; white-space: nowrap; }

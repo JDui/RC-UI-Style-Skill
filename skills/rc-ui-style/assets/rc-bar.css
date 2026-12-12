@@ -1,0 +1,43 @@
+/* Load after local component styles. The overflow panel stays in the theme root. */
+.rc-bar {
+  --rc-hit:36px;
+  display:flex;
+  flex-flow:row nowrap;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  white-space:nowrap;
+}
+.rc-bar > :not(dialog,[data-rc-reserve]) {flex:none}
+.rc-bar > [data-rc-reserve] {min-width:0}
+.rc-bar > .rc-bar-title {flex:1 1 auto;overflow:hidden;text-overflow:ellipsis}
+.rc-bar > .rc-overflow-toggle {
+  display:inline-flex;align-items:center;justify-content:center;
+  width:var(--rc-hit);height:var(--rc-hit);padding:0;border:0;
+  border-radius:8px;color:inherit;background:none;cursor:pointer;
+}
+.rc-bar > .rc-overflow-toggle[hidden] {display:none}
+.rc-bar > .rc-overflow-toggle:is(:hover,[aria-expanded=true]) {background:var(--rc-accent-soft,#8882)}
+.rc-bar > .rc-overflow-toggle:focus-visible {outline:2px solid var(--rc-accent,currentColor);outline-offset:2px}
+.rc-bar > .rc-overflow {
+  box-sizing:border-box;position:fixed;inset:auto 8px auto auto;margin:0;
+  color:var(--rc-text,inherit);background:var(--rc-solid,Canvas);
+  border:1px solid var(--rc-line,#8884);box-shadow:0 10px 30px #1112,0 2px 5px #1111;
+  padding:8px;width:min(264px,100vw - 16px);max-width:none;border-radius:12px;
+  font:inherit;white-space:normal;overflow:auto;overscroll-behavior:contain;
+}
+.rc-bar > .rc-overflow::backdrop {background:transparent}
+.rc-bar > .rc-overflow[open] {display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+.rc-bar > .rc-overflow > :is(button,a) {width:100%;justify-content:flex-start;min-height:var(--rc-hit);padding-inline:10px;gap:8px}
+.rc-bar > .rc-overflow > [data-rc-caption]::after {content:attr(data-rc-caption);font-size:.875rem}
+@media (pointer:coarse) { .rc-bar {--rc-hit:44px} }
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-studio-motion=off]) .rc-bar > .rc-overflow[open] {animation:rc-show-actions 160ms cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes rc-show-actions {from {opacity:0;transform:translateY(-4px)}}
+/* Surface an active query even when the field is behind the trigger. */
+.rc-bar > .rc-overflow-toggle { position: relative; }
+.rc-bar:has(> .rc-overflow :is(input[type=search]:not(:placeholder-shown),option:checked:not(:first-child),[data-filter]:not([data-filter=all])[aria-pressed=true])) > .rc-overflow-toggle::after {
+  content:""; position:absolute; top:12%; right:12%; width:6px; height:6px;
+  border-radius:50%; background:var(--rc-accent,currentColor);
+}

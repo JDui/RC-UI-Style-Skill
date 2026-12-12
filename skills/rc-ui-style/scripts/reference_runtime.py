@@ -34,6 +34,7 @@ def source_hashes():
         "asset-manager.html", "asset-manager.css", "asset-manager.js",
         "viewport3d.html", "viewport3d.css", "viewport3d.js", "viewport3d-software.js",
         "studio-routes.js", "studio-embed.js", "studio-scenes.css",
+        "studio-bars.js", "rc-bar.js", "rc-bar.css", "studio-labs.css",
         "rc-effects.css", "rc-effects.js", "rc-effects-boot.js",
     )]
     paths += sorted((ASSETS / "reference-media").glob("*.jpg"))

@@ -43,7 +43,7 @@
 .intro-note strong { font-size: 13px; font-weight: 500; }
 .intro-note p { margin-top: 4px; font-size: 12px; color: var(--type-muted); }
 .status-dot { flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: var(--type-accent); margin-top: 7px; }
-.control-panel { display: grid; grid-template-columns: 1fr 1fr 170px auto; align-items: end; gap: 28px; padding: 22px 24px; border: 1px solid var(--type-line); border-radius: 14px; background: var(--type-paper); }
+.control-panel { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border: 1px solid var(--type-line); border-radius: 14px; background: var(--type-paper); }
 .range-control { display: grid; gap: 12px; font-size: 13px; min-width: 0; }
 .range-control > span { display: flex; justify-content: space-between; gap: 12px; }
 .range-control output { color: var(--type-muted); font-variant-numeric: tabular-nums; }
@@ -110,8 +110,7 @@
 .page-footer a { flex: 0 0 auto; }
 @media (max-width: 1000px) {
   .type-shell { padding-inline: 28px; } .intro-note { display: none; }
-  .control-panel { gap: 20px; grid-template-columns: 1fr 1fr 150px; }
-  .reset-button { grid-column: 3; } .sample { padding: 26px 24px; min-height: 375px; }
+ .sample { padding: 26px 24px; min-height: 375px; }
   .detail-grid { grid-template-columns: 1fr 1fr; }
   .language-samples > div { display: block; } .language-samples dt { margin-bottom: 4px; }
 }
@@ -120,8 +119,6 @@
   .header-links { display: none; } .brand { gap: 9px; font-size: 13px; }
   .brand-mark { width: 30px; height: 30px; } .theme-control span { min-width: 47px; padding: 10px; }
   .intro { padding-top: 30px; } .intro h1 { font-size: 28px; }
-  .control-panel { grid-template-columns: minmax(0,1fr) minmax(0,1fr); padding: 18px; gap: 22px 18px; }
-  .weight-control select, .reset-button { min-height: 44px; } .reset-button { grid-column: auto; }
   .range-control > span { flex-wrap: wrap; gap: 4px 10px; } .range-control input { min-height: 28px; }
   .comparison, .detail-grid { grid-template-columns: 1fr; gap: 18px; margin-top: 20px; }
   .sample { padding: 26px 22px; min-height: 0; } .specimen-header { padding-inline: 20px; }
@@ -135,7 +132,6 @@
 @media (max-width: 360px) {
   .type-shell { padding-inline: 12px; } .brand > span:last-child { font-size: 12px; }
   .theme-control span { min-width: 41px; padding-inline: 7px; }
-  .control-panel { padding: 16px; column-gap: 14px; }
   .detail-card, .weight-panel, .diagnostics { padding: 18px; }
   .language-samples > div { display: block; }
 }
@@ -156,4 +152,81 @@
   border-top: 0;
   border-inline: 0;
   background: color-mix(in srgb,var(--type-paper) 82%,transparent);
+}
+
+/* A constant instrument strip. Only the specimen below responds to type changes. */
+.control-panel.rc-bar {
+  --rc-solid: var(--type-paper); --rc-line: var(--type-line);
+  --rc-accent-soft: var(--type-accent-bg); --rc-accent: var(--type-accent);
+  gap: clamp(8px,1.5vw,20px); font-size: .8125rem;
+}
+.control-panel.rc-bar > .range-control { flex: 1 1 0; gap: 0; align-content: center; height: 46px; }
+.control-panel.rc-bar > .weight-control { display: flex; align-items: center; }
+.control-panel.rc-bar :is(select,.reset-button) { min-height: var(--rc-hit); }
+.control-panel.rc-bar .rc-overflow { padding: 15px; gap: 15px; }
+.control-panel.rc-bar .rc-overflow .range-control { gap: 0; }
+.control-panel.rc-bar .rc-overflow input { height: var(--rc-hit); }
+.type-alignment {
+  --rc-inline-gap: clamp(5px,1vw,14px);
+  --rc-value-width: 4rem;
+  --rc-unit-width: 1.4rem;
+  --guide: color-mix(in srgb, var(--type-accent) 38%, transparent);
+  margin-top: 14px;
+  padding: clamp(12px,1.45vw,24px);
+  background: var(--type-paper);
+  border: 1px solid var(--type-line);
+  border-radius: 14px;
+}
+.type-alignment header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.type-alignment h2 { font-size: .9375rem; font-weight: 600; }
+.type-alignment header label { display: flex; align-items: center; font-size: .8125rem; gap: 5px; cursor: pointer; }
+.type-alignment .readouts { overflow: clip; margin-top: 10px; }
+.type-alignment.rc-type .rc-measure {
+  grid-template-columns: 4.25em minmax(0,1fr) var(--rc-value-width) var(--rc-unit-width);
+  min-height: 36px; padding-block: 4px; line-height: 28px;
+}
+.type-alignment .rc-measure input { width: 100%; min-width: 0; height: 25px; margin: 0; align-self: center; cursor: pointer; }
+.type-alignment .rc-measure input:focus-visible { outline: 2px solid var(--type-focus); }
+.type-alignment .rc-measure output { font-size: 1rem; font-weight: 500; position: relative; }
+.type-alignment .rc-type-unit { color: var(--type-muted); }
+.type-alignment .rc-measure i { display: inline-block; width: 0; height: 0; position: relative; vertical-align: baseline; }
+.type-alignment:has(:checked) .rc-measure i::before {
+  content: ""; position: absolute; top: 0; left: 0; width: 100vw; border-top: 1px dashed var(--guide); pointer-events: none;
+}
+.type-alignment:has(:checked) .rc-measure output::after {
+  content: ""; position: absolute; inset: -5px -2px -5px auto; border-right: 1px solid var(--guide); pointer-events: none;
+}
+@media (pointer: coarse) {
+  .type-alignment .rc-measure input, .type-alignment header label { min-height: 44px; }
+}
+@media (min-width: 681px) {
+  @supports (grid-template-rows: subgrid) {
+    .comparison { row-gap: 0; }
+    .comparison .specimen { display: grid; grid-row: span 6; grid-template-rows: subgrid; }
+    .comparison .sample { display: grid; grid-row: span 5; grid-template-rows: subgrid; }
+  }
+}
+@media (pointer: coarse) {
+  .type-alignment.rc-type .rc-measure { line-height: 44px; padding-block: 1px; }
+}
+@media (forced-colors: none) {
+  .type-shell :is(.readouts,.control-panel) input[type=range] {
+    --track: linear-gradient(var(--type-line),var(--type-line));
+    appearance: none;
+    background: var(--track) center / 100% 3px no-repeat;
+    border-radius: 4px;
+  }
+  .type-shell .readouts input[type=range] {
+    background: var(--track) center / 100% 3px no-repeat,
+      repeating-linear-gradient(90deg, var(--type-line) 0 1px, transparent 1px 10%) center / 100% 10px no-repeat;
+  }
+  .type-shell .readouts #meter-temp { --track: linear-gradient(90deg,#72a6cf,#e3dbcc 42%,#e3a550); }
+  .type-shell :is(.readouts,.control-panel) input[type=range]::-webkit-slider-thumb {
+    appearance: none; width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid var(--type-paper); background: var(--type-accent); box-shadow: 0 0 0 1px var(--type-accent);
+  }
+  .type-shell :is(.readouts,.control-panel) input[type=range]::-moz-range-thumb {
+    width: 10px; height: 10px; border-radius: 50%;
+    border: 2px solid var(--type-paper); background: var(--type-accent); box-shadow: 0 0 0 1px var(--type-accent);
+  }
 }

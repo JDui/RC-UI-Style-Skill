@@ -44,8 +44,10 @@
     <div class="chat-layout">
       <aside id="conversation-pane" class="conversation-pane" aria-labelledby="conversation-heading">
         <div class="conversation-heading"><h1 id="conversation-heading" tabindex="-1">会话</h1><span id="total-unread" class="chat-unread-total">3 条未读</span></div>
-        <label class="conversation-search"><span>搜索会话</span><span class="conversation-search-field"><svg class="chat-icon" aria-hidden="true"><use href="#chat-icon-search"/></svg><input id="conversation-search" type="search" placeholder="输入名称" autocomplete="off"></span></label>
-        <div class="conversation-filters" role="group" aria-label="会话筛选"><button id="show-all-conversations" type="button" aria-pressed="true">全部</button><button id="show-unread-conversations" type="button" aria-pressed="false">未读</button></div>
+        <div class="conversation-tools">
+          <label class="conversation-search"><span>搜索会话</span><span class="conversation-search-field"><svg class="chat-icon" aria-hidden="true"><use href="#chat-icon-search"/></svg><input id="conversation-search" type="search" placeholder="输入名称" autocomplete="off"></span></label>
+          <div class="conversation-filters" role="group" aria-label="会话筛选"><button id="show-all-conversations" type="button" aria-pressed="true">全部</button><button id="show-unread-conversations" type="button" aria-pressed="false">未读</button></div>
+        </div>
         <div id="conversation-list" class="conversation-list" aria-label="会话列表"></div>
         <div id="conversation-empty" class="conversation-empty" hidden><p>无匹配会话</p><button id="clear-conversation-search" class="rc-button" type="button">清除筛选</button></div>
         <div class="conversation-account"><span class="chat-avatar account-avatar" aria-hidden="true">RC</span><div><strong>本地用户</strong></div></div>

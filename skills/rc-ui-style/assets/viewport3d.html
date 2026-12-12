@@ -15,6 +15,9 @@
   <script src="viewport3d.js" defer></script>
   <script src="rc-effects.js" defer></script>
   <script src="rc-effects-boot.js" defer></script>
+  <link rel="stylesheet" href="rc-bar.css">
+  <script src="rc-bar.js" defer></script>
+  <script src="studio-bars.js" defer></script>
 </head>
 <body class="rc-ui rc-effects studio-app" data-theme="dark" data-active-pane="viewport" data-selected="cube" data-effect-profile="restrained" data-performance="normal" data-transparency="standard" data-motion="system">
   <script>document.body.dataset.theme = new URLSearchParams(location.search).get('theme') === 'light' ? 'light' : 'dark';</script>
@@ -43,9 +46,9 @@
       <div class="studio-header-actions"><button id="studio-theme" class="studio-icon-button" type="button" aria-label="切换为浅色"><svg class="studio-icon" aria-hidden="true"><use href="#s-sun"/></svg></button></div>
     </header>
     <div class="studio-tabs" role="tablist" aria-label="工作区面板">
-      <button id="studio-tab-viewport" class="studio-tab" role="tab" type="button" aria-controls="studio-main" aria-selected="true" data-pane="viewport"><svg class="studio-icon" aria-hidden="true"><use href="#s-cube"/></svg>视图</button>
-      <button id="studio-tab-scene" class="studio-tab" role="tab" type="button" aria-controls="scene-panel" aria-selected="false" tabindex="-1" data-pane="scene"><svg class="studio-icon" aria-hidden="true"><use href="#s-grid"/></svg>场景</button>
-      <button id="studio-tab-properties" class="studio-tab" role="tab" type="button" aria-controls="properties-panel" aria-selected="false" tabindex="-1" data-pane="properties"><svg class="studio-icon" aria-hidden="true"><use href="#s-sliders"/></svg>属性</button>
+      <button id="studio-tab-viewport" class="studio-tab" role="tab" type="button" aria-controls="studio-main" aria-selected="true" data-pane="viewport"><svg class="studio-icon" aria-hidden="true"><use href="#s-cube"/></svg><span>视图</span></button>
+      <button id="studio-tab-scene" class="studio-tab" role="tab" type="button" aria-controls="scene-panel" aria-selected="false" tabindex="-1" data-pane="scene"><svg class="studio-icon" aria-hidden="true"><use href="#s-grid"/></svg><span>场景</span></button>
+      <button id="studio-tab-properties" class="studio-tab" role="tab" type="button" aria-controls="properties-panel" aria-selected="false" tabindex="-1" data-pane="properties"><svg class="studio-icon" aria-hidden="true"><use href="#s-sliders"/></svg><span>属性</span></button>
     </div>
     <div class="studio-layout">
       <aside id="scene-panel" class="studio-panel scene-panel" tabindex="-1" aria-label="场景对象">

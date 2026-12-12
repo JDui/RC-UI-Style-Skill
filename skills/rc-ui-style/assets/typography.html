@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="rc-typography.css">
   <link rel="stylesheet" href="typography.css">
   <link rel="stylesheet" href="rc-effects.css">
+  <link rel="stylesheet" href="rc-bar.css">
+  <script src="rc-bar.js" defer></script>
   <script src="typography.js" defer></script>
   <script src="rc-effects.js" defer></script>
   <script src="rc-effects-boot.js" defer></script>
@@ -33,11 +35,34 @@
       <section class="intro" aria-labelledby="page-title">
         <div><h1 id="page-title">字体与阅读</h1></div>
       </section>
-      <section class="control-panel" aria-label="新版字样设置">
-        <label class="range-control" for="type-size"><span>MiSans 字号 <output id="size-output" for="type-size">15 px</output></span><input id="type-size" type="range" min="14" max="18" step="1" value="15"></label>
-        <label class="range-control" for="type-leading"><span>正文行高 <output id="leading-output" for="type-leading">1.70</output></span><input id="type-leading" type="range" min="1.5" max="1.9" step="0.05" value="1.7"></label>
-        <label class="weight-control" for="type-weight"><span>请求字重</span><select id="type-weight"><option value="400">400 · 常规</option><option value="500">500 · 中等</option><option value="600">600 · 半粗</option><option value="700">700 · 粗体</option></select></label>
-        <button class="reset-button" id="reset-type" type="button">恢复默认</button>
+      <section class="control-panel" aria-label="正文设置">
+        <label class="range-control" for="type-size" data-rc-reserve="8"><span>字号 <output id="size-output" for="type-size">15 px</output></span><input id="type-size" type="range" min="14" max="18" step="1" value="15"></label>
+        <label class="range-control" for="type-leading" data-rc-reserve="8" data-rc-priority="3"><span>正文行高 <output id="leading-output" for="type-leading">1.70</output></span><input id="type-leading" type="range" min="1.5" max="1.9" step="0.05" value="1.7"></label>
+        <label class="weight-control" for="type-weight" data-rc-priority="2"><span>请求字重</span><select id="type-weight"><option value="400">400 · 常规</option><option value="500">500 · 中等</option><option value="600">600 · 半粗</option><option value="700">700 · 粗体</option></select></label>
+        <button class="reset-button" id="reset-type" data-rc-priority="1" type="button">恢复默认</button>
+      </section>
+      <section class="type-alignment rc-type" aria-labelledby="alignment-heading">
+        <header>
+          <h2 id="alignment-heading">数值与单位</h2>
+          <label><input type="checkbox" id="type-guides" checked>对齐参考线</label>
+        </header>
+        <div class="readouts">
+          <label class="rc-measure" for="meter-exposure">
+            <span><i aria-hidden="true"></i>曝光补偿</span>
+            <input id="meter-exposure" type="range" min="-5" max="5" step=".01" value="-0.35">
+            <output class="rc-type-numeric" for="meter-exposure">-0.35</output><span class="rc-type-unit">EV</span>
+          </label>
+          <label class="rc-measure" for="meter-temp">
+            <span><i aria-hidden="true"></i>色温</span>
+            <input id="meter-temp" type="range" min="2000" max="12000" step="50" value="5600">
+            <output class="rc-type-numeric" for="meter-temp">5600</output><span class="rc-type-unit">K</span>
+          </label>
+          <label class="rc-measure" for="meter-tilt">
+            <span><i aria-hidden="true"></i>旋转角度</span>
+            <input id="meter-tilt" type="range" min="-90" max="90" step=".01" value="2.75">
+            <output class="rc-type-numeric" for="meter-tilt">2.75</output><span class="rc-type-unit">°</span>
+          </label>
+        </div>
       </section>
       <section class="comparison" aria-label="原有与新版基线对照">
         <article class="specimen"><header class="specimen-header"><h2>原有基线</h2></header><div class="sample sample-legacy" id="legacy-sample"><h3>照片导出完成</h3><p class="sample-body">傍晚的光线穿过窗边，落在相机和书页上。保留柔和的明暗过渡，也让每一行文字清楚、安静地呈现。</p><div class="sample-divider"></div><dl class="sample-data"><div><dt>输出文件</dt><dd>2026_Studio_024.jpg</dd></div><div><dt>图像尺寸</dt><dd>6,000 × 4,000 px</dd></div><div><dt>文件大小</dt><dd>12.80 MB</dd></div></dl><p class="sample-caption">已保存到项目文件夹，原始文件保持不变。</p></div></article>

@@ -1,3 +1,5 @@
+// A faceted copper loop. Reuse the mesh, projection buffers and light palette.
+// All frames are demand-driven, including the short settling period after input.
 (() => {
   'use strict';
   const canvas = document.getElementById('optic');
@@ -5,119 +7,131 @@
   if (!ctx) return;
   const stage = canvas.closest('.optic-feature');
   const root = document.documentElement;
-  const tau = Math.PI * 2;
-  const count = 128, around = 32;
-  const sections = [];
-  // Each filament follows a closed cross-section of a softly twisted torus.
-  for (let i = 0; i < count; i++) {
-    const u = i * tau / count;
-    const cu = Math.cos(u), su = Math.sin(u);
-    const tube = .29 + .065 * Math.sin(3 * u + .5);
-    const radius = .8 + .07 * Math.cos(3 * u - .2);
-    const ring = [];
-    for (let j = 0; j < around; j++) {
-      const v = j * tau / around;
-      const radial = radius + tube * Math.cos(v);
-      ring.push([radial * cu,radial * su,.21 * Math.sin(u * 2 + .28) + tube * Math.sin(v)]);
+  const tau = 2 * Math.PI;
+  const sections = 52, sides = 11;
+  const points = [], faces = [], visibleFaces = [];
+  const metal = Array.from({length:256}, (_,i) => {
+    const t = i / 255;
+    return 'rgb(' + [43+237*Math.sqrt(t), 20+189*t+60*t**3, 14+96*t+140*t**3].map(Math.round).join(',') + ')';
+  });
+
+  for (let i=0; i<sections; i++) {
+    const u = i * tau / sections;
+    const radius = .8 + .085 * Math.cos(3*u);
+    const tube = .285 + .066 * Math.sin(3*u+.74);
+    for (let j=0; j<sides; j++) {
+      const v = (j + (i%2)*.5) * tau / sides + u * 2;
+      const r = radius + tube * Math.cos(v);
+      points.push({ x:r*Math.cos(u), y:r*Math.sin(u), z:.29*Math.sin(2*u+.28) + tube*Math.sin(v) });
     }
-    sections.push({u,ring});
   }
-  let width=0,height=0,visible=true,raf=0,last=0,phase=0,turn=0,targetTurn=0;
-  let aimX=0,aimY=0,tiltX=0,tiltY=0,scrollVisible=true;
-  function running() {
-    return visible && scrollVisible && !document.hidden && root.dataset.studioMotion === 'on';
+  function point(i,j) { return points[(i%sections)*sides + (j+sides)%sides]; }
+  function face(a,b,c) { faces.push({a,b,c,depth:0,shade:0}); }
+  for (let i=0; i<sections; i++) {
+    for (let j=0; j<sides; j++) {
+      const a=point(i,j), b=point(i+1,j), c=point(i+1,j+1), d=point(i,j+1);
+      if (i%2) { face(a,b,c); face(a,c,d); }
+      else { face(a,b,d); face(b,c,d); }
+    }
   }
+
+  let width=0, height=0, visible=false, frame=0, last=0;
+  let yaw=-.6, target=.35, pitch=.72, lean=0, aimX=0, aimY=0;
+  let active = !document.getElementById('panel-overview').hidden;
+  const enabled = () => root.dataset.studioMotion === 'on';
+  const byDepth = (a,b) => a.depth-b.depth;
+
   function paint() {
-    if (!width || !height) return;
     ctx.clearRect(0,0,width,height);
-    const size = Math.min(width * .365,height * .324);
-    const cx = width * .51, cy = height * .46;
-    const spinY = .38 + Math.sin(phase * .44) * .22 + tiltX * .22 + turn;
-    const pitch = .86 + Math.cos(phase * .29) * .1 + tiltY * .18;
-    const sy = Math.sin(spinY), co = Math.cos(spinY);
+    const size = Math.min(width*.338,height*.305);
+    const cx = width*.52, cy = height*.424;
+    const angle = yaw+lean, sy = Math.sin(angle), co = Math.cos(angle);
     const sp = Math.sin(pitch), cp = Math.cos(pitch);
-    const roll = -.49 + Math.sin(phase * .24) * .12;
-    const cr = Math.cos(roll), sr = Math.sin(roll);
-    function project([x,y,z]) {
-      const px = x * co + z * sy, zz = -x * sy + z * co;
-      const py = y * cp - zz * sp, depth = y * sp + zz * cp;
-      const scale = size * 3.8 / (3.8 - depth * .38);
-      return [cx + (px * cr - py * sr) * scale, cy + (px * sr + py * cr) * scale, depth];
+    const cr = Math.cos(-.43), sr = Math.sin(-.43);
+    for (const p of points) {
+      const x = p.x*co - p.y*sy, y = p.x*sy + p.y*co;
+      const v = y*cp - p.z*sp;
+      p.depth = y*sp + p.z*cp;
+      p.u = x*cr-v*sr;
+      p.v = x*sr+v*cr;
+      const k = size/(1-p.depth*.095);
+      p.sx = cx+p.u*k;
+      p.sy = cy+p.v*k;
     }
-    const rings = sections.map(({u,ring}) => {
-      const points = ring.map(project);
-      return {u,points,z:(points[0][2]+points[around/2][2])*.5};
-    }).sort((a,b) => a.z-b.z);
+    visibleFaces.length = 0;
+    for (const f of faces) {
+      const {a,b,c}=f;
+      const ux=b.u-a.u, uy=b.v-a.v, uz=b.depth-a.depth;
+      const vx=c.u-a.u, vy=c.v-a.v, vz=c.depth-a.depth;
+      const nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+      if (nz < 0) continue;
+      const length = Math.sqrt(nx*nx + ny*ny + nz*nz);
+      const diffuse = Math.max(0,(-nx*.52-ny*.77+nz*.36)/length);
+      const key = Math.max(0,(-nx*.32-ny*.49+nz*.81)/length);
+      const fill = Math.max(0,(nx*.84+ny*.08+nz*.54)/length);
+      f.depth=(a.depth+b.depth+c.depth)/3;
+      const brightness = .045+.39*diffuse + .76*key**15 + .72*fill**8 + .34*(1-nz/length)**3 + .07*f.depth;
+      f.shade = Math.min(255,Math.max(0,Math.round(brightness*255)));
+      visibleFaces.push(f);
+    }
+    visibleFaces.sort(byDepth);
+    ctx.lineWidth = .85;
     ctx.lineJoin = 'round';
-    for (const {u,points,z} of rings) {
-      const bright = .5 + .5 * Math.cos(u * 2.15 + .36 - spinY);
-      const glint = Math.pow(bright,5);
-      const edge = Math.min(1,Math.max(0,(z+1.2)/2.4));
-      const line = 41 + edge * 19 + glint * 32;
+    for (const {a,b,c,shade} of visibleFaces) {
       ctx.beginPath();
-      points.forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+      ctx.moveTo(a.sx,a.sy);
+      ctx.lineTo(b.sx,b.sy);
+      ctx.lineTo(c.sx,c.sy);
       ctx.closePath();
-      const metal = ctx.createLinearGradient(cx-size,cy-size,cx+size*.8,cy+size*.7);
-      metal.addColorStop(0,'hsl(35 35% '+(15+bright*26)+'%)');
-      metal.addColorStop(.43,'hsl(28 48% '+(18+edge*21)+'%)');
-      metal.addColorStop(.67,'hsl(39 77% '+(26+glint*31)+'%)');
-      metal.addColorStop(1,'hsl(18 36% '+(14+bright*18)+'%)');
-      ctx.fillStyle = metal;
+      ctx.fillStyle = ctx.strokeStyle = metal[shade];
       ctx.fill();
-      ctx.lineWidth = Math.max(.65,size*.0063);
-      ctx.strokeStyle = 'hsla('+(27+glint*15)+' 76% '+line+'% / '+(.5+edge*.42)+')';
       ctx.stroke();
     }
   }
-  function frame(stamp) {
-    raf=0;
-    if (!running()) return;
-    if (!last || stamp-last >= 32) {
-      const delta = last ? Math.min(65,stamp-last) : 16;
-      phase += delta * .00068;
-      const step=1-Math.exp(-delta/160);
-      tiltX+=(aimX-tiltX)*step;tiltY+=(aimY-tiltY)*step;
-      turn+=(targetTurn-turn)*(1-Math.exp(-delta/400));
-      paint();
-      last=stamp;
-    }
-    raf=requestAnimationFrame(frame);
-  }
+
   function schedule() {
-    cancelAnimationFrame(raf);
-    last=0;
-    if (visible && scrollVisible && !document.hidden) paint();
-    if (running()) raf=requestAnimationFrame(frame);
+    if (!frame && active && visible && width && height && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+  function tick(now) {
+    frame = 0;
+    if (!active || !visible || document.hidden) { last=0; return; }
+    const dt = last ? Math.min(50, now-last) : 16;
+    const smooth = enabled() ? Math.exp(-dt/108) : 0;
+    const turn = enabled() ? Math.exp(-dt/370) : 0;
+    yaw = target + (yaw-target)*turn;
+    lean = aimX + (lean-aimX)*smooth;
+    pitch = .72+aimY + (pitch-.72-aimY)*smooth;
+    const moving = Math.abs(yaw-target)+Math.abs(lean-aimX)+Math.abs(pitch-.72-aimY) > .0006;
+    last = moving ? now : 0;
+    paint();
+    if (moving) schedule();
   }
   function resize() {
-    const bounds=canvas.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
-    width=bounds.width;height=bounds.height;
-    const dpr=Math.min(window.devicePixelRatio||1,1.75);
+    width=canvas.clientWidth;
+    height=canvas.clientHeight;
+    if (!width || !height) return;
+    const dpr=Math.min(window.devicePixelRatio || 1,1.75,Math.sqrt(850000/(width*height)));
     canvas.width=Math.round(width*dpr);
     canvas.height=Math.round(height*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
     schedule();
   }
   document.getElementById('spin').addEventListener('click',() => {
-    targetTurn+=Math.PI*.72;
-    if (!running()) { turn=targetTurn;paint(); }
+    target=yaw+Math.PI*.72;
+    schedule();
   });
-  stage.addEventListener('pointermove',e => {
-    if (e.pointerType==='touch' || !running()) return;
+  stage.addEventListener('pointermove',event => {
+    if (event.pointerType==='touch' || !enabled()) return;
     const b=stage.getBoundingClientRect();
-    aimX=(e.clientX-b.left)/b.width*2-1;
-    aimY=(e.clientY-b.top)/b.height*2-1;
+    aimX=((event.clientX-b.left)/b.width-.5)*.65;
+    aimY=((event.clientY-b.top)/b.height-.5)*.5;
+    schedule();
   });
-  stage.addEventListener('pointerleave',() => {aimX=0;aimY=0;});
-  const observer = new IntersectionObserver(entries => {
-    scrollVisible=entries[0].isIntersecting;schedule();
-  });
-  observer.observe(canvas);
-  new ResizeObserver(resize).observe(stage);
-  window.addEventListener('studio:scene',e => {visible=e.detail.id==='overview';schedule();});
-  window.addEventListener('studio:motion',schedule);
+  const reset = () => { aimX=aimY=0; schedule(); };
+  stage.addEventListener('pointerleave',reset);
+  new IntersectionObserver(([entry]) => { visible=entry.isIntersecting; schedule(); }).observe(canvas);
+  new ResizeObserver(resize).observe(canvas);
+  window.addEventListener('studio:scene',event => { active=event.detail.id==='overview'; reset(); });
+  window.addEventListener('studio:motion',reset);
   document.addEventListener('visibilitychange',schedule);
-  visible = !document.getElementById('panel-overview').hidden;
-  resize();
 })();

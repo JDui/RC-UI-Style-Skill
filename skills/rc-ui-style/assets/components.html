@@ -25,36 +25,41 @@
   <link rel="stylesheet" href="studio-labs.css">
   <script src="studio-glass.js" defer></script>
   <script src="studio-labs.js" defer></script>
+  <link rel="stylesheet" href="rc-bar.css">
+  <script src="rc-bar.js" defer></script>
 </head>
 <body class="rc-ui rc-effects" data-theme="light" data-effect-profile="expressive" data-performance="normal" data-transparency="standard" data-motion="system">
 <main class="demo-wrap rc-stack">
-  <header class="rc-row demo-toolbar">
-    <h1>基础组件</h1>
-    <div class="rc-row">
-      <button class="rc-button" id="theme" type="button" aria-pressed="false">深色模式</button>
-      <label class="rc-label"><input id="performance" type="checkbox">低性能模式</label>
-    </div>
+  <header class="demo-toolbar">
+    <h1 class="rc-bar-title" data-rc-reserve="6">组件预览</h1>
+    <label class="rc-label" data-rc-priority="1"><input id="performance" type="checkbox">低性能模式</label>
+    <button class="rc-button" id="theme" type="button" aria-pressed="false">深色模式</button>
   </header>
-  <section class="rc-card glass-demo" data-glass-specimen>
-    <h2>Liquid Glass 3.0 与扫掠高光</h2>
-    <figure class="glass-stage">
-      <img src="reference-media/03-forest.jpg" width="1200" height="799" alt="阳光穿过林间的树干">
-      <div id="glass-pane" class="glass-pane rc-liquid-glass" data-rc-sweep data-rc-ripple="demo" data-material="glass" aria-hidden="true"></div>
-    </figure>
-  </section>
   <section class="rc-panel rc-stack component-assets">
-    <h2>资源筛选</h2>
-    <div class="rc-filters" role="group" aria-label="资源类型筛选">
+    <div class="measure-row">
+      <h2>分级收纳</h2>
+      <label for="bar-width">容器宽度</label>
+      <input id="bar-width" type="range" min="0" max="100" value="100">
+      <output id="bar-size" for="bar-width"></output>
+    </div>
+    <div class="bar-guide">
+      <header id="resource-bar">
+        <strong class="rc-bar-title" data-rc-reserve="4.5">素材库</strong>
+        <div class="rc-filters" role="group" aria-label="资源类型筛选" data-rc-priority="2">
       <span class="rc-selection" aria-hidden="true"></span>
       <button type="button" class="rc-filter" aria-pressed="true" data-filter="all">全部</button>
       <button type="button" class="rc-filter" aria-pressed="false" data-filter="image">参考图片</button>
       <button type="button" class="rc-filter" aria-pressed="false" data-filter="video">视频</button>
+        </div>
+        <label class="rc-label" data-rc-priority="1"><input id="show-meta" type="checkbox" checked>显示格式</label>
+        <button type="button" class="rc-button rc-button--primary" id="list-view" aria-pressed="false">列表视图</button>
+      </header>
     </div>
+    <div class="bar-result"><p id="filter-result" class="rc-muted" role="status">显示 2 个示例资源</p><span id="bar-level"></span></div>
     <div id="assets" class="demo-columns" aria-label="示例资源">
       <article class="demo-asset" data-kind="image"><img src="reference-media/06-lake.jpg" alt="山间湖面" width="1200" height="800"><div><strong>湖面参考</strong><p class="rc-muted">图片 · JPEG</p></div></article>
       <article class="demo-asset" data-kind="video"><img src="reference-media/02-coast.jpg" alt="海面纹理" width="1200" height="800"><div><strong>海岸分镜</strong><p class="rc-muted">视频示例 · 封面</p></div></article>
     </div>
-    <p id="filter-result" class="rc-muted" role="status">显示 2 个示例资源</p>
   </section>
   <div class="demo-columns">
     <section class="rc-card rc-stack">
@@ -68,11 +73,70 @@
       <p class="rc-muted" id="component-state" role="status"></p>
       <label class="rc-field">示例输入<input class="rc-input" autocomplete="off"></label>
     </section>
+    <section class="rc-card rc-stack timing-demo">
+      <header>
+        <h2>过渡节奏</h2>
+        <button type="button" class="rc-button" id="reverse-motion">切换方向</button>
+      </header>
+      <div id="timing-tracks" data-end="left">
+        <div class="timing-row" style="--duration:160ms;--ease:cubic-bezier(.22,1,.36,1)">
+          <span>按压反馈</span><i aria-hidden="true"></i><span>160 ms</span>
+        </div>
+        <div class="timing-row" style="--duration:245ms;--ease:cubic-bezier(.2,.78,.2,1)">
+          <span>场景切换</span><i aria-hidden="true"></i><span>245 ms</span>
+        </div>
+        <div class="timing-row" style="--duration:780ms;--ease:cubic-bezier(.3,.14,.55,.92)">
+          <span>玻璃扫光</span><i aria-hidden="true"></i><span>780 ms</span>
+        </div>
+      </div>
+    </section>
   </div>
+  <section class="rc-card glass-demo" data-glass-specimen>
+    <h2>Liquid Glass 3.0 与扫掠高光</h2>
+    <figure class="glass-stage">
+      <img src="reference-media/03-forest.jpg" width="1200" height="799" alt="阳光穿过林间的树干">
+      <div id="glass-pane" class="glass-pane rc-liquid-glass" data-rc-sweep data-rc-ripple="demo" data-material="glass" aria-hidden="true"></div>
+    </figure>
+  </section>
 </main>
 <script>
 (() => {
   const root = document.body;
+  const resources = document.getElementById('assets');
+  const bar = document.getElementById('resource-bar');
+  const guide = bar.parentElement;
+  const width = document.getElementById('bar-width');
+  const readout = document.getElementById('bar-size');
+  const level = document.getElementById('bar-level');
+  const list = document.getElementById('list-view');
+  function measure() {
+    const min = Math.min(guide.clientWidth, 236);
+    const size = Math.round(min + (guide.clientWidth - min) * width.valueAsNumber / 100);
+    bar.style.width = size + 'px';
+    readout.value = size + ' px';
+    width.setAttribute('aria-valuetext', readout.value);
+    width.disabled = guide.clientWidth <= min;
+  }
+  function updateLevel() {
+    const descriptions = ['全部展开','已收纳格式','已收纳格式与筛选'];
+    level.textContent = descriptions[bar.dataset.rcLevel] || descriptions[0];
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    window.RCBar.mount(document.querySelector('.demo-toolbar'), '组件设置');
+    measure();
+    window.RCBar.mount(bar,'更多素材操作');
+    new ResizeObserver(measure).observe(guide);
+    new MutationObserver(updateLevel).observe(bar,{attributes:true, attributeFilter:['data-rc-level']});
+    updateLevel();
+  });
+  width.addEventListener('input',measure);
+  list.addEventListener('click',() => {
+    const on = resources.classList.toggle('list-view');
+    list.setAttribute('aria-pressed', String(on));
+  });
+  document.getElementById('show-meta').addEventListener('change', event => {
+    for (const description of resources.querySelectorAll('p')) description.hidden = !event.target.checked;
+  });
   const theme = document.getElementById('theme');
   theme.addEventListener('click', () => {
     const dark = root.dataset.theme !== 'dark';
@@ -81,6 +145,10 @@
   });
   document.getElementById('performance').addEventListener('change', event => {
     root.dataset.performance = event.target.checked ? 'low' : 'normal';
+  });
+  const tracks = document.getElementById('timing-tracks');
+  document.getElementById('reverse-motion').addEventListener('click', () => {
+    tracks.dataset.end = tracks.dataset.end === 'left' ? 'right' : 'left';
   });
   const group = document.querySelector('.rc-filters');
   const selection = group.querySelector('.rc-selection');

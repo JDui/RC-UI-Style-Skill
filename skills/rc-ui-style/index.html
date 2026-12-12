@@ -12,6 +12,9 @@
   <script src="assets/rc-effects-boot.js" defer></script>
   <script src="assets/studio-routes.js" defer></script>
   <script src="assets/studio-glass.js" defer></script>
+  <link rel="stylesheet" href="assets/rc-bar.css">
+  <script src="assets/rc-bar.js" defer></script>
+  <script src="assets/studio-viewport.js" defer></script>
   <script src="assets/studio.js" defer></script>
   <script src="assets/studio-optics.js" defer></script>
 </head>
@@ -19,21 +22,34 @@
   <a class="skip" href="#studio-main">跳到展示内容</a>
   <div class="app">
     <aside class="rail" aria-label="展示台导航">
-      <a class="brand" href="#overview" aria-label="RC UI Studio 场景总览"><img src="assets/studio-icon.svg" alt="" width="36" height="36"><span>RC UI <b>Studio</b></span></a>
+      <a class="brand" href="#overview" aria-label="RC UI Studio 场景总览"><img src="assets/studio-icon.svg" alt="" width="28" height="28"><span>RC UI <b>Studio</b></span></a>
       <div id="studio-tabs" class="tabs" role="tablist" aria-label="展示场景" aria-orientation="vertical"></div>
     </aside>
     <div class="workspace">
       <header class="chrome">
-        <div class="location"><button id="rail-toggle" class="icon-button" type="button" aria-label="收起侧栏" aria-expanded="true" title="收起侧栏" data-icon="sidebar"></button><span class="brand-mobile">RC</span><h1 id="current-label">场景总览</h1></div>
-        <div class="chrome-actions"><button id="motion-toggle" class="motion-button" type="button" aria-pressed="true"><span data-icon="activity"></span><span id="motion-label">动效开启</span></button><button id="shell-theme" type="button" class="icon-button" aria-label="展厅切换为深色" title="展厅切换为深色"></button><span class="v-divider"></span><a class="repo" href="https://github.com/JDui/RC-UI-Style-Skill" target="_blank" rel="noopener" aria-label="在新标签页打开 GitHub 仓库"><span data-icon="github"></span><span>GitHub</span></a></div>
+        <div class="location" data-rc-reserve="8.75">
+          <button id="rail-toggle" class="icon-button" type="button" aria-label="收起侧栏" aria-controls="studio-tabs" aria-expanded="true" title="收起侧栏" data-icon="sidebar"></button>
+          <button id="scene-toggle" type="button" aria-haspopup="dialog" aria-controls="scene-picker" aria-label="切换场景">
+            <img src="assets/studio-icon.svg" alt="" width="25" height="25">
+            <span id="scene-label">场景总览</span><span data-icon="down"></span>
+          </button>
+          <h1 id="current-label">场景总览</h1>
+        </div>
+        <button id="size-toggle" type="button" class="tool" aria-haspopup="dialog" aria-controls="size-picker" title="预览场景尺寸" aria-label="预览场景尺寸">
+          <span data-icon="screen"></span><span id="size-label">自适应</span><span data-icon="down"></span>
+        </button>
+        <button id="size-reset" type="button" class="icon-button" title="恢复自适应" aria-label="恢复自适应" data-icon="close" hidden></button>
+        <button id="motion-toggle" data-rc-priority="3" class="tool" type="button" aria-pressed="true"><span data-icon="activity"></span><span id="motion-label">动效开启</span></button>
+        <button id="shell-theme" data-rc-priority="2" data-rc-caption="展厅主题" type="button" class="icon-button" aria-label="展厅切换为深色" title="展厅切换为深色"></button>
+        <a class="tool repo" data-rc-priority="1" href="https://github.com/JDui/RC-UI-Style-Skill" target="_blank" rel="noopener" aria-label="在新标签页打开 GitHub 仓库" title="GitHub"><span data-icon="github"></span><span>GitHub</span></a>
       </header>
       <main id="studio-main" tabindex="-1">
+        <div id="viewport">
         <section id="panel-overview" class="overview pane" hidden role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
           <div class="overview-inner">
             <div class="features">
               <article class="feature photo-feature rc-effects" data-rc-sweep-root>
                 <div id="photo-background" class="photo-background"><img src="assets/reference-media/01-mountain.jpg" alt="山谷、群峰与针叶林" fetchpriority="high"></div>
-                <div class="photo-shade"></div>
                 <div id="overview-photo-glass" class="feature-foot rc-liquid-glass" data-rc-sweep>
                   <canvas class="photo-glass-image" aria-hidden="true" hidden></canvas>
                   <h2><a href="#gallery">影像图库<span class="circle-link" data-icon="enter"></span></a></h2>
@@ -52,9 +68,28 @@
             </section>
           </div>
         </section>
+        </div>
+        <div id="scene-loading" role="status" hidden></div>
       </main>
     </div>
   </div>
+  <dialog id="scene-picker" class="picker" aria-label="切换场景">
+    <div class="picker-head"><strong>切换场景</strong><button type="button" class="icon-button" data-icon="close" aria-label="关闭场景导航" autofocus></button></div>
+  </dialog>
+  <dialog id="size-picker" class="picker" aria-labelledby="size-title">
+    <form id="size-form">
+      <div class="picker-head"><strong id="size-title">场景视口</strong><button type="button" class="icon-button" data-icon="close" aria-label="关闭尺寸设置"></button></div>
+      <div class="size-fields">
+        <label>宽度<input id="size-width" type="number" inputmode="numeric" min="320" max="5120" required></label>
+        <button id="size-swap" type="button" class="icon-button" data-icon="swap" aria-label="交换宽高" title="交换宽高"></button>
+        <label>高度<input id="size-height" type="number" inputmode="numeric" min="280" max="5120" required></label>
+        <button type="submit" class="apply">应用</button>
+      </div>
+      <div id="presets"></div>
+      <button id="size-auto" type="button">跟随窗口</button>
+      <p>尺寸以 CSS 像素为单位，仅缩放预览。<span id="size-scale"></span></p>
+    </form>
+  </dialog>
   <noscript>展示台需要 JavaScript。可直接查看<a href="assets/reference.html?standalone=1">图库</a>或<a href="assets/font-comparison.html?standalone=1">字形对照</a>。</noscript>
 </body>
 </html>

@@ -1,11 +1,18 @@
 ---
 name: rc-ui-style
-description: 设计、实现、审查和修正 RedialC 风格的 UI：MiSans 字体基线、轻磨砂与 Liquid Glass 3.0 分层材质、扫掠高光、分级圆角、紧凑排版与 Kiseki 动效。用于工具界面、媒体图库、SNS 聊天、数字资产管理、3D 工作区、任务工作台、桌面浮层、仪表盘、编辑表单和展示首页，以及场景化 UI 设计、字体渲染/字重/中日文回退/缩放清晰度、玻璃材质/折射/高光/扫掠、分辨率/断点/折叠与小窗衔接、跨布局操作一致性、操作往返与动画逐帧连续性；保留业务、主题和媒体真实色彩，按证据报告覆盖与未验证项。
+description: 设计、实现、审查和修正 RedialC 风格的 UI：单行抬头与按优先级收纳、容器宽高适配、MiSans 混排与数值对齐、微磨砂折射玻璃与扫掠高光、分级圆角、低多边形装饰与可中断的 Kiseki 动效。用于工具界面、媒体图库、SNS 聊天、数字资产管理、3D 工作区、任务工作台、桌面浮层、仪表盘、编辑表单和展示首页，以及场景化 UI 设计、字体渲染/字重/中日文回退/缩放清晰度、玻璃材质/折射/高光/扫掠、分辨率/断点/折叠与小窗衔接、跨布局操作一致性、操作往返与动画逐帧连续性；保留业务、主题和媒体真实色彩，按证据报告覆盖与未验证项。
 ---
 
-# RC UI 风格 2.5
+# RC UI 风格 2.6
 
-**版本：2.5。** 字体基线改为 MiSans，并新增 Liquid Glass 3.0 材质与扫掠动画规范；保留平台原生文字栅格化边界。 新增字体渲染规范、可复用排版基线与可操作字样对照；把真实字面、中日文回退、DPI、加载与动画终态清晰度纳入审查。区分浏览器排版与原生栅格化能力，不把 CSS 声明当作新的渲染算法。沿用分辨率衔接、操作契约、动效和文案体系；历史截图及报告仅证明其记录的源码与环境。
+先为当前任务保住操作空间。再对齐文字与控件、安排表面层次和动效。沿用项目主题、关键行为与媒体原色。
+
+## 先定四条规则
+
+1. **抬头保持单行。** 空间不足时按[单行抬头与分级收纳](references/adaptive-header.md)处理。先省重复信息，再成组移入“更多”。禁止工具换行或突然撑高模块。宽度恢复时还原原控件。用[可拖动工具栏](index.html#components)核对收纳过程。
+2. **两个方向分别预算。** 根据每个模块的可用宽度、可用高度、文字和输入方式决定结构。横屏短窗优先保留画布、输入和底部动作。切换比例、侧栏或折叠状态时不重建任务。
+3. **对齐到内容。** 先统一栏起点、控件中心和第一行基线。数值按精度及末位对齐，单位独立成列。中日文、拉丁字母、标点和图标按实际字面查光学重心。到[排版实验室](index.html#typography)打开对齐参考线。
+4. **动效有终点。** 新内容可用后再交接。扫光和指针高光独立于照片折射，停稳、离屏、后台不空转。低多边形、几何刻度和切面限于少量非业务区域，见[视觉系统](references/visual-system.md)。
 
 ## 先识别当前任务
 
@@ -28,7 +35,7 @@ description: 设计、实现、审查和修正 RedialC 风格的 UI：MiSans 字
 | 动画不合理、闪烁帧、跳变、错帧、层级进退 | [动效逐帧审查](references/audit-motion.md)、[动效连续性规范](references/motion-v2.md) |
 | 元素对齐、视觉重心、留白、框体定位、溢出 | [布局与留白审查](references/audit-layout.md)、[视觉系统](references/visual-system.md) |
 | 字体发硬、发虚、过细、发黑、中日文混排或缩放异常 | [字体渲染与 FNT-01～FNT-16](references/typography.md)、[视觉系统](references/visual-system.md)、[验收规则](references/acceptance.md) |
-| 分辨率衔接、连续缩放、折叠/小窗、操作逻辑一致性 | [响应式衔接与操作一致性](references/audit-responsive.md)、[布局审查](references/audit-layout.md)、[往返审查](references/audit-navigation.md) |
+| 分辨率衔接、连续缩放、折叠/小窗、操作逻辑一致性 | [抬头与收纳](references/adaptive-header.md)、[响应式衔接与操作一致性](references/audit-responsive.md)、[布局审查](references/audit-layout.md)、[往返审查](references/audit-navigation.md) |
 | 点不到、点穿、状态不同步、焦点丢失 | [组件状态审查](references/audit-components.md)、[组件规则](references/components.md) |
 | 按钮、文案、设置描述与动作语义 | [文案与操作语义规范](references/content-style.md)、[组件状态审查](references/audit-components.md)、[往返逻辑审查](references/audit-navigation.md) |
 | 交付检查结果与复验 | [审查报告模板](references/audit-report-template.md)、[验收与独立评分](references/acceptance.md) |
@@ -72,12 +79,6 @@ description: 设计、实现、审查和修正 RedialC 风格的 UI：MiSans 字
 - 示例：“进入精彩的影像世界” → “作品图库”；“为你精心准备中” → “加载中”；“奇迹般完成” → “已完成”。不要把参考图中的英文口号当作生产文案。
 - restrained / expressive / showcase 三档仅控制视觉与动效，不改变文案要求。提交前检查按钮、导航、提示、空状态、加载、错误、成功和示例内容。
 
-## Liquid Glass 3.0 与扫掠动画
-
-- 液态玻璃按 [Liquid Glass 3.0 指南](references/liquid-glass-3.md) 实施；分层实现背景透射、折射/高光与阴影，不把单一 blur 当作完整液态玻璃。
-- 高表现玻璃只用于导航岛、浮层和少量重点表面；高密度正文、表格、表单和编辑画布优先 solid。业务媒体本体不得被染色或模糊。
-- 扫掠是一次性反射反馈，不是永久循环装饰；按专门规范触发、限频、打断与降级。
-
 ## 字体渲染强制规则
 
 - 按 [FNT-01～FNT-16](references/typography.md) 检查字体选择、真实字重与轴、语言回退、排版、对比度、加载、缩放和动效终态。柔和来自字形、笔画密度与排版的配合，不能用模糊、描边、重影或降低整块文字的不透明度代替清晰渲染。
@@ -90,7 +91,8 @@ description: 设计、实现、审查和修正 RedialC 风格的 UI：MiSans 字
 
 - 液态玻璃按 [Liquid Glass 3.0 指南](references/liquid-glass-3.md) 实施；分层实现背景透射、折射/高光与阴影，不把单一 blur 当作完整液态玻璃。
 - 高表现玻璃只用于导航岛、浮层和少量重点表面；高密度正文、表格、表单和编辑画布优先 solid。业务媒体本体不得被染色或模糊。
-- 扫掠是一次性反射反馈，不是永久循环装饰；按专门规范触发、限频、打断与降级。
+- 可控照片按[采样实现](assets/studio-glass.js)分离缩小后的透射底图、窄边折射与独立扫光。普通浮层先用轻量材质，列表和卡片不逐项开背景模糊。用[动效实验室](index.html#effects)对照原图、磨砂 0–4 档、暂停和拖动。
+- 默认只扫一次，离屏取消。持续演示只在可暂停的材质展品中使用。减弱动态效果、减少透明度、强制颜色和低性能分开处理。
 
 ## 保持六个核心特征
 
@@ -124,6 +126,7 @@ description: 设计、实现、审查和修正 RedialC 风格的 UI：MiSans 字
 - 按钮、输入、导航、卡片及状态：读 [组件规则](references/components.md)。
 - 基础时长与项目例外：读 [动效规则](references/motion.md)；2.0 场景切换、图表和面板必须读 [连续性规范](references/motion-v2.md)。
 - 氛围、材质切换、光标聚光、局部视差、导航岛、Bento、媒体联动与内容编排：先读 [效果目录](references/kiseki-effects.md)，再读 [实现配方](references/effects-recipes.md)。目录中的观测、源码证据与 RC 合成建议必须分开。
+- 标题与工具栏按[收纳规则](references/adaptive-header.md)接入 [rc-bar.css](assets/rc-bar.css) 和 [rc-bar.js](assets/rc-bar.js)。用[展示台回归脚本](scripts/verify_studio.py)检查交互与宽度边界。
 - 新界面可从 [局部 CSS 模板](assets/rc-ui.css) 和 [组件示例](assets/components.html) 选取片段；已有项目映射到自身 token，不无条件导入。
 - 需要增强实现时，按 [实现配方](references/effects-recipes.md) 选用 [效果 CSS](assets/rc-effects.css)、[运行时](assets/rc-effects.js)、[扫掠事件桥](assets/rc-effects-boot.js) 和 [效果示例](assets/effects.html)。保留原基础模板的可用性；示例数据与播放器状态不冒充真实业务。
 - 遇到风格冲突或需要复刻具体参考项目：读 [来源与例外](references/source-map.md)，查当前实现后再决定，不把历史数值当永久事实。

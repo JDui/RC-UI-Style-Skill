@@ -11,6 +11,24 @@
   const status = document.querySelector('#type-status');
   const themeInputs = [...document.querySelectorAll('input[name="theme"]')];
   let resizeFrame = 0;
+  if (document.documentElement.hasAttribute('data-studio')) {
+    document.querySelector('.intro').append(document.querySelector('.theme-control'));
+    document.querySelector('.topbar').hidden = true;
+  }
+  window.RCBar.mount(document.querySelector('.control-panel'), '更多正文设置');
+  for (const row of document.querySelectorAll('.readouts .rc-measure')) {
+    const input = row.querySelector('input');
+    const unit = row.querySelector('.rc-type-unit').textContent;
+    const output = row.querySelector('output');
+    const format = () => {
+      const value = input.valueAsNumber;
+      const text = unit === 'K' ? value.toLocaleString('en-US') : value.toFixed(2).replace('-', '−');
+      output.value = text;
+      input.setAttribute('aria-valuetext', text + ' ' + unit);
+    };
+    input.addEventListener('input', format);
+    format();
+  }
 
   function updateEnvironment() {
     const style = getComputedStyle(bodyText);

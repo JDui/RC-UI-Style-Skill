@@ -2,17 +2,27 @@
   'use strict';
   const { scenes, byId } = window.RCStudioRoutes;
   const root = document.documentElement;
-  const main = document.getElementById('studio-main');
   const nav = document.getElementById('studio-tabs');
   const index = document.getElementById('scene-index');
   const filters = document.getElementById('filters');
   const media = matchMedia('(prefers-reduced-motion: reduce)');
-  const mobile = matchMedia('(max-width:700px)');
+  const mobile = matchMedia('(max-width:760px), (max-height:520px)');
+  const slim = matchMedia('(max-width:1099px)');
+  const viewport = document.getElementById('viewport');
+  const picker = document.getElementById('scene-picker');
+  const trigger = document.getElementById('scene-toggle');
+  const rail = document.querySelector('.rail');
+  const railToggle = document.getElementById('rail-toggle');
+  const loading = document.getElementById('scene-loading');
   const origin = location.origin === 'null' ? '*' : location.origin;
   const release = new URL(document.currentScript.src).searchParams.get('v');
   const frames = new Map();
   let current = null;
+  let shown = null;
+  let arrival = null;
   let transition = null;
+  let markerMotion = null;
+  let compact = false;
   let hasMounted = false;
   let filter = 'all';
   let paused = false;
@@ -38,6 +48,8 @@
     components:'M3 3h7v7H3z M14 4h7v5h-7z M3 18l4-6 4 6z M21 16a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z',
     type:'M3 5h14 M10 5v15 M7 20h6 M14 12h8 M18 12v8',
     font:'M2 18 8 4l6 14 M4 14h8 M16 11c5-3 7 1 5 3v4 M21 14c-7-2-7 6 0 3',
+    down:'m6 9 6 6 6-6',close:'m6 6 12 12 M18 6 6 18',
+    swap:'M3 8h17l-4-4 M21 16H4l4 4',screen:'M3 4h18v13H3z M12 17v3 M8 20h8',
     sidebar:'M3 4h18v16H3z M9 4v16',activity:'M2 12h4l3-7 5 14 3-8 2 1h3',
     pause:'M8 5v14 M16 5v14',prev:'m14 5-7 7 7 7',next:'m10 5 7 7-7 7',
     enter:'M6 18 18 6 M7 6h11v11',rotate:'M20 10a8 8 0 1 0 0 5 M20 4v6h-6',
@@ -78,7 +90,7 @@
         panel.className = 'pane scene-panel';
         panel.setAttribute('role','tabpanel');
         panel.hidden = true;
-        main.append(panel);
+        viewport.append(panel);
       }
     }
     nav.append(wrap);
@@ -87,38 +99,76 @@
   marker.className = 'nav-indicator';
   marker.setAttribute('aria-hidden','true');
   nav.prepend(marker);
-  function markTab() {
+  function markTab(animate = false) {
     const active = document.getElementById('tab-'+current?.id);
-    if (!active || !active.clientWidth) return;
-    const bounds = active.getBoundingClientRect(), box = nav.getBoundingClientRect();
-    marker.style.transform = 'translate('+ (bounds.left - box.left + nav.scrollLeft)+'px,'+(bounds.top - box.top + nav.scrollTop)+'px)';
-    marker.style.width = bounds.width+'px';
-    marker.style.height = bounds.height+'px';
+    if (!active?.clientWidth) return;
+    const from = marker.getBoundingClientRect();
+    const bounds = active.getBoundingClientRect();
+    const x = active.offsetLeft;
+    const y = active.offsetTop;
+    markerMotion?.cancel();
+    marker.style.transform = 'translate('+x+'px,'+y+'px)';
+    marker.style.width = active.offsetWidth+'px';
+    marker.style.height = active.offsetHeight+'px';
+    if (animate && motionOn() && from.width && !mobile.matches && marker.animate) {
+      markerMotion = marker.animate([
+        {transform:'translate('+(x+from.left-bounds.left)+'px,'+(y+from.top-bounds.top)+'px)'},
+        {transform:marker.style.transform}
+      ],{duration:245,easing:'cubic-bezier(.2,.85,.22,1)'});
+    }
     nav.classList.add('has-indicator');
-    nav.setAttribute('aria-orientation',mobile.matches ? 'horizontal' : 'vertical');
   }
 
   const art = {
-    gallery:'', viewport3d:'<span class="wire-cube"><i></i><i></i><i></i></span>',
+    gallery:'',
+    viewport3d:`<svg class="facet" viewBox="0 0 80 80" aria-hidden="true">
+      <path fill="#acd5c9" d="M9 28 30 6 61 14 72 40 51 71 21 63Z"/>
+      <path fill="#dbefe6" d="M9 28 30 6 38 33Z"/>
+      <path fill="#84bcad" d="M30 6 61 14 38 33Z"/>
+      <path fill="#599289" d="M61 14 72 40 38 33Z"/>
+      <path fill="#316665" d="M72 40 51 71 38 33Z"/>
+      <path fill="#447a71" d="M51 71 21 63 38 33Z"/>
+      <path fill="none" stroke="#d5fff2" stroke-width=".8" d="M9 28 30 6 61 14 72 40 51 71 21 63Z M9 28 38 33 72 40 M30 6 51 71 M21 63 38 33 61 14"/>
+    </svg>`,
     chat:'<span class="chat-mini"><i></i><i></i><i></i></span>',
     assets:'<span class="swatches"><i></i><i></i><i></i></span>',
-    components:'<span class="sample-switch"></span>',settings:'<span class="sample-switch"></span>',
-    effects:'<span class="ring-sample"></span>',typography:icon('type'),
-    'font-comparison':icon('font'),
+    components:'<span class="knobs"><i></i><i></i><i></i><i></i></span>',settings:'<span class="sample-switch"></span>',
+    effects:'<span class="ring-sample"></span>',typography:'<span class="glyph">Aa</span>',
+    'font-comparison':'<span class="glyph">永</span>',
   };
   const order = ['gallery','viewport3d','chat','assets','tasks','files','editor','settings','effects','components','typography','font-comparison'];
   function drawIndex(animate = false) {
     const matches = order.map(id => byId.get(id)).filter(scene => filter === 'all' || scene.group === filter);
-    index.replaceChildren();
+    const cards = new Map(Array.from(index.children, card => [card.hash.slice(1), card]));
+    const before = new Map();
+    for (const card of cards.values()) {
+      if (!card.hidden) before.set(card,card.getBoundingClientRect());
+      card.getAnimations().forEach(a => a.cancel());
+      card.hidden = !matches.some(scene => '#' + scene.id === card.hash);
+    }
     matches.forEach((scene,i) => {
+      if (cards.has(scene.id)) return;
       const card = document.createElement('a');
       card.className = 'scene-card';
       card.href = '#'+scene.id;
       const illustration = art[scene.id] ?? '<span class="mini-sheet"><i></i><i></i><i></i></span>';
-      card.innerHTML = '<div class="card-art art-'+scene.id+'" aria-hidden="true">'+illustration+'</div><div class="card-caption"><strong>'+scene.label+'</strong></div>';
+      card.innerHTML = '<div class="card-art art-'+scene.id+'" aria-hidden="true">'+illustration+'</div><div class="card-caption"><strong>'+scene.label+'</strong>'+icon('enter')+'</div>';
       index.append(card);
-      if (animate && motionOn()) card.animate?.([{opacity:.25,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:230,delay:Math.min(i,5)*22,fill:'backwards'});
     });
+    if (animate && motionOn()) {
+      const scale = viewport.getBoundingClientRect().width / viewport.offsetWidth;
+      const moves = matches.map(scene => {
+        const card = cards.get(scene.id);
+        return {card, old:before.get(card), now:card.getBoundingClientRect()};
+      });
+      moves.forEach(({card,old,now},i) => {
+        const x = old ? (old.left - now.left) / scale : 0;
+        const y = old ? (old.top - now.top) / scale : 8;
+        if (!x && !y) return;
+        card.animate?.([{opacity:old ? 1 : 0,translate:x+'px '+y+'px'},{opacity:1,translate:'0 0'}],
+          {duration:260,easing:'cubic-bezier(.2,.82,.22,1)',delay:old ? 0 : Math.min(i,5)*16,fill:'backwards'});
+      });
+    }
     document.getElementById('scene-count').textContent = matches.length;
   }
   filters.addEventListener('click',e => {
@@ -155,13 +205,12 @@
       photoCanvas.hidden = true;
       return;
     }
-    const field = background.getBoundingClientRect();
-    const box = photoGlass.getBoundingClientRect();
+
     const painted = photoLens.draw(img, {
-      fieldWidth: field.width, fieldHeight: field.height,
-      left: box.left - field.left + photoGlass.clientLeft, top: box.top - field.top + photoGlass.clientTop,
+      fieldWidth: background.clientWidth, fieldHeight: background.clientHeight,
+      left: photoGlass.offsetLeft + photoGlass.clientLeft, top: photoGlass.offsetTop + photoGlass.clientTop,
       width: photoGlass.clientWidth, height: photoGlass.clientHeight,
-      radius: parseFloat(getComputedStyle(photoGlass).borderTopLeftRadius)
+      frost: 3, radius: parseFloat(getComputedStyle(photoGlass).borderTopLeftRadius)
     });
     photoCanvas.hidden = !painted;
   }
@@ -193,7 +242,7 @@
       window.RCSweep?.play(photoGlass);
     },{once:true});
   }
-  let photoIndex = 0, photoVersion = 0;
+  let photoIndex = 0, photoVersion = 0, photoTransition;
   async function stepPhoto(step) {
     photoIndex = (photoIndex + step + photos.length) % photos.length;
     const pos = photoIndex, version = ++photoVersion;
@@ -203,6 +252,8 @@
     image.src = 'assets/reference-media/'+file+'.jpg';
     try { await image.decode(); } catch { if (!image.naturalWidth) return; }
     if (version !== photoVersion) return;
+    // Keep an opaque previous image even when the next decode wins mid-fade.
+    photoTransition?.finish();
     const prev = background.lastElementChild;
     background.replaceChildren(prev,image);
     photoCanvas.hidden = true;
@@ -210,7 +261,12 @@
     window.RCSweep?.play(photoGlass);
     if (motionOn() && image.animate) {
       const animation = image.animate([{opacity:0,transform:'scale(1.035)'},{opacity:1,transform:'scale(1)'}],{duration:510,easing:'cubic-bezier(.2,.7,.2,1)'});
-      const finish = () => { prev.remove(); schedulePhotoGlass(); };
+      photoTransition = animation;
+      const finish = () => {
+        if (photoTransition === animation) photoTransition = null;
+        prev.remove();
+        schedulePhotoGlass();
+      };
       animation.finished.then(finish,finish);
     } else {
       prev.remove();
@@ -233,6 +289,7 @@
     btn.querySelector('[data-icon]').innerHTML = icon(on ? 'activity' : 'pause');
     document.getElementById('motion-label').textContent = media.matches ? '系统减少动效' : on ? '动效开启' : '动效关闭';
     btn.disabled = media.matches;
+    btn.setAttribute('aria-label', document.getElementById('motion-label').textContent);
     btn.title = media.matches ? '跟随系统减少动效设置' : on ? '关闭展示动效' : '打开展示动效';
     if (!on) document.getAnimations?.().forEach(a => {try { a.finish(); } catch { a.cancel(); }});
     frames.forEach(syncFrame);
@@ -248,7 +305,7 @@
     root.dataset.theme = theme;
     const btn = document.getElementById('shell-theme');
     btn.innerHTML = icon(theme === 'dark' ? 'sun' : 'moon');
-    btn.title = btn.ariaLabel = theme === 'dark' ? '展厅切换为浅色' : '展厅切换为深色';
+    btn.dataset.rcCaption = btn.title = btn.ariaLabel = theme === 'dark' ? '展厅切换为浅色' : '展厅切换为深色';
   }
   document.getElementById('shell-theme').addEventListener('click',() => {
     theme = theme === 'dark' ? 'light' : 'dark';
@@ -276,25 +333,66 @@
     frame.dataset.file = scene.file;
     frame.title = scene.label;
     frame.src = url.href;
-    frame.addEventListener('load',() => syncFrame(frame));
+    frame.addEventListener('load',() => {
+      if (origin === '*' || frame.contentDocument?.documentElement.hasAttribute('data-studio')) ready(frame);
+    });
     frames.set(scene.file,frame);
     panel.append(frame);
   }
+  function ready(frame) {
+    if (frames.get(frame.dataset.file) !== frame || frame.dataset.ready) return;
+    frame.dataset.ready = 'true';
+    syncFrame(frame);
+    if (current.file === frame.dataset.file && arrival) {
+      const commit = arrival;
+      requestAnimationFrame(() => { if (arrival === commit) commit(); });
+    }
+  }
+
+  // Keep the last painted panel underneath the incoming one. Only the newest
+  // request can make a frame interactive, even when a cold load completes late.
+  function present(panel, direction) {
+    const previous = shown;
+    transition?.finish();
+    delete panel.dataset.pending;
+    panel.inert = false;
+    panel.hidden = false;
+    shown = panel;
+    if (!previous || previous === panel) return;
+    if (!motionOn() || !panel.animate || document.hidden) {
+      previous.hidden = true;
+      return;
+    }
+    panel.style.zIndex = '1';
+    const anim = panel.animate([
+      {opacity:0, transform:'translateX('+direction*7+'px)'},
+      {opacity:1, transform:'none'}
+    ], {duration:245,easing:'cubic-bezier(.2,.78,.2,1)'});
+    const finish = () => {
+      if (transition?.anim !== anim) return;
+      transition = null;
+      anim.cancel();
+      panel.style.removeProperty('z-index');
+      previous.hidden = true;
+    };
+    transition = {anim,finish};
+    anim.finished.then(finish,finish);
+  }
+
+  let slow, timeout;
   function route(focusPanel = false) {
     const next = byId.get(location.hash.slice(1)) || byId.get('overview');
     if (current === next) return;
     const previous = current;
     current = next;
-    transition?.cancel();
+    transition?.finish();
+    clearTimeout(slow);
+    clearTimeout(timeout);
+    loading.hidden = true;
     const panel = document.getElementById(panelId(next));
     const oldPanel = previous && document.getElementById(panelId(previous));
     const focusWasInside = oldPanel?.contains(document.activeElement);
-    if (oldPanel && oldPanel !== panel) oldPanel.hidden = true;
-    panel.hidden = false;
-    if (next.file) {
-      ensureFrame(next,panel);
-      frames.get(next.file).title = next.label;
-    }
+    const direction = scenes.indexOf(next) >= scenes.indexOf(previous) ? 1 : -1;
     panel.setAttribute('aria-labelledby','tab-'+next.id);
     for (const scene of scenes) {
       const tab = document.getElementById('tab-'+scene.id);
@@ -302,17 +400,59 @@
       tab.tabIndex = scene === next ? 0 : -1;
     }
     const activeTab = document.getElementById('tab-'+next.id);
-    activeTab.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
-    markTab();
+    if (activeTab.clientWidth) activeTab.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    markTab(!!previous);
     document.getElementById('current-label').textContent = next.label;
+    document.getElementById('scene-label').textContent = next.label;
+    trigger.setAttribute('aria-label','切换场景，当前为' + next.label);
     document.title = next.label+' · RC UI Studio';
-    frames.forEach(syncFrame);
-    if (motionOn() && panel.animate) {
-      const direction = !previous || scenes.indexOf(next) >= scenes.indexOf(previous) ? 1 : -1;
-      transition = panel.animate([{opacity:.48,transform:'translateX('+direction*10+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:290,easing:'cubic-bezier(.18,.8,.22,1)'});
+    if (focusPanel || focusWasInside || nav.contains(document.activeElement)) {
+      (mobile.matches && !picker.open ? trigger : activeTab).focus({preventScroll:true});
     }
-    if (focusPanel || focusWasInside) activeTab.focus({preventScroll:true});
+    for (const other of viewport.children) {
+      if (other !== panel) {
+        other.inert = true;
+        if (other !== shown) other.hidden = true;
+      }
+    }
+    if (next.file) {
+      ensureFrame(next,panel);
+      frames.get(next.file).title = next.label;
+    }
+    frames.forEach(syncFrame);
     hasMounted = true;
+    const commit = () => {
+      arrival = null;
+      clearTimeout(slow);
+      clearTimeout(timeout);
+      loading.hidden = true;
+      present(panel,direction);
+      syncPhotoGlass();
+    };
+    if (!next.file || frames.get(next.file).dataset.ready) commit();
+    else {
+      panel.inert = true;
+      panel.dataset.pending = '';
+      panel.hidden = false;
+      arrival = commit;
+      slow = setTimeout(() => {
+        loading.textContent = '正在打开' + next.label;
+        loading.hidden = false;
+      },240);
+      timeout = setTimeout(() => {
+        loading.textContent = next.label + '加载较慢';
+        const retry = document.createElement('button');
+        retry.textContent = '重试';
+        retry.onclick = () => {
+          const frame = frames.get(next.file);
+          frame.remove();
+          frames.delete(next.file);
+          current = null;
+          route(true);
+        };
+        loading.append(retry);
+      },10000);
+    }
     syncPhotoGlass();
     window.dispatchEvent(new CustomEvent('studio:scene',{detail:{id:next.id}}));
   }
@@ -327,6 +467,7 @@
     if (!a || !byId.has(a.hash.slice(1))) return;
     e.preventDefault();
     go(a.hash.slice(1),!nav.contains(a));
+    if (picker.open && nav.contains(a)) picker.close();
   });
   document.querySelector('.skip').addEventListener('click',event => {
     event.preventDefault();
@@ -337,8 +478,8 @@
     const tab = e.target.closest('[role=tab]');
     if (!tab) return;
     const i = scenes.findIndex(scene => tab.id === 'tab-'+scene.id);
-    const vertical = !mobile.matches;
-    const increment = e.key === (vertical?'ArrowDown':'ArrowRight') ? 1 : e.key === (vertical?'ArrowUp':'ArrowLeft') ? -1 : 0;
+    const increment = e.key === 'ArrowDown' || (picker.open && e.key === 'ArrowRight') ? 1
+      : e.key === 'ArrowUp' || (picker.open && e.key === 'ArrowLeft') ? -1 : 0;
     let next;
     if (increment) next = scenes[(i+increment+scenes.length)%scenes.length];
     else if (e.key === 'Home' || e.key === 'End') next = e.key === 'Home' ? scenes[0] : scenes.at(-1);
@@ -352,22 +493,44 @@
     if (e.origin !== location.origin) return;
     const frame = [...frames.values()].find(item => item.contentWindow === e.source);
     if (!frame) return;
-    if (e.data?.type === 'rc-studio-ready') syncFrame(frame);
+    if (e.data?.type === 'rc-studio-ready') ready(frame);
     if (e.data?.type === 'rc-studio-route' && frame.dataset.file === current.file && byId.has(e.data.id)) go(e.data.id,true);
   });
   window.addEventListener('hashchange',() => route());
-  const railToggle = document.getElementById('rail-toggle');
+  function dock() {
+    const inside = nav.contains(document.activeElement);
+    const small = mobile.matches;
+    const icons = compact || slim.matches;
+    if (!small && picker.open) picker.close();
+    const host = small ? picker : rail;
+    if (nav.parentElement !== host) host.append(nav);
+    root.dataset.compact = String(icons);
+    railToggle.setAttribute('aria-expanded',String(!icons));
+    railToggle.title = railToggle.ariaLabel = icons ? '展开侧栏' : '收起侧栏';
+    const active = nav.querySelector('[aria-selected=true]');
+    if (inside) (small ? trigger : active)?.focus({preventScroll:true});
+    active?.scrollIntoView({block:'nearest'});
+    markTab();
+  }
   railToggle.addEventListener('click',() => {
-    const compact = root.dataset.compact !== 'true';
-    root.dataset.compact = String(compact);
-    railToggle.setAttribute('aria-expanded',String(!compact));
-    railToggle.title = railToggle.ariaLabel = compact ? '展开侧栏' : '收起侧栏';
+    compact = !compact;
+    dock();
+  });
+  trigger.addEventListener('click',() => {
+    picker.showModal();
+    const active = nav.querySelector('[aria-selected=true]');
+    active.focus({preventScroll:true});
+    active.scrollIntoView({block:'nearest'});
     markTab();
   });
-  new ResizeObserver(markTab).observe(nav);
-  mobile.addEventListener('change',markTab);
+  const resize = new ResizeObserver(() => markTab());
+  resize.observe(nav);
+  resize.observe(nav.querySelector('.tab'));
+  for (const query of [mobile,slim]) query.addEventListener('change', dock);
+  dock();
   drawIndex();
   syncTheme();
   syncMotion();
+  window.RCBar.mount(document.querySelector('.chrome'),'更多展厅操作');
   route();
 })();

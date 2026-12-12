@@ -248,7 +248,8 @@
     const themeFocus = context?.focusTheme ? container.querySelector(`input[name="theme"][value="${context.focusTheme}"]`) : null;
     const preferred = photoFocus || controlFocus || themeFocus;
     const anchorFocus = anchor?.querySelector('input:checked') || anchor?.querySelector('button:enabled, input:enabled, select:enabled');
-    const target = preferred && !preferred.disabled ? preferred : anchorFocus || $(`#${name}-title`);
+    const candidate = preferred && !preferred.disabled ? preferred : anchorFocus || $(`#${name}-title`);
+    const target = window.RCBar?.focusTarget(candidate) || candidate;
     target.focus({ preventScroll: true });
     const rect = target.getBoundingClientRect();
     if (rect.bottom <= 0 || rect.top >= innerHeight) target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
@@ -306,8 +307,14 @@
     $('#download-photo').download = photo.name;
     const index = detailPhotoIds.indexOf(activePhotoId);
     $('#detail-position').textContent = `${index + 1} / ${detailPhotoIds.length}`;
-    $('#previous-photo').disabled = index <= 0;
-    $('#next-photo').disabled = index >= detailPhotoIds.length - 1;
+    const previous = $('#previous-photo'), next = $('#next-photo');
+    const focus = document.activeElement;
+    previous.disabled = index <= 0;
+    next.disabled = index >= detailPhotoIds.length - 1;
+    if ((focus === previous || focus === next) && focus.disabled) {
+      const other = focus === previous ? next : previous;
+      (other.disabled ? $('#close-detail') : other).focus({ preventScroll: true });
+    }
     updateDetailFavorite();
   }
 
@@ -352,7 +359,7 @@
   $('#photo-search').addEventListener('compositionend', () => { searchComposition = false; renderGallery(); });
   $('#photo-search').addEventListener('input', () => { if (!searchComposition) renderGallery(); });
   $('#photo-sort').addEventListener('change', renderGallery);
-  $('#clear-search').addEventListener('click', () => { $('#photo-search').value = ''; renderGallery(); $('#photo-search').focus(); });
+  $('#clear-search').addEventListener('click', () => { $('#photo-search').value = ''; renderGallery(); (window.RCBar?.focusTarget($('#photo-search')) || $('#photo-search')).focus(); });
   $('#selection-toggle').addEventListener('click', () => { selectionMode = !selectionMode; if (!selectionMode) selected.clear(); renderGallery(); });
   $('#select-all').addEventListener('click', () => {
     const visible = filteredPhotos();
@@ -396,7 +403,12 @@
     activePhotoId = null;
     if (scene !== 'gallery') return;
     const origin = document.querySelector(`[data-id="${originPhotoId}"] .photo-open`);
-    (origin || $('#gallery-title')).focus({ preventScroll: true });
+    const target = origin || $('#gallery-scene .nav-item[aria-current=page]') || $('#gallery-title');
+    target.focus({ preventScroll: true });
+    const rect = target.getBoundingClientRect();
+    if (rect.top < 0 || rect.bottom > innerHeight) {
+      target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    }
   });
   $('#previous-photo').addEventListener('click', () => stepDetail(-1));
   $('#next-photo').addEventListener('click', () => stepDetail(1));

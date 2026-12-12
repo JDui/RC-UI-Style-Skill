@@ -66,6 +66,8 @@
 
   document.addEventListener('focusin', (event) => { lastFocusedElement = event.target; });
   function currentFocus() {
+    // A detached scene can resize while keyboard focus belongs to the shell.
+    if (document.documentElement.hasAttribute('data-studio') && !document.hasFocus()) return null;
     const focused = document.activeElement;
     return focused === document.body && lastFocusedElement?.isConnected ? lastFocusedElement : focused;
   }
@@ -229,6 +231,10 @@
   function applyPane() {
     app.dataset.mobilePane = mobilePane;
     app.dataset.visiblePane = narrow.matches ? mobilePane : 'both';
+    const list = app.dataset.visiblePane === 'list';
+    const skip = $('.chat-skip');
+    skip.href = list ? '#conversation-search' : '#message-input';
+    skip.textContent = list ? '跳到会话搜索' : '跳到消息输入';
   }
 
   function openConversation(id, updateLocation = true, focus = true) {
@@ -324,6 +330,10 @@
     input.focus({preventScroll:true});
   }
 
+  $('.chat-skip').addEventListener('click', event => {
+    event.preventDefault();
+    $(event.currentTarget.hash).focus();
+  });
   $('#conversation-search').addEventListener('input',syncRows);
   $('#show-all-conversations').addEventListener('click', () => { unreadOnly = false; syncRows(); });
   $('#show-unread-conversations').addEventListener('click', () => { unreadOnly = true; syncRows(); });

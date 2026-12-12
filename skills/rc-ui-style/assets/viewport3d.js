@@ -377,6 +377,10 @@
   }
 
   function syncViewportMode() {
+    if (embedded && !document.hasFocus()) {
+      requestRender();
+      return;
+    }
     const active = document.activeElement === app && recentFocus?.isConnected ? recentFocus : document.activeElement;
     if (compact.matches) {
       if ($('#scene-panel').contains(active)) setPane('scene');

@@ -37,10 +37,10 @@
         '<button type="button" id="glass-replay" class="rc-button rc-button--primary" data-rc-sweep-replay aria-controls="glass-pane" aria-describedby="glass-status">重播高光</button>' +
         '<button type="button" id="glass-auto" class="rc-button" aria-controls="glass-pane">暂停演示</button>' +
         '<button type="button" id="glass-compare" class="rc-button" aria-pressed="false">原图对照</button>' +
-        '<div class="glass-sliders">' +
+      '</div><div class="glass-sliders">' +
           '<label for="glass-phase">高光位置<input id="glass-phase" type="range" min="0" max="100" value="50"></label>' +
           '<label for="glass-position">玻璃位置<input id="glass-position" type="range" min="0" max="100" value="50"></label>' +
-        '</div>' +
+          '<label for="glass-frost">磨砂强度<input id="glass-frost" type="range" min="0" max="4" step="1" value="2"><output for="glass-frost" id="frost-value">2</output></label>' +
       '</div><p id="glass-status" class="rc-muted" role="status"></p>');
     const pane = host.querySelector('#glass-pane');
     const canvas = document.createElement('canvas');
@@ -55,6 +55,8 @@
     const compare = host.querySelector('#glass-compare');
     const phase = host.querySelector('#glass-phase');
     const position = host.querySelector('#glass-position');
+    const frost = host.querySelector('#glass-frost');
+    const amount = host.querySelector('#frost-value');
     const status = host.querySelector('#glass-status');
     const highContrast = matchMedia('(forced-colors: active)');
     let raw = false;
@@ -64,21 +66,32 @@
     let nextSweep = 0;
     let queued = 0;
     let drag = null;
-    let lightX, lightY;
+    let aim;
+    let specular = 0;
+    function highlight() {
+      specular = 0;
+      if (!glass || !aim || !allowsMotion() || !inView || raw || pane.dataset.material !== 'glass') {
+        glass?.illuminate();
+        return;
+      }
+      const box = pane.getBoundingClientRect();
+      glass.illuminate(Math.max(-1, Math.min(1, (aim.x - box.left) / box.width * 2 - 1)),
+        Math.max(-1, Math.min(1, (aim.y - box.top) / box.height * 2 - 1)));
+    }
 
     function draw() {
       queued = 0;
       const fieldWidth = stage.clientWidth, fieldHeight = stage.clientHeight;
-      if (!fieldWidth || !fieldHeight || pane.hidden) return;
+      if (!fieldWidth || !fieldHeight || pane.hidden || !inView || document.hidden || page.dataset.studioActive === 'false') return;
       const width = pane.offsetWidth, height = pane.offsetHeight;
       const inset = Math.min(12, fieldWidth * .025);
       const travel = Math.max(0, fieldWidth - width - 2 * inset);
       const left = inset + travel * Number(position.value) / 100;
-      pane.style.left = left + 'px';
+      pane.style.transform = 'translate(' + left + 'px,-50%)';
       if (pane.dataset.material !== 'glass' || !image.naturalWidth) return;
       if (glass) {
         glass.draw(image, { fieldWidth, fieldHeight, left, top: (fieldHeight - height) / 2,
-          width, height, radius: 32, lightX, lightY });
+          width, height, radius: parseFloat(getComputedStyle(pane).borderTopLeftRadius), frost: Number(frost.value) });
         return;
       }
       const scale = Math.max(fieldWidth / image.naturalWidth, fieldHeight / image.naturalHeight);
@@ -91,7 +104,7 @@
     }
 
     function scheduleDraw() {
-      if (!queued && !document.hidden && page.dataset.studioActive !== 'false') {
+      if (inView && !queued && !document.hidden && page.dataset.studioActive !== 'false') {
         queued = requestAnimationFrame(draw);
       }
     }
@@ -157,6 +170,12 @@
       phase.disabled = raw || mode !== 'glass' || !runtimeAvailable || !window.RCSweep;
       compare.setAttribute('aria-pressed', String(raw));
       position.disabled = raw;
+      frost.disabled = raw || !glass || mode !== 'glass';
+      if (mode !== 'glass' && canvas.width > 1) glass?.release();
+      if (!allowsMotion() || raw || mode !== 'glass') {
+        aim = null;
+        glass?.illuminate();
+      }
       status.textContent = reason;
       updateAutoLabel();
       scheduleDraw();
@@ -168,8 +187,12 @@
       pinned = !auto;
       if (pinned) {
         const moving = pane.getAnimations?.({ subtree: true }).find(a => a.animationName === 'rc-liquid-sweep');
-        const progress = moving?.effect?.getComputedTiming().progress;
-        if (typeof progress === 'number') phase.value = String(Math.round(progress * 100));
+        // Freeze the eased position on screen, not the linear animation clock.
+        const band = moving?.effect?.target;
+        if (band?.offsetWidth) {
+          const offset = new DOMMatrixReadOnly(getComputedStyle(band).transform).m41;
+          phase.value = String(Math.round((offset / band.offsetWidth + .77) / 1.54 * 100));
+        }
       }
       updateAutoLabel();
       syncPlayback();
@@ -198,17 +221,19 @@
       sync();
     });
     position.addEventListener('input', scheduleDraw);
+    frost.addEventListener('input', () => {
+      amount.value = frost.value;
+      scheduleDraw();
+    });
     pane.addEventListener('pointerdown', event => {
       if (event.button !== 0 || drag) return;
       drag = { id: event.pointerId, startX: event.clientX, value: Number(position.value) };
       pane.setPointerCapture(event.pointerId);
     });
     pane.addEventListener('pointermove', event => {
-      if (allowsMotion() && pane.dataset.material === 'glass') {
-        const bounds = pane.getBoundingClientRect();
-        lightX = Math.max(-1, Math.min(1, (event.clientX - bounds.left) / bounds.width * 2 - 1));
-        lightY = Math.max(-1, Math.min(1, (event.clientY - bounds.top) / bounds.height * 2 - 1));
-        scheduleDraw();
+      if (event.pointerType !== 'touch' && allowsMotion() && pane.dataset.material === 'glass') {
+        aim = {x:event.clientX, y:event.clientY};
+        if (!specular) specular = requestAnimationFrame(highlight);
       }
       if (drag?.id !== event.pointerId) return;
       const inset = Math.min(12, stage.clientWidth * .025);
@@ -217,12 +242,16 @@
       scheduleDraw();
     });
     pane.addEventListener('pointerleave', () => {
-      lightX = lightY = undefined;
-      scheduleDraw();
+      aim = null;
+      glass?.illuminate();
     });
     pane.addEventListener('lostpointercapture', () => { drag = null; });
     image.addEventListener('load', () => { scheduleDraw(); syncPlayback(); });
-    image.addEventListener('error', syncPlayback);
+    image.addEventListener('error', () => {
+      stopTimer();
+      window.RCSweep?.clear(pane);
+      status.textContent = '照片加载失败，请重新载入场景。';
+    });
     if ('IntersectionObserver' in window) {
       const observer = new IntersectionObserver(entries => {
         inView = entries[entries.length - 1].intersectionRatio >= .15;

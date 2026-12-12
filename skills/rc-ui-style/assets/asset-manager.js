@@ -192,14 +192,16 @@
   }
 
   function focusVisible(element) {
-    const target = element?.isConnected && element.getClientRects().length ? element : $('#asset-search');
+    const origin = element?.isConnected && !element.disabled && element.getClientRects().length ? element : $('#asset-search');
+    const target = window.RCBar?.focusTarget(origin) || origin;
     target.focus({ preventScroll: true });
     const rect = target.getBoundingClientRect();
     if (rect.top < 0 || rect.bottom > innerHeight || rect.left < 0 || rect.right > innerWidth) target.scrollIntoView({ block:'nearest', inline:'nearest', behavior:'instant' });
   }
 
   function syncResponsive() {
-    const focused = document.activeElement === document.body ? lastFocused : document.activeElement;
+    const outside = document.documentElement.hasAttribute('data-studio') && !document.hasFocus();
+    const focused = outside ? null : document.activeElement === document.body ? lastFocused : document.activeElement;
     if (directoryMedia.matches) {
       $('#asset-directory').open = mobileDirectoryOpen || Boolean(focused && $('#asset-directory nav').contains(focused));
     } else {
@@ -256,7 +258,11 @@
     assets.filter(visible).forEach((asset) => { $('#asset-select-all').checked ? selected.add(asset.id) : selected.delete(asset.id); });
     syncList();
   });
-  $('#asset-clear-selection').addEventListener('click', () => { selected.clear(); syncList(); focusVisible($('#asset-select-all')); });
+  $('#asset-clear-selection').addEventListener('click', () => {
+    selected.clear();
+    syncList();
+    focusVisible($('#asset-select-all').disabled ? $('#asset-clear-filters') : $('#asset-select-all'));
+  });
   $('#asset-clear-filters').addEventListener('click', () => { folder='all'; $('#asset-search').value=''; $('#asset-status-filter').value='all'; syncList(); focusVisible($('#asset-search')); });
   $('#asset-export').addEventListener('click', () => {
     const exported = assets.filter((asset) => selected.has(asset.id)).map((asset) => ({ id:asset.id, name:asset.name, filename:asset.file, type:asset.type, status:asset.status, tags:[...asset.tags], notes:asset.notes, example_size_bytes:asset.size, example_version:asset.version, example_dependencies:[...asset.dependencies] }));

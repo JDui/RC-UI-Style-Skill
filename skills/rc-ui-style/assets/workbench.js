@@ -125,8 +125,10 @@
     syncTaskSelection();
     if (activeDetail?.kind === 'task') syncTaskDetail();
     if (focusedRow?.hidden && !$('#wb-item-dialog').open && !$('#wb-confirm-dialog').open) {
-      $('#task-filter').focus({ preventScroll: true });
-      $('#task-filter').scrollIntoView({ block: 'nearest' });
+      const filter = $('#task-filter');
+      const target = window.RCBar?.focusTarget(filter) || filter;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'nearest' });
       showToast('任务状态已更新，当前筛选不显示该任务。');
     }
   }
@@ -387,7 +389,7 @@
       else if ($('#editor-preview-panel').contains(document.activeElement)) setEditorPane('preview');
     }
     app.dataset.editorNarrow = String(editorMedia.matches);
-    if (!editorMedia.matches && focusedTab) {
+    if (!editorMedia.matches && focusedTab && (!embedded || document.hasFocus())) {
       const target = focusedTab.dataset.editorTab === 'preview' ? $('#editor-preview-panel') : $('#editor-form-panel');
       target.focus({ preventScroll: true });
       const bounds = target.getBoundingClientRect();
@@ -454,7 +456,7 @@
   $('#task-select-all').addEventListener('change', (event) => { tasks.filter(taskVisible).forEach((task) => { if (event.target.checked) selectedTasks.add(task.id); else selectedTasks.delete(task.id); }); syncTasks(); });
   $('#task-search').addEventListener('input', syncTasks);
   $('#task-filter').addEventListener('change', syncTasks);
-  $('#clear-task-filters').addEventListener('click', () => { $('#task-search').value = ''; $('#task-filter').value = 'all'; syncTasks(); $('#task-search').focus(); });
+  $('#clear-task-filters').addEventListener('click', () => { $('#task-search').value = ''; $('#task-filter').value = 'all'; syncTasks(); (window.RCBar?.focusTarget($('#task-search')) || $('#task-search')).focus(); });
   $('#clear-task-selection').addEventListener('click', () => { selectedTasks.clear(); syncTasks(); $('#task-select-all').focus(); });
   $('#start-waiting').addEventListener('click', () => { const waiting = tasks.filter((task) => task.status === 'waiting'); waiting.forEach((task) => { task.status = 'running'; }); syncTasks(); logEvent('开始等待任务', `${waiting.length} 个任务进入本地演示计数。`); });
   $('#pause-running').addEventListener('click', () => { const running = tasks.filter((task) => task.status === 'running'); running.forEach((task) => { task.status = 'paused'; }); syncTasks(); logEvent('暂停运行任务', `${running.length} 个任务保留原有进度。`); });
@@ -467,7 +469,7 @@
   $('#file-search').addEventListener('input', syncFiles);
   $('#file-filter').addEventListener('change', syncFiles);
   $('#file-sort').addEventListener('change', syncFiles);
-  $('#clear-file-filters').addEventListener('click', () => { $('#file-search').value = ''; $('#file-filter').value = 'all'; syncFiles(); $('#file-search').focus(); });
+  $('#clear-file-filters').addEventListener('click', () => { $('#file-search').value = ''; $('#file-filter').value = 'all'; syncFiles(); (window.RCBar?.focusTarget($('#file-search')) || $('#file-search')).focus(); });
   $('#download-selected').addEventListener('click', () => {
     const manifest = files.filter((file) => selectedFiles.has(file.id)).map((file) => ({ name: file.name, type: file.format, size_bytes: file.size, location: file.location }));
     const url = URL.createObjectURL(new Blob([JSON.stringify(manifest, null, 2) + '\n'], { type: 'application/json;charset=utf-8' }));
