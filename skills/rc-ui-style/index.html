@@ -12,6 +12,7 @@
   <script src="assets/rc-effects-boot.js" defer></script>
   <script src="assets/studio-routes.js" defer></script>
   <script src="assets/studio-glass.js" defer></script>
+  <script src="assets/studio-spectrum.js" defer></script>
   <link rel="stylesheet" href="assets/rc-bar.css">
   <script src="assets/rc-bar.js" defer></script>
   <script src="assets/studio-viewport.js" defer></script>
@@ -40,6 +41,7 @@
         </button>
         <button id="size-reset" type="button" class="icon-button" title="恢复自适应" aria-label="恢复自适应" data-icon="close" hidden></button>
         <button id="motion-toggle" data-rc-priority="3" class="tool" type="button" aria-pressed="true"><span data-icon="activity"></span><span id="motion-label">动效开启</span></button>
+        <button id="pattern-toggle" data-rc-priority="1" data-rc-caption="背景纹样" type="button" class="icon-button" data-icon="print" aria-pressed="true" aria-label="背景纹样" title="背景纹样"></button>
         <button id="shell-theme" data-rc-priority="2" data-rc-caption="展厅主题" type="button" class="icon-button" aria-label="展厅切换为深色" title="展厅切换为深色"></button>
         <a class="tool repo" data-rc-priority="1" href="https://github.com/JDui/RC-UI-Style-Skill" target="_blank" rel="noopener" aria-label="在新标签页打开 GitHub 仓库" title="GitHub"><span data-icon="github"></span><span>GitHub</span></a>
       </header>
@@ -50,7 +52,7 @@
             <div class="features">
               <article class="feature photo-feature rc-effects" data-rc-sweep-root>
                 <div id="photo-background" class="photo-background"><img src="assets/reference-media/01-mountain.jpg" alt="山谷、群峰与针叶林" fetchpriority="high"></div>
-                <div id="overview-photo-glass" class="feature-foot rc-liquid-glass" data-rc-sweep>
+                <div id="overview-photo-glass" data-material="glass" class="feature-foot rc-liquid-glass" data-rc-sweep>
                   <canvas class="photo-glass-image" aria-hidden="true" hidden></canvas>
                   <h2><a href="#gallery">影像图库<span class="circle-link" data-icon="enter"></span></a></h2>
                   <div class="photo-control" aria-label="照片预览"><button id="photo-prev" aria-label="上一张照片" data-icon="prev"></button><output id="photo-counter" aria-live="polite">01 / 06</output><button id="photo-next" aria-label="下一张照片" data-icon="next"></button></div>

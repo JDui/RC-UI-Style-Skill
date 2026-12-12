@@ -26,6 +26,7 @@
   let ready = false;
 
   root.dataset.studio = '';
+  root.dataset.print = url.searchParams.get('print') === 'off' ? 'off' : 'on';
   root.dataset.studioActive = 'true';
   root.dataset.studioMotion = url.searchParams.get('motion') === 'off' ? 'off' : 'on';
 
@@ -47,6 +48,7 @@
     if (state?.type !== 'rc-studio-state' ||
         typeof state.active !== 'boolean' || typeof state.motion !== 'boolean') return;
     active = state.active;
+    if (typeof state.pattern === 'boolean') root.dataset.print = state.pattern ? 'on' : 'off';
     root.dataset.studioMotion = state.motion ? 'on' : 'off';
     root.dataset.studioActive = String(active);
     if (active && routes.byId.get(state.id)?.file === scene.file) route = state.id;

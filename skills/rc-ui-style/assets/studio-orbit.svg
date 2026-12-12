@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 412" fill="none">
+  <defs>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.35" fill="#ef9f54"/>
+    </pattern>
+    <pattern id="bars" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M0 0v6" stroke="#77cfc9" stroke-width="3"/>
+    </pattern>
+    <path id="orbit" d="M-30 142Q120 50 220 92T510 34"/>
+  </defs>
+  <circle cx="63" cy="80" r="116" fill="url(#dots)" opacity=".64"/>
+  <circle cx="442" cy="326" r="89" fill="url(#bars)" opacity=".42"/>
+  <g stroke-width="6">
+    <use href="#orbit" stroke="#377e77"/>
+    <use href="#orbit" y="10" stroke="#cb723c"/>
+    <use href="#orbit" y="20" stroke="#efb660"/>
+  </g>
+  <g transform="rotate(-27 240 206)" stroke="#ffe2b6">
+    <ellipse cx="240" cy="206" rx="268" ry="98" opacity=".43"/>
+    <ellipse cx="240" cy="206" rx="258" ry="88" opacity=".54" stroke-dasharray="1 5"/>
+    <circle cx="14" cy="259" r="6" fill="#ffe1ab"/>
+  </g>
+  <path d="M84 221q2 25 23 27-21 2-23 28-2-26-22-28 20-2 22-27M405 160q2 18 17 19-15 2-17 19-1-17-16-19 15-1 16-19" fill="#fff3c5"/>
+  <path d="m355 301 42 2-9-22zM100 36l21 9-18 7z" fill="#f38049"/>
+  <path d="m355 301 43 2-6 10zM37 174l22 3-14 16z" fill="#59b1aa"/>
+  <circle cx="352" cy="45" r="11" stroke="#e6ac69" stroke-width="2"/>
+</svg>

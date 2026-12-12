@@ -48,7 +48,7 @@
     function patch(x0, y0, w, h) {
       if (w < 1 || h < 1) return;
       const data = ctx.createImageData(w, h);
-      const coords = new Float32Array(w * h * 2);
+      const coords = new Float32Array(w * h * 4);
       const light = new Float32Array(w * h * 2);
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
@@ -65,8 +65,14 @@
           const tilt = maxSlope * Math.min(1, Math.max(0, 1 + distance / bevel));
           const nz = Math.sqrt(1 - tilt * tilt);
           const bend = depth * (1 - nz) / arcHeight;
-          coords[2 * i] = (px - nx * bend) / zoom;
-          coords[2 * i + 1] = (py - ny * bend) / zoom;
+          // Cache a continuous surface variation and its spectral offset. No
+          // frame-dependent noise: an immobile lens always gives identical pixels.
+          const drift = tilt * (Math.sin(.091*px + .051*py) + .55*Math.sin(.13*py - .067*px));
+          const spread = tilt * tilt * bevel * (.47 + .125*drift);
+          coords[4 * i] = (px - nx*bend) / zoom;
+          coords[4 * i + 1] = (py - ny*bend) / zoom;
+          coords[4 * i + 2] = nx*spread - ny*drift;
+          coords[4 * i + 3] = ny*spread + nx*drift;
           // Bake the fixed key light into two coefficients once per shape.
           const grazing = 1 - nz;
           const half = Math.max(0, tilt * (-.336 * nx - .383 * ny) + .861 * nz);
@@ -86,23 +92,30 @@
     return patches;
   }
 
-  function sampleRim(ctx, patch, photo, centerX, centerY, photoWidth, photoHeight) {
+  function channel(photo, x, y, c) {
+    const u = Math.max(0, Math.min(photo.width - 1, x));
+    const v = Math.max(0, Math.min(photo.height - 1, y));
+    const ix = u | 0, iy = v | 0;
+    const a = (iy * photo.width + ix) * 4 + c;
+    const b = ix + 1 < photo.width ? a + 4 : a;
+    const stride = iy + 1 < photo.height ? photo.width * 4 : 0;
+    const fx = u - ix, fy = v - iy;
+    const upper = photo.pixels[a] * (1 - fx) + photo.pixels[b] * fx;
+    const lower = photo.pixels[a + stride] * (1 - fx) + photo.pixels[b + stride] * fx;
+    return upper + (lower - upper) * fy;
+  }
+
+  function sampleRim(ctx, patch, photo, centerX, centerY, photoWidth, photoHeight, dispersion) {
     const { coords, light, data } = patch;
     const sx = photo.width / photoWidth, sy = photo.height / photoHeight;
-    for (let i = 0; i < coords.length / 2; i++) {
-      const u = Math.max(0, Math.min(photo.width - 1, (centerX + coords[2 * i]) * sx - .5));
-      const v = Math.max(0, Math.min(photo.height - 1, (centerY + coords[2 * i + 1]) * sy - .5));
-      const x = Math.floor(u), y = Math.floor(v);
-      const a = (y * photo.width + x) * 4;
-      const b = x + 1 < photo.width ? a + 4 : a;
-      const stride = y + 1 < photo.height ? photo.width * 4 : 0;
-      const fx = u - x, fy = v - y;
-      const transmission = light[2 * i], reflection = light[2 * i + 1];
-      for (let c = 0; c < 3; c++) {
-        const upper = photo.pixels[a + c] * (1 - fx) + photo.pixels[b + c] * fx;
-        const lower = photo.pixels[a + stride + c] * (1 - fx) + photo.pixels[b + stride + c] * fx;
-        data.data[4 * i + c] = (upper + (lower - upper) * fy) * transmission + reflection;
-      }
+    for (let i = 0; i < coords.length; i+=4) {
+      const u = (centerX + coords[i]) * sx - .5;
+      const v = (centerY + coords[i+1]) * sy - .5;
+      const dx = coords[i+2] * dispersion * sx, dy = coords[i+3] * dispersion * sy;
+      const t = light[i/2], r = light[i/2+1];
+      data.data[i] = channel(photo,u+dx,v+dy,0)*t + r;
+      data.data[i+1] = channel(photo,u,v,1)*t + r;
+      data.data[i+2] = channel(photo,u-dx,v-dy,2)*t + r;
     }
     ctx.putImageData(data, patch.x0, patch.y0);
   }
@@ -110,7 +123,7 @@
   function create(canvas) {
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return null;
-    let shape = '', crop = '', previousImage;
+    let shape = '', crop = '', previousImage, sample;
     // Specular motion lives on the clipped rim; the optical texture stays put.
     const rim = document.createElement('span');
     rim.className = 'rc-glass-rim';
@@ -127,12 +140,15 @@
       glint.style.transform = 'translate(' + (x * 50) + '%, ' + (y * 50) + '%)';
     }
     let patches = [];
-    function draw(image, { fieldWidth, fieldHeight, left, top, width, height, radius, lightX, lightY, frost = 2 }) {
+    function draw(image, { fieldWidth, fieldHeight, left, top, width, height, radius, lightX, lightY, frost = 2, dispersion = .64 }) {
       if (!image.naturalWidth || !image.naturalHeight || width < 2 || height < 2 || !fieldWidth || !fieldHeight) return false;
       if (lightX != null || lightY != null) illuminate(lightX, lightY);
       const grain = Math.max(0, Math.min(4, Math.round(frost) || 0));
       // Do not rasterize a diffuse layer at text resolution. Keep controls native.
-      const dpr = Math.min(window.devicePixelRatio || 1, grain ? 1 : 1.5, Math.sqrt(360000 / (width * height)));
+      // Keep narrow navigation strips at full CSS resolution. A tall frosted
+      // lens can downsample its diffuse layer while the outline stays vector.
+      const density = Math.max([1.5, 1, .8, .75, .72][grain], Math.min(1, 96/height));
+      const dpr = Math.min(window.devicePixelRatio || 1, density, Math.sqrt(360000 / (width * height)));
       const cols = Math.round(width * dpr), rows = Math.round(height * dpr);
       const r = Math.max(0, Math.min(radius, width / 2, height / 2));
       const key = [cols, rows, width, height, r].join('/');
@@ -144,7 +160,7 @@
         crop = '';
       }
       const photo = readPhoto(image, grain);
-      const nextCrop = [fieldWidth, fieldHeight, left, top].join('/');
+      const nextCrop = [fieldWidth, fieldHeight, left, top, dispersion].join('/');
       if (photo === previousImage && crop === nextCrop) return true;
       const scale = Math.max(fieldWidth / image.naturalWidth, fieldHeight / image.naturalHeight);
       const photoWidth = image.naturalWidth * scale, photoHeight = image.naturalHeight * scale;
@@ -153,8 +169,10 @@
       // The center is a single native blit. Only perimeter strips need JS sampling.
       ctx.setTransform(cols / width, 0, 0, rows / height, 0, 0);
       ctx.drawImage(photo.pixels ? photo.scratch : image, width / 2 - centerX * zoom, height / 2 - centerY * zoom, photoWidth * zoom, photoHeight * zoom);
+      sample = photo.pixels && { photo, width, height, centerX, centerY,
+        scaleX: photo.width / photoWidth, scaleY: photo.height / photoHeight, zoom };
       if (photo.pixels) {
-        for (const patch of patches) sampleRim(ctx, patch, photo, centerX, centerY, photoWidth, photoHeight);
+        for (const patch of patches) sampleRim(ctx, patch, photo, centerX, centerY, photoWidth, photoHeight, dispersion);
       }
       crop = nextCrop;
       previousImage = photo;
@@ -163,11 +181,27 @@
     function release() {
       shape = crop = '';
       patches = [];
-      previousImage = null;
+      previousImage = sample = null;
       canvas.width = canvas.height = 1;
       illuminate();
     }
-    return { draw, illuminate, release };
+    return { draw, illuminate, release, sample: () => sample };
   }
-  window.RCPhotoGlass = Object.freeze({ create });
+  // Carry an unfinished crossfade onto the outgoing crop. On rapid reversals
+  // the old photo and its lens keep the same opacity at every depth.
+  function snapshot(canvas) {
+    const layer = canvas.cloneNode();
+    layer.removeAttribute('id');
+    const ctx = layer.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(canvas,0,0);
+    canvas.before(layer);
+    for (const animation of canvas.getAnimations()) {
+      if (animation instanceof Animation && animation.effect instanceof KeyframeEffect) {
+        animation.effect.target = layer;
+      }
+    }
+    return layer;
+  }
+  window.RCPhotoGlass = Object.freeze({ create, channel, snapshot });
 })();

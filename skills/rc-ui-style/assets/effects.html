@@ -73,6 +73,7 @@
   </style>
   <link rel="stylesheet" href="studio-labs.css">
   <script src="studio-glass.js" defer></script>
+  <script src="studio-spectrum.js" defer></script>
   <script src="studio-labs.js" defer></script>
 </head>
 <body class="rc-ui rc-effects lab-page" data-theme="light" data-effect-profile="expressive" data-surface="glass" data-performance="normal" data-motion="system" data-atmosphere="off" data-transparency="standard" data-rc-manual-effects="true">
@@ -87,7 +88,7 @@
   <noscript>JavaScript 未启用：所有内容与轮播条目仍可阅读，增强控件保持禁用。</noscript>
   <div class="optics-bench">
     <section class="rc-surface glass-demo" data-glass-specimen>
-      <h2>Liquid Glass 3.0 与扫掠高光</h2>
+      <h2>折射玻璃</h2>
       <figure class="glass-stage">
         <img src="reference-media/03-forest.jpg" width="1200" height="799" alt="阳光穿过林间的树干">
         <div id="glass-pane" class="glass-pane rc-liquid-glass" data-rc-sweep data-rc-ripple="demo" data-material="glass" aria-hidden="true"></div>
@@ -118,10 +119,16 @@
         <option value="teal">青绿</option>
       </select>
     </label>
+    <div class="samples" role="group" aria-label="折射背景">
+      <button aria-pressed="true" aria-label="林间" title="林间" type="button"><img src="reference-media/03-forest.jpg" alt=""></button>
+      <button aria-pressed="false" aria-label="波段" title="波段" type="button"><img src="studio-print.svg" alt=""></button>
+      <button aria-pressed="false" aria-label="海浪" title="海浪" type="button"><img src="reference-media/02-coast.jpg" alt=""></button>
+      <button aria-pressed="false" aria-label="建筑" title="建筑" type="button"><img src="reference-media/04-architecture.jpg" alt=""></button>
+    </div>
     <div class="lab-options">
       <label class="rc-label"><input id="low-power" type="checkbox" disabled>低性能模式</label>
       <label class="rc-label"><input id="reduce-motion" type="checkbox" disabled>减少动效</label>
-      <label class="rc-label"><input id="ambient" type="checkbox" disabled>氛围慢动（仅展示档）</label>
+      <label class="rc-label"><input id="ambient" title="仅在展示档生效" type="checkbox" disabled>氛围慢动</label>
       <label class="rc-label"><input id="compact" type="checkbox" disabled>窄容器预览</label>
     </div>
   </section>
@@ -136,7 +143,7 @@
     </div>
     <p class="lab-status" id="filter-status" role="status">显示 8 组效果</p>
   </div>
-  <div class="rc-bento" id="tiles">
+  <div class="rc-bento" id="tiles" data-filter="all">
     <figure class="optic-figure lab-tile rc-span-2" data-kind="interaction">
       <div class="optic-field" id="optic-field">
         <img class="optic-source" src="reference-media/05-desert.jpg" width="1200" height="795" alt="荒漠中的岩柱与砂岩纹理，用于镜片取样">
@@ -145,12 +152,37 @@
         </button>
       </div>
       <figcaption class="optic-console">
-        <span id="optic-help">拖动镜片，或用方向键微调</span>
+        <span id="optic-help">拖动镜片或按方向键</span>
         <label for="optic-zoom">倍率 <output id="optic-scale" for="optic-zoom">1.6×</output></label>
         <input type="range" id="optic-zoom" min="1" max="3" step=".1" value="1.6">
-        <button class="optic-replay" id="optic-replay" type="button">重播镜片移动</button>
+        <button class="optic-replay" id="optic-replay" type="button">重播</button>
       </figcaption>
     </figure>
+    <div class="lab-tile rc-span-2" data-kind="content" data-rc-reveal>
+      <section class="rc-surface" data-rc-carousel data-rc-interval="5000" role="region" aria-roledescription="轮播" aria-label="示例照片">
+        <h2>照片轮播</h2>
+        <div class="rc-carousel-content">
+          <figure class="lab-slide" data-rc-slide><img src="reference-media/01-mountain.jpg" alt="山脉与峡谷" width="1200" height="800" loading="lazy"></figure>
+          <figure class="lab-slide" data-rc-slide><img src="reference-media/02-coast.jpg" alt="海面上的波浪" width="1200" height="800" loading="lazy"></figure>
+          <figure class="lab-slide" data-rc-slide><img src="reference-media/04-architecture.jpg" alt="城市建筑的几何线条" width="1200" height="800" loading="lazy"></figure>
+        </div>
+        <div class="rc-carousel-controls">
+          <button type="button" class="rc-button" data-rc-prev disabled>上一页</button>
+          <button type="button" class="rc-button" data-rc-next disabled>下一页</button>
+          <button type="button" class="rc-button" data-rc-toggle disabled>播放轮播</button>
+          <span class="lab-status" data-rc-status></span>
+        </div>
+      </section>
+    </div>
+    <div class="lab-tile rc-span-2" data-kind="content" data-rc-reveal>
+      <section class="rc-surface">
+        <h2>媒体原色</h2>
+        <figure class="rc-media">
+          <img src="reference-media/06-lake.jpg" width="1200" height="800" loading="lazy" alt="湖面、山脉与岸边房屋的风景照片">
+          <figcaption><a href="reference-media/SOURCES.md" target="_blank" rel="noopener">照片来源</a></figcaption>
+        </figure>
+      </section>
+    </div>
     <div class="lab-tile rc-span-2" data-kind="material" data-rc-reveal>
       <section class="rc-surface rc-edge">
         <h2>过渡时长</h2>
@@ -176,22 +208,6 @@
         <p class="lab-live" id="feedback-status" role="status"></p>
       </section>
     </div>
-    <div class="lab-tile rc-span-2" data-kind="content" data-rc-reveal>
-      <section class="rc-surface" data-rc-carousel data-rc-interval="5000" role="region" aria-roledescription="轮播" aria-label="示例照片">
-        <h2>照片轮播</h2>
-        <div class="rc-carousel-content">
-          <figure class="lab-slide" data-rc-slide><img src="reference-media/01-mountain.jpg" alt="山脉与峡谷" width="1200" height="800" loading="lazy"></figure>
-          <figure class="lab-slide" data-rc-slide><img src="reference-media/02-coast.jpg" alt="海面上的波浪" width="1200" height="800" loading="lazy"></figure>
-          <figure class="lab-slide" data-rc-slide><img src="reference-media/04-architecture.jpg" alt="城市建筑的几何线条" width="1200" height="800" loading="lazy"></figure>
-        </div>
-        <div class="rc-carousel-controls">
-          <button type="button" class="rc-button" data-rc-prev disabled>上一页</button>
-          <button type="button" class="rc-button" data-rc-next disabled>下一页</button>
-          <button type="button" class="rc-button" data-rc-toggle disabled>播放轮播</button>
-          <span class="lab-status" data-rc-status></span>
-        </div>
-      </section>
-    </div>
     <div class="lab-tile rc-span-2" data-kind="interaction" data-rc-reveal>
       <section class="rc-surface">
         <h2>展开面板</h2>
@@ -203,15 +219,6 @@
           <summary>如何暂停动效？</summary>
           <p class="lab-copy">选中上方的“减少动效”。手动切换和静态预览仍然可用。</p>
         </details>
-      </section>
-    </div>
-    <div class="lab-tile rc-span-2" data-kind="content" data-rc-reveal>
-      <section class="rc-surface">
-        <h2>媒体原色</h2>
-        <figure class="rc-media">
-          <img src="reference-media/06-lake.jpg" width="1200" height="800" loading="lazy" alt="湖面、山脉与岸边房屋的风景照片">
-          <figcaption><a href="reference-media/SOURCES.md" target="_blank" rel="noopener">照片来源</a></figcaption>
-        </figure>
       </section>
     </div>
     <div class="lab-tile rc-span-2" data-kind="material" data-rc-reveal>
@@ -294,6 +301,7 @@
     updateStatus();
   });
   function applyFilter(value) {
+    document.getElementById('tiles').dataset.filter = value;
     let count = 0;
     for (const tile of tiles) {
       tile.hidden = value !== 'all' && tile.dataset.kind !== value;
@@ -318,7 +326,7 @@
       api.destroy();
       api = null;
       root.dataset.rcEffectsActive = 'false';
-      for (const tile of tiles) tile.hidden = false;
+      applyFilter('all');
       document.getElementById('filter-status').textContent = `显示 ${tiles.length} 组效果`;
       for (const control of runtimeControls) control.disabled = true;
       root.dataset.atmosphere = 'off';

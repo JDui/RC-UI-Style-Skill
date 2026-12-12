@@ -161,23 +161,17 @@
       on(win, 'blur', resetPointers);
 
       for (const element of query('[data-rc-ripple]')) {
-        let wave;
-        let timer = 0;
+        const waves = new Set();
         let press;
         const enabled = () => activeMotion() && !forcedColors.matches &&
           (expressive() || element.dataset.rcRipple === 'demo') &&
           (!element.hasAttribute('data-material') || element.dataset.material === 'glass') &&
           !element.closest('[hidden]');
-        function clearWave() {
-          if (!wave) return;
-          wave.removeEventListener('animationend', clearWave);
-          wave.removeEventListener('animationcancel', clearWave);
-          cancelTimer(timer);
-          wave.remove();
-          wave = null;
+        function clearWaves() {
+          for (const remove of waves) remove();
         }
-        cleanups.push(clearWave);
-        preferenceHooks.push(() => { if (!enabled()) clearWave(); });
+        cleanups.push(clearWaves);
+        preferenceHooks.push(() => { if (!enabled()) clearWaves(); });
         // A captured pointer can still dispatch a click after dragging the glass.
         on(element, 'pointerdown', event => {
           if (event.isPrimary && event.button === 0) {
@@ -208,13 +202,24 @@
           const rect = element.getBoundingClientRect();
           const width = element.clientWidth, height = element.clientHeight;
           if (!rect.width || !rect.height || !width || !height) return;
-          clearWave();
+          // One earlier crest may finish under a second tap on the sampled glass.
+          const limit = element.hasAttribute('data-rc-photo-sample') ? 2 : 1;
+          if (waves.size >= limit) waves.values().next().value();
           const x = event.detail ? Math.max(0, Math.min(width,
             (event.clientX - rect.left) * element.offsetWidth / rect.width - element.clientLeft)) : width / 2;
           const y = event.detail ? Math.max(0, Math.min(height,
             (event.clientY - rect.top) * element.offsetHeight / rect.height - element.clientTop)) : height / 2;
           const size = Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) * 2;
-          wave = doc.createElement('span');
+          const wave = doc.createElement('span');
+          let timer;
+          function clearWave() {
+            wave.removeEventListener('animationend', clearWave);
+            wave.removeEventListener('animationcancel', clearWave);
+            cancelTimer(timer);
+            waves.delete(clearWave);
+            wave.remove();
+          }
+          waves.add(clearWave);
           wave.className = 'rc-ripple-wave';
           wave.setAttribute('aria-hidden', 'true');
           wave.style.setProperty('--rc-ripple-x', `${x}px`);

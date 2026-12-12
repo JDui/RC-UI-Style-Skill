@@ -196,7 +196,7 @@ def optics(page):
       const put = proto.putImageData;
       window.paints = 0;
       proto.putImageData = function(...args) {
-        if (this.canvas.closest('.glass-pane')) paints++;
+        if (this.canvas.matches('.glass-pane > canvas:not(.rc-caustics)')) paints++;
         return put.apply(this,args);
       };
     }""")
@@ -207,6 +207,139 @@ def optics(page):
     frame.locator("#glass-frost").press("End")
     frame.wait_for_function("() => paints >= 4")
     print("Moving the reflection left the photo strips unchanged. Frost repainted the rim.", flush=True)
+
+
+def rapid_photos(page):
+    page.set_viewport_size({"width": 1440, "height": 900})
+    scene(page, "overview")
+    page.wait_for_function("() => document.querySelector('.photo-glass-image:not([hidden])')")
+    # Predecode to exercise interruption, including the case of rapid reversals.
+    page.evaluate("""async () => {
+      const first = document.querySelector('#photo-background img');
+      const preload = new Image();
+      preload.src = first.src.replace('01-mountain','02-coast');
+      await preload.decode();
+    }""")
+    for button, count in [("next", "02"), ("prev", "01"), ("next", "02")]:
+        page.locator("#photo-" + button).evaluate("e => e.click()")
+        page.wait_for_function("n => document.querySelector('#photo-counter').textContent.startsWith(n)", arg=count)
+        assert page.evaluate("""() => {
+          const photos = document.querySelectorAll('#photo-background img');
+          const layers = document.querySelectorAll('.photo-glass-image:not([hidden])');
+          return layers.length === photos.length && getComputedStyle(layers[0]).opacity === '1';
+        }""")
+    expect(page.locator(".photo-glass-image")).to_have_count(1)
+    expect(page.locator("#photo-background img")).to_have_count(1)
+    print("Rapid photo reversals retained the sampled lens", flush=True)
+
+
+def spectrum(page):
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.emulate_media(reduced_motion="no-preference")
+    frame = scene(page, "effects")
+    auto = frame.locator("#glass-auto")
+    expect(auto).to_be_enabled()
+    frame.locator('.samples button[aria-label="波段"]').click()
+    frame.wait_for_function("""() => document.querySelectorAll('.glass-stage > img').length === 1 &&
+        document.querySelector('.glass-stage > img').src.includes('studio-print.svg')""")
+    phase = frame.locator("#glass-phase")
+    phase.evaluate("""el => {
+      el.value = 43;
+      el.dispatchEvent(new Event('input'));
+    }""")
+    settle(page)
+    for state in ["off", "on"]:
+        page.locator("#pattern-toggle").click()
+        expect(frame.locator("html")).to_have_attribute("data-print", state)
+    # Read both transforms in a single turn. Time spent between test commands
+    # should not be counted as a discontinuity in an actively running sweep.
+    distances = frame.evaluate("""() => {
+      const compare = document.querySelector('#glass-compare');
+      const auto = document.querySelector('#glass-auto');
+      const band = document.querySelector('.rc-sweep-band');
+      const pos = () => new DOMMatrixReadOnly(getComputedStyle(band).transform).m41;
+      const geometry = () => ['.glass-stage', '#glass-pane', '#tiles'].flatMap(selector => {
+        const rect = document.querySelector(selector).getBoundingClientRect();
+        return [rect.y, rect.height];
+      });
+      const ref = geometry();
+      const offsets = [];
+      const start = pos();
+      for (let i=0; i<8; i++) {
+        compare.click();
+        offsets.push(...geometry().map((n,j) => n-ref[j]));
+        compare.click();
+        offsets.push(pos()-start);
+      }
+      auto.click();
+      offsets.push(pos()-start);
+      return offsets;
+    }""")
+    assert max(map(abs, distances)) < .5, distances
+    frame.wait_for_function("() => +document.querySelector('#glass-phase').value > 48")
+    frame.wait_for_function("""() =>
+      document.querySelector('.rc-sweep-band').getAnimations().some(a =>
+        a.effect.getTiming().direction === 'reverse') && +document.querySelector('#glass-phase').value < 85""")
+    shift = frame.evaluate("""() => {
+      const auto = document.querySelector('#glass-auto');
+      const band = document.querySelector('.rc-sweep-band');
+      const pos = () => new DOMMatrixReadOnly(getComputedStyle(band).transform).m41;
+      auto.click();
+      const paused = pos();
+      auto.click();
+      const error = Math.abs(pos()-paused);
+      auto.click();
+      return error;
+    }""")
+    assert shift < .5, shift
+    phase.press("Home")
+    gain = frame.locator("#glass-dispersion")
+    gain.press("Home")
+    settle(page)
+    pane = frame.locator("#glass-pane")
+    pixels = """pane => {
+      const c = pane.querySelector('canvas:not(.rc-caustics)');
+      const ctx = c.getContext('2d');
+      const sample = x => Array.from(ctx.getImageData(x, c.height/2-16, 14, 32).data);
+      return [sample(2),sample(c.width/2)];
+    }"""
+    flat, center = pane.evaluate(pixels)
+    gain.press("End")
+    settle(page)
+    split, after = pane.evaluate(pixels)
+    assert center == after and sum(abs(x-y) for x,y in zip(flat,split)) > 200
+    pane.evaluate("""el => {
+      for (let i=0; i<3; i++) el.click();
+      for (const wave of el.querySelectorAll('.rc-ripple-wave')) {
+        const anim = wave.getAnimations()[0];
+        anim.pause();
+        anim.currentTime = 180;
+      }
+    }""")
+    settle(page)
+    assert pane.evaluate("""el => {
+      const c = el.querySelector('.rc-caustics');
+      return el.querySelectorAll('.rc-ripple-wave').length === 2 &&
+        !c.hidden && c.width*c.height <= 54000 &&
+        c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((n,i) => i%4 === 3 && n>20);
+    }""")
+    for width in [520, 460, 390, 320]:
+        page.set_viewport_size({"width": width, "height": 844})
+        settle(page)
+        assert frame.evaluate("""() => {
+          const controls = Array.from(document.querySelectorAll('.glass-sliders input'));
+          return controls.length === 4 && controls.every(el =>
+            el.offsetTop === controls[0].offsetTop && el.offsetWidth >= 44 &&
+            el.parentElement.scrollWidth <= el.parentElement.clientWidth + 1);
+        }"""), width
+    page.set_viewport_size({"width": 1440, "height": 900})
+    settle(page)
+    frame.locator("#low-power").check()
+    expect(pane.locator(".rc-caustics")).to_be_hidden()
+    assert pane.evaluate("el => [...el.querySelectorAll('canvas')].every(c => c.width === 1)")
+    frame.locator("#low-power").uncheck()
+    page.emulate_media(reduced_motion="reduce")
+    print("Glass geometry, bidirectional resumption, RGB rim, ripple budget and pattern toggle passed", flush=True)
 
 
 def matrix(page, sizes):
@@ -303,11 +436,13 @@ def main():
             errors = []
             page.on("pageerror", lambda exc: errors.append(str(exc)))
             page.goto(url)
+            rapid_photos(page)
             interruption(page)
             page.emulate_media(reduced_motion="reduce")
             priority(page)
             continuity(page)
             optics(page)
+            spectrum(page)
             return_paths(page)
             matrix(page, [(320, 280), (390, 844), (812, 375), (900, 900), (1280, 720),
                           (2560, 1440), (3440, 1440)])

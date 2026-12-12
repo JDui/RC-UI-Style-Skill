@@ -1,6 +1,6 @@
 /* Product scenes share the atlas canvas. Local filters and editing tools stay with their content. */
 html[data-studio] {
-  --scene-gutter: clamp(12px, 1.65vw, 32px);
+  --scene-gutter: clamp(10px, 1.25vw, 20px);
   --scene-ease: cubic-bezier(.2,.75,.2,1);
 }
 
@@ -308,7 +308,6 @@ html[data-studio] .workbench-app .wb-stats > div {
 }
 html[data-studio] .workbench-app .wb-stats > div + div { border-left: 1px solid var(--rc-line); }
 html[data-studio] .workbench-app .wb-stats > div > span:last-child { display: none; }
-html[data-studio] .workbench-app .wb-stats strong { font-size: clamp(1.25rem, 2.1vw, 1.875rem); }
 html[data-studio] .workbench-app :is(.wb-data-panel, .wb-notes-panel, .wb-editor-panel, .wb-preview-panel) { border-radius: 9px; }
 html[data-studio] .workbench-app #draft-form { max-width: none; }
 html[data-studio] .workbench-app .wb-body-input { min-height: clamp(210px, 31dvh, 660px); }
@@ -316,10 +315,6 @@ html[data-studio] .workbench-app .wb-body-input { min-height: clamp(210px, 31dvh
 html[data-studio] .workbench-app .wb-progress-fill { transition: width 260ms ease-out; }
 html[data-studio] .workbench-app .wb-item-dialog[open] { animation: studio-detail-open 260ms var(--scene-ease); }
 @media (min-width: 901px) {
-  html[data-studio] .workbench-app :is(.wb-task-row, .wb-file-row) {
-    min-height: clamp(58px, 6.9dvh, 88px);
-    padding-block: 8px;
-  }
   html[data-studio] .workbench-app .wb-task-layout,
   html[data-studio] .workbench-app .wb-file-layout {
     grid-template-columns: minmax(0, 1fr) clamp(212px, 18vw, 385px);
@@ -449,4 +444,104 @@ html[data-studio] .chat-app .conversation-title p { margin: 0; line-height: 1.5;
   html[data-studio] .studio-app .studio-statusbar { min-height: 22px; padding-block: 1px; }
   html[data-studio] .chat-app .composer-label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; }
   html[data-studio] .chat-app .message-composer { padding-block: 3px; }
+}
+
+/* The toolbar, list headings, and primary actions share the same outer edges. */
+html[data-studio] { --scene-gap:clamp(8px,1vw,14px) }
+html[data-studio] :is(.reference-app .main-content,.workbench-app .wb-main,.asset-app .am-main) {
+  padding-block:clamp(8px,1.45dvh,16px);
+}
+html[data-studio] :is(.reference-app,.workbench-app,.asset-app) .rc-bar {margin-bottom:var(--scene-gap)}
+html[data-studio] :is(.workbench-app,.asset-app,.reference-app) .rc-bar > :is(.rc-button,.nav-item) {padding-inline:12px}
+html[data-studio] .reference-app .photo-grid,html[data-studio] .asset-app .am-grid {gap:var(--scene-gap)}
+html[data-studio] .asset-app .am-card-body {padding:10px 11px}
+html[data-studio] .asset-app .am-card-filename {margin:3px 0 6px}
+html[data-studio] .asset-app .am-main #asset-selection-count {margin-left:auto}
+html[data-studio] .asset-app .am-main .am-result-tools {margin-bottom:4px}
+html[data-studio] .asset-app .am-export-help {margin:0}
+@media (min-width:640px) {
+  html[data-studio] .asset-app .am-main {position:relative}
+  html[data-studio] .asset-app .am-export-help {float:right;line-height:44px;margin-left:12px}
+  html[data-studio] .asset-app .am-grid {clear:both}
+}
+@media (min-width:1181px) {
+  html[data-studio] .asset-app .am-grid {grid-template-columns:repeat(auto-fill,minmax(clamp(168px,13vw,322px),1fr))}
+}
+html[data-studio] .reference-app .settings-panel {background:var(--surface);border:1px solid var(--rc-line);border-radius:10px;padding-inline:var(--scene-gutter)}
+html[data-studio] .reference-app .settings-group:first-child {border:0}
+html[data-studio] .reference-app .settings-group {padding-block:12px 3px}
+html[data-studio] .reference-app .setting-row {padding-block:9px;min-height:56px}
+html[data-studio] .reference-app .settings-footer {padding-block:10px}
+html[data-studio] .reference-app .reset-settings {margin-top:6px}
+@media (min-width:1024px) {
+  html[data-studio] .reference-app #settings-scene {column-gap:var(--scene-gutter)}
+  html[data-studio] .reference-app .studio-gallery-preview {padding:12px var(--scene-gutter) var(--scene-gutter);background:var(--surface);border:1px solid var(--rc-line);border-radius:10px}
+}
+html[data-studio] .workbench-app .wb-stats {margin-bottom:var(--scene-gap);background:var(--wb-subtle);border:1px solid var(--rc-line);border-radius:9px}
+html[data-studio] .workbench-app .wb-stats > div {padding-block:8px}
+html[data-studio] .workbench-app .wb-stats strong {font-size:1.25rem}
+html[data-studio] .workbench-app :is(.wb-editor-layout,.wb-task-layout,.wb-file-layout) {gap:var(--scene-gap)}
+html[data-studio] .workbench-app .wb-notes-panel {padding:16px}
+html[data-studio] .workbench-app #draft-form {padding:var(--scene-gutter);gap:14px}
+html[data-studio] .workbench-app .wb-panel-title {padding:12px var(--scene-gutter)}
+html[data-studio] .workbench-app .wb-article {padding:clamp(18px,2.2vw,38px)}
+html[data-studio] .workbench-app .wb-progress-count {white-space:nowrap}
+@media (min-width:600px) {
+  html[data-studio] .workbench-app .wb-stats > div {display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;min-height:46px}
+}
+@media (min-width:901px) {
+  html[data-studio] .workbench-app :is(.wb-task-row,.wb-list-heading,.wb-file-row,.wb-file-heading) {padding-inline:12px;gap:10px}
+  html[data-studio] .workbench-app :is(.wb-task-row,.wb-list-heading) {grid-template-columns:44px minmax(130px,1.15fr) minmax(124px,1fr) 124px}
+  html[data-studio] .workbench-app :is(.wb-file-row,.wb-file-heading) {grid-template-columns:44px minmax(128px,1.65fr) minmax(68px,.58fr) minmax(62px,.46fr) minmax(76px,.86fr) 64px}
+  html[data-studio] .workbench-app :is(.wb-file-row,.wb-task-row) {min-height:clamp(56px,6.4dvh,78px);padding-block:6px}
+  html[data-studio] .workbench-app .wb-file-size,html[data-studio] .workbench-app .wb-file-heading span:nth-of-type(3) {text-align:end;padding-inline-end:8px;font-variant-numeric:tabular-nums}
+  html[data-studio] .workbench-app .wb-task-actions {justify-content:flex-start;gap:6px}
+  html[data-studio] .workbench-app .wb-action-heading {text-align:center}
+  html[data-studio] .workbench-app .wb-list-heading .wb-action-heading {width:72px}
+  html[data-studio] .workbench-app :is(.wb-task-actions .rc-button,.wb-task-actions .wb-icon-button,.wb-file-row > .rc-button) {min-height:36px}
+  html[data-studio] .workbench-app .wb-task-actions .wb-icon-button {width:36px}
+  html[data-studio] .workbench-app :is(.wb-task-name,.wb-file-name) {gap:10px}
+}
+@media (max-width:900px) {
+  html[data-studio] .workbench-app :is(.wb-file-heading,.wb-list-heading) {padding-inline:9px;gap:6px}
+  html[data-studio] .workbench-app .wb-check-target {width:44px}
+  html[data-studio] .workbench-app .wb-task-row {grid-template-columns:44px minmax(0,1fr) 102px;gap:5px 6px;padding:6px 9px 11px;align-items:center}
+  html[data-studio] .workbench-app .wb-task-row > .wb-check-target {grid-row:1;align-self:center}
+  html[data-studio] .workbench-app .wb-task-name {grid-column:2;grid-row:1}
+  html[data-studio] .workbench-app .wb-task-name p {margin:0;line-height:1.5}
+  html[data-studio] .workbench-app .wb-task-symbol {display:none}
+  html[data-studio] .workbench-app .wb-task-status {grid-column:2/4;grid-row:2}
+  html[data-studio] .workbench-app .wb-progress-track {margin-top:5px}
+  html[data-studio] .workbench-app .wb-task-actions {grid-column:3;grid-row:1;justify-content:flex-start;gap:4px}
+  html[data-studio] .workbench-app .wb-task-actions .rc-button {min-width:54px;padding-inline:5px}
+  html[data-studio] .workbench-app .wb-file-row {grid-template-columns:44px minmax(0,1fr) minmax(0,.95fr) 56px;gap:0 6px;padding:6px 9px;align-items:center}
+  html[data-studio] .workbench-app .wb-file-row > :is(.wb-check-target,.rc-button) {grid-row:1/4;align-self:center}
+  html[data-studio] .workbench-app .wb-file-row > .rc-button {grid-column:4}
+  html[data-studio] .workbench-app .wb-file-name {grid-column:2/4;grid-row:1}
+  html[data-studio] .workbench-app .wb-file-name :is(p,.wb-file-symbol) {display:none}
+  html[data-studio] .workbench-app .wb-file-cell {font-size:.75rem;line-height:1.6}
+  html[data-studio] .workbench-app .wb-file-type {grid-row:2;grid-column:2}
+  html[data-studio] .workbench-app .wb-file-size {grid-row:2;grid-column:3}
+  html[data-studio] .workbench-app .wb-file-location {grid-row:3;grid-column:2/4}
+  html[data-studio] .workbench-app .wb-file-cell::before {content:none}
+}
+@media (min-width:550px) and (max-width:900px) {
+  html[data-studio] .workbench-app .wb-task-row {grid-template-columns:44px minmax(0,1fr) minmax(120px,.94fr) 102px;padding-block:6px}
+  html[data-studio] .workbench-app .wb-task-actions {grid-column:4}
+  html[data-studio] .workbench-app .wb-task-status {grid-column:3;grid-row:1;margin-inline-end:6px}
+}
+@media (min-width:360px) and (max-width:900px) {
+  html[data-studio] .workbench-app .wb-file-row {grid-template-columns:44px minmax(76px,1.1fr) minmax(42px,.75fr) minmax(62px,1fr) 56px}
+  html[data-studio] .workbench-app .wb-file-name {grid-column:2/5}
+  html[data-studio] .workbench-app .wb-file-location {grid-row:2;grid-column:4}
+  html[data-studio] .workbench-app .wb-file-row > .rc-button {grid-column:5}
+}
+@media (pointer:coarse) {
+  html[data-studio] .workbench-app :is(.wb-task-actions .rc-button,.wb-task-actions .wb-icon-button,.wb-file-row > .rc-button) {min-height:44px;min-width:44px}
+}
+@media (forced-colors:none) and (prefers-contrast:no-preference) {
+  html[data-print=on] :is(.workbench-app .wb-shell,.reference-app .app-shell,.asset-app .am-main,.chat-app .chat-messages) {
+    background-image:radial-gradient(color-mix(in srgb,var(--rc-muted) 14%,transparent) .85px,transparent 1px);
+    background-size:15px 15px;
+  }
 }

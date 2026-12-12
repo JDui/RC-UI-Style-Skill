@@ -30,17 +30,27 @@
   }
 
   function mountGlassSpecimen(host) {
+    const glyph = paths => '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paths + '"/></svg>';
     const stage = host.querySelector('.glass-stage');
-    const image = stage.querySelector('img');
+    let image = stage.querySelector('img');
+    function range(key, name, short, value, { max = 100, step = 1, output = false } = {}) {
+      const id = 'glass-' + key;
+      return '<label for="' + id + '"><span><span class="long-label">' + name +
+        '</span><span class="short-label">' + short + '</span></span>' +
+        '<input id="' + id + '" aria-label="' + name + '" type="range" min="0" max="' + max +
+        '" step="' + step + '" value="' + value + '">' +
+        (output ? '<output for="' + id + '" id="' + key + '-value">' + value + '</output>' : '') + '</label>';
+    }
     host.insertAdjacentHTML('beforeend',
       '<div class="glass-controls">' +
         '<button type="button" id="glass-replay" class="rc-button rc-button--primary" data-rc-sweep-replay aria-controls="glass-pane" aria-describedby="glass-status">重播高光</button>' +
         '<button type="button" id="glass-auto" class="rc-button" aria-controls="glass-pane">暂停演示</button>' +
         '<button type="button" id="glass-compare" class="rc-button" aria-pressed="false">原图对照</button>' +
       '</div><div class="glass-sliders">' +
-          '<label for="glass-phase">高光位置<input id="glass-phase" type="range" min="0" max="100" value="50"></label>' +
-          '<label for="glass-position">玻璃位置<input id="glass-position" type="range" min="0" max="100" value="50"></label>' +
-          '<label for="glass-frost">磨砂强度<input id="glass-frost" type="range" min="0" max="4" step="1" value="2"><output for="glass-frost" id="frost-value">2</output></label>' +
+        range('phase','高光位置','高光',0,{step:.01}) +
+        range('position','玻璃位置','位置',50,{step:.01}) +
+        range('frost','磨砂强度','磨砂',2,{max:4,output:true}) +
+        range('dispersion','色散强度','色散',64,{output:true}) +
       '</div><p id="glass-status" class="rc-muted" role="status"></p>');
     const pane = host.querySelector('#glass-pane');
     const canvas = document.createElement('canvas');
@@ -58,11 +68,30 @@
     const frost = host.querySelector('#glass-frost');
     const amount = host.querySelector('#frost-value');
     const status = host.querySelector('#glass-status');
+    const dispersion = host.querySelector('#glass-dispersion');
+    const strength = host.querySelector('#dispersion-value');
+    const header = document.createElement('header');
+    header.className = 'glass-header';
+    header.append(host.querySelector('h2'), host.querySelector('.glass-controls'));
+    host.prepend(header);
+    stage.append(status);
+    function command(button, text, path) {
+      button.innerHTML = glyph(path) + '<span>' + text + '</span>';
+      button.setAttribute('aria-label',text);
+      button.title = text;
+    }
+    command(replayButton,'重播高光','M3 8a7 7 0 1 1 1 6M3 3v5h5');
+    pane.setAttribute('data-rc-managed','');
+    const spectrum = glass && window.RCSpectrum?.mount(pane, progress => {
+      resumeAt = Math.max(0,Math.min(1,progress));
+      phase.value = String(resumeAt*100);
+    });
     const highContrast = matchMedia('(forced-colors: active)');
     let raw = false;
     let inView = !('IntersectionObserver' in window);
     let auto = true;
-    let pinned = false;
+    let resumeAt = 0;
+    let reverse = false;
     let nextSweep = 0;
     let queued = 0;
     let drag = null;
@@ -91,7 +120,9 @@
       if (pane.dataset.material !== 'glass' || !image.naturalWidth) return;
       if (glass) {
         glass.draw(image, { fieldWidth, fieldHeight, left, top: (fieldHeight - height) / 2,
-          width, height, radius: parseFloat(getComputedStyle(pane).borderTopLeftRadius), frost: Number(frost.value) });
+          width, height, radius: parseFloat(getComputedStyle(pane).borderTopLeftRadius), frost: Number(frost.value),
+          dispersion: Number(dispersion.value) / 100 });
+        spectrum?.source(glass.sample(), Number(dispersion.value) / 100);
         return;
       }
       const scale = Math.max(fieldWidth / image.naturalWidth, fieldHeight / image.naturalHeight);
@@ -114,32 +145,39 @@
       nextSweep = 0;
     }
 
-    function scheduleNextSweep() {
-      stopTimer();
-      // Each pass has a short rest. Only this visible exhibit repeats.
-      nextSweep = setTimeout(() => {
-        nextSweep = 0;
-        syncPlayback();
-      }, 2350);
+    // The exhibit owns its playback clock. Hover, tap and drag never restart it.
+    const sweep = window.RCSweep;
+    function visible() {
+      return inView && !document.hidden && page.dataset.studioActive !== 'false' && !raw && !phase.disabled;
     }
-
+    function remember() {
+      if (!pane.hasAttribute('data-sweep-active')) return;
+      const band = pane.querySelector('.rc-sweep-band');
+      if (!band?.offsetWidth) return;
+      const offset = new DOMMatrixReadOnly(getComputedStyle(band).transform).m41;
+      resumeAt = Math.max(0, Math.min(1, (offset / band.offsetWidth + .77) / 1.54));
+      phase.value = String(resumeAt * 100);
+    }
     function syncPlayback() {
-      const sweep = window.RCSweep;
-      const visible = inView && !document.hidden && page.dataset.studioActive !== 'false';
-      if (!visible || raw || phase.disabled) {
-        pinned = !auto;
+      const running = pane.hasAttribute('data-sweep-active');
+      if (!visible()) {
         stopTimer();
-        sweep?.clear(pane);
-      } else if (pinned || !sweep?.canPlay(pane)) {
+        remember();
+        if (!raw || !inView) sweep?.clear(pane);
+        spectrum?.stop(raw && inView);
+      } else if (!auto || !sweep?.canPlay(pane)) {
         stopTimer();
-        sweep?.seek(pane, Number(phase.value) / 100);
-      } else if (auto && !nextSweep && sweep.play(pane)) {
-        scheduleNextSweep();
+        if (!running) sweep?.seek(pane, resumeAt);
+      } else if (!running && !nextSweep) {
+        if (resumeAt >= 1) reverse = true;
+        if (resumeAt <= 0) reverse = false;
+        sweep.play(pane, resumeAt, reverse);
       }
+      if (visible()) spectrum?.refresh();
     }
-
     function updateAutoLabel() {
-      autoButton.textContent = auto && !autoButton.disabled ? '暂停演示' : '继续演示';
+      const playing = auto && !autoButton.disabled;
+      command(autoButton,playing ? '暂停演示' : '继续演示',playing ? 'M7 4v12M13 4v12' : 'M6 4l10 6-10 6z');
     }
 
     function sync() {
@@ -161,64 +199,91 @@
       } else if (page.dataset.studioMotion === 'off' || body.dataset.motion === 'reduced') {
         reason = '当前已关闭动效，可拖动高光位置。';
       }
-      if (raw) reason = '当前显示原图，再按“原图对照”可返回。';
-      pane.hidden = raw;
+      command(compare,raw ? '返回玻璃' : '原图对照','M3 4h14v12H3zM10 2v16M12 6v8m2-8v8');
+      pane.dataset.raw = String(raw);
+      pane.inert = raw;
       pane.dataset.material = mode;
       canvas.hidden = mode !== 'glass' || !glass;
-      replayButton.disabled = Boolean(reason) || !window.RCSweep?.canPlay(pane);
+      replayButton.disabled = raw || Boolean(reason) || !window.RCSweep?.canPlay(pane);
       autoButton.disabled = replayButton.disabled;
       phase.disabled = raw || mode !== 'glass' || !runtimeAvailable || !window.RCSweep;
       compare.setAttribute('aria-pressed', String(raw));
       position.disabled = raw;
       frost.disabled = raw || !glass || mode !== 'glass';
-      if (mode !== 'glass' && canvas.width > 1) glass?.release();
+      dispersion.disabled = frost.disabled;
+      if (mode !== 'glass' && canvas.width > 1) {
+        spectrum?.release();
+        glass?.release();
+      }
       if (!allowsMotion() || raw || mode !== 'glass') {
         aim = null;
         glass?.illuminate();
       }
-      status.textContent = reason;
+      status.textContent = raw ? '' : reason;
       updateAutoLabel();
-      scheduleDraw();
+      if (!raw && inView) draw();
       syncPlayback();
     }
 
     autoButton.addEventListener('click', () => {
+      stopTimer();
       auto = !auto;
-      pinned = !auto;
-      if (pinned) {
-        const moving = pane.getAnimations?.({ subtree: true }).find(a => a.animationName === 'rc-liquid-sweep');
-        // Freeze the eased position on screen, not the linear animation clock.
-        const band = moving?.effect?.target;
-        if (band?.offsetWidth) {
-          const offset = new DOMMatrixReadOnly(getComputedStyle(band).transform).m41;
-          phase.value = String(Math.round((offset / band.offsetWidth + .77) / 1.54 * 100));
-        }
+      if (!auto) {
+        remember();
+        sweep.seek(pane, resumeAt);
       }
       updateAutoLabel();
       syncPlayback();
     });
+    for (const slider of [phase,position]) {
+      slider.addEventListener('keydown', event => {
+        if (!['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].includes(event.key)) return;
+        event.preventDefault();
+        const sign = ['ArrowUp','ArrowRight'].includes(event.key) ? 1 : -1;
+        slider.value = String(Number(slider.value) + sign * (event.shiftKey ? .1 : 1));
+        slider.dispatchEvent(new Event('input',{bubbles:true}));
+      });
+    }
     phase.addEventListener('input', () => {
       auto = false;
-      pinned = true;
+      resumeAt = Number(phase.value) / 100;
+      sweep?.seek(pane, resumeAt);
       updateAutoLabel();
       syncPlayback();
     });
-    replayButton.addEventListener('click', () => {
-      // The shared replay handler starts this pass after the click bubbles.
-      pinned = false;
-      if (auto) scheduleNextSweep();
+    replayButton.addEventListener('click', event => {
+      event.preventDefault();
+      stopTimer();
+      resumeAt = 0;
+      reverse = false;
+      phase.value = '0';
+      sweep?.play(pane);
+      spectrum?.refresh();
     });
     const replayEnd = new MutationObserver(() => {
-      // A one-shot replay while paused returns to the selected frame, even if cancelled.
-      if (!auto && !pinned && !pane.hasAttribute('data-sweep-active')) {
-        pinned = true;
+      if (!visible() || pane.hasAttribute('data-sweep-active') || pane.hasAttribute('data-sweep-position')) return;
+      // A completed one-shot comes to rest outside the glass. Never jump back to a stale seek.
+      if (!sweep?.canPlay(pane)) return;
+      resumeAt = reverse ? 0 : 1;
+      phase.value = String(resumeAt * 100);
+      stopTimer();
+      if (auto) nextSweep = setTimeout(() => {
+        nextSweep = 0;
         syncPlayback();
-      }
+      }, 1050);
     });
     replayEnd.observe(pane, { attributes: true, attributeFilter: ['data-sweep-active'] });
     compare.addEventListener('click', () => {
+      if (!raw) {
+        remember();
+        sweep?.seek(pane, resumeAt);
+      }
       raw = !raw;
       sync();
+    });
+    dispersion.addEventListener('input', () => {
+      pane.dataset.dispersion = strength.value = dispersion.value;
+      scheduleDraw();
     });
     position.addEventListener('input', scheduleDraw);
     frost.addEventListener('input', () => {
@@ -238,7 +303,7 @@
       if (drag?.id !== event.pointerId) return;
       const inset = Math.min(12, stage.clientWidth * .025);
       const travel = Math.max(1, stage.clientWidth - pane.offsetWidth - 2 * inset);
-      position.value = String(Math.round(drag.value + (event.clientX - drag.startX) * 100 / travel));
+      position.value = String(drag.value + (event.clientX - drag.startX) * 100 / travel);
       scheduleDraw();
     });
     pane.addEventListener('pointerleave', () => {
@@ -246,6 +311,35 @@
       glass?.illuminate();
     });
     pane.addEventListener('lostpointercapture', () => { drag = null; });
+    const backgrounds = document.querySelectorAll('.samples button');
+    let request = 0;
+    for (const button of backgrounds) {
+      button.addEventListener('click', async () => {
+        const version = ++request;
+        const next = new Image();
+        next.src = button.querySelector('img').src;
+        next.alt = button.getAttribute('aria-label');
+        try { await next.decode(); } catch {
+          if (version === request) status.textContent = '背景未载入，请重试';
+          return;
+        }
+        if (version !== request || image.src === next.src) return;
+        for (const item of backgrounds) item.setAttribute('aria-pressed', String(item === button));
+        const outgoing = image;
+        const old = allowsMotion() && !raw && !canvas.hidden ? window.RCPhotoGlass.snapshot(canvas) : null;
+        outgoing.after(next);
+        image = next;
+        if (!glass) pane.style.setProperty('--glass-photo','url(' + JSON.stringify(image.src) + ')');
+        draw();
+        if (allowsMotion()) {
+          const timing = {duration:270,easing:'cubic-bezier(.2,.78,.2,1)'};
+          const fade = next.animate([{opacity:0},{opacity:1}],timing);
+          if (old) canvas.animate([{opacity:0},{opacity:1}],timing);
+          const finish = () => { outgoing.remove(); old?.remove(); };
+          fade.finished.then(finish,finish);
+        } else outgoing.remove();
+      });
+    }
     image.addEventListener('load', () => { scheduleDraw(); syncPlayback(); });
     image.addEventListener('error', () => {
       stopTimer();
@@ -370,7 +464,7 @@
     if (!effects) stop();
     const glass = body.dataset.surface === 'glass';
     slider.disabled = !glass;
-    help.textContent = glass ? '拖动镜片，或用方向键微调' : '拖动表面，观察当前材质';
+    help.textContent = glass ? '拖动镜片或按方向键' : '拖动表面，观察当前材质';
   }
 
   function setFromPointer(event) {

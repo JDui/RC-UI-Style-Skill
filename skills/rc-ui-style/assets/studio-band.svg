@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 108" fill="none">
+  <defs>
+    <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".18" stop-color="white"/><stop offset=".82" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+    <mask id="ends"><rect width="680" height="108" fill="url(#fade)"/></mask>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
+      <circle cx="3" cy="3" r="1.45" fill="#407476"/>
+    </pattern>
+    <path id="line" d="M0 65C135 70 166 16 246 36S362 92 442 65S520 24 679 42"/>
+  </defs>
+  <circle cx="485" cy="54" r="42" fill="url(#dots)"/>
+  <circle cx="189" cy="38" r="29" fill="#ef9d31"/>
+  <g stroke-width="6" mask="url(#ends)">
+    <use href="#line" y="-6" stroke="#e65b37"/>
+    <use href="#line" stroke="#eeb040"/>
+    <use href="#line" y="6" stroke="#479787"/>
+  </g>
+  <path d="m272 36 65-14-23 28zM80 77l26-3-20 13z" fill="#31878c"/>
+  <path d="m304 15 31 7-63 14zM240 77l39-10-16 16zM542 68l40-5-7 20z" fill="#ee6533"/>
+  <circle cx="128" cy="26" r="12" stroke="#426975" stroke-width="3"/>
+  <path d="M397 12q1 21 19 22-18 1-19 22-1-21-18-22 17-1 18-22" fill="#e85335"/>
+  <path d="m456 95 60-19-6 17z" fill="#eaad23"/>
+</svg>

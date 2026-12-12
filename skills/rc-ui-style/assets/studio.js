@@ -27,7 +27,9 @@
   let filter = 'all';
   let paused = false;
   let theme = 'light';
+  let pattern = true;
   try {
+    pattern = localStorage.getItem('rc-print') !== 'off';
     paused = localStorage.getItem('rc-studio-paused') === 'true';
     theme = localStorage.getItem('rc-studio-theme') || theme;
   } catch { /* The showcase also works without browser storage. */ }
@@ -49,6 +51,7 @@
     type:'M3 5h14 M10 5v15 M7 20h6 M14 12h8 M18 12v8',
     font:'M2 18 8 4l6 14 M4 14h8 M16 11c5-3 7 1 5 3v4 M21 14c-7-2-7 6 0 3',
     down:'m6 9 6 6 6-6',close:'m6 6 12 12 M18 6 6 18',
+    print:'M3 4h8v8H3zM14 11l4-7 4 7zM11 18a4 4 0 1 1-8 0 4 4 0 1 1 8 0M15 14l6 6m-6-2 3 3m0-7 3 3',
     swap:'M3 8h17l-4-4 M21 16H4l4 4',screen:'M3 4h18v13H3z M12 17v3 M8 20h8',
     sidebar:'M3 4h18v16H3z M9 4v16',activity:'M2 12h4l3-7 5 14 3-8 2 1h3',
     pause:'M8 5v14 M16 5v14',prev:'m14 5-7 7 7 7',next:'m10 5 7 7-7 7',
@@ -192,6 +195,7 @@
   const photoFeature = photoGlass.closest('[data-rc-sweep-root]');
   const photoCanvas = photoGlass.querySelector('.photo-glass-image');
   const photoLens = window.RCPhotoGlass?.create(photoCanvas);
+  const reflection = photoLens && window.RCSpectrum?.mount(photoGlass);
   const opaqueUI = matchMedia('(prefers-reduced-transparency: reduce), (forced-colors: active)');
   let photoVisible = !('IntersectionObserver' in window);
   let paintRequest = 0;
@@ -200,8 +204,9 @@
     paintRequest = 0;
     const img = background.lastElementChild;
     const visible = photoLens && current?.id === 'overview' && photoVisible && !document.hidden &&
-      !opaqueUI.matches && img?.naturalWidth && background.children.length === 1;
+      !opaqueUI.matches && img?.naturalWidth;
     if (!visible) {
+      reflection?.stop();
       photoCanvas.hidden = true;
       return;
     }
@@ -213,6 +218,8 @@
       frost: 3, radius: parseFloat(getComputedStyle(photoGlass).borderTopLeftRadius)
     });
     photoCanvas.hidden = !painted;
+    if (painted && motionOn()) reflection?.source(photoLens.sample(),.4);
+    else reflection?.stop();
   }
   function schedulePhotoGlass() {
     if (!paintRequest) paintRequest = requestAnimationFrame(paintPhotoGlass);
@@ -242,7 +249,7 @@
       window.RCSweep?.play(photoGlass);
     },{once:true});
   }
-  let photoIndex = 0, photoVersion = 0, photoTransition;
+  let photoIndex = 0, photoVersion = 0;
   async function stepPhoto(step) {
     photoIndex = (photoIndex + step + photos.length) % photos.length;
     const pos = photoIndex, version = ++photoVersion;
@@ -252,26 +259,21 @@
     image.src = 'assets/reference-media/'+file+'.jpg';
     try { await image.decode(); } catch { if (!image.naturalWidth) return; }
     if (version !== photoVersion) return;
-    // Keep an opaque previous image even when the next decode wins mid-fade.
-    photoTransition?.finish();
+    // Fade the two sampled crops with their photos. Never expose the underlying
+    // backdrop blur or a blank canvas between decodes, including rapid reversals.
     const prev = background.lastElementChild;
-    background.replaceChildren(prev,image);
-    photoCanvas.hidden = true;
+    const old = motionOn() && image.animate && !photoCanvas.hidden ? window.RCPhotoGlass.snapshot(photoCanvas) : null;
+    background.append(image);
+    paintPhotoGlass();
     document.getElementById('photo-counter').textContent = String(pos+1).padStart(2,'0')+' / 06';
-    window.RCSweep?.play(photoGlass);
+    if (!photoGlass.hasAttribute('data-sweep-active')) window.RCSweep?.play(photoGlass);
     if (motionOn() && image.animate) {
-      const animation = image.animate([{opacity:0,transform:'scale(1.035)'},{opacity:1,transform:'scale(1)'}],{duration:510,easing:'cubic-bezier(.2,.7,.2,1)'});
-      photoTransition = animation;
-      const finish = () => {
-        if (photoTransition === animation) photoTransition = null;
-        prev.remove();
-        schedulePhotoGlass();
-      };
-      animation.finished.then(finish,finish);
-    } else {
-      prev.remove();
-      schedulePhotoGlass();
-    }
+      const timing = {duration:360,easing:'cubic-bezier(.2,.7,.2,1)'};
+      const fade = image.animate([{opacity:0},{opacity:1}],timing);
+      if (old) photoCanvas.animate([{opacity:0},{opacity:1}],timing);
+      const finish = () => { prev.remove(); old?.remove(); };
+      fade.finished.then(finish,finish);
+    } else prev.remove();
   }
   document.getElementById('photo-prev').addEventListener('click',() => stepPhoto(-1));
   document.getElementById('photo-next').addEventListener('click',() => stepPhoto(1));
@@ -279,7 +281,7 @@
   function motionOn() { return !paused && !media.matches; }
   function syncFrame(frame) {
     const active = current?.file === frame.dataset.file && !document.hidden;
-    frame.contentWindow?.postMessage({type:'rc-studio-state',active,motion:motionOn(),id:active ? current.id : null},origin);
+    frame.contentWindow?.postMessage({type:'rc-studio-state',active,motion:motionOn(),pattern,id:active ? current.id : null},origin);
   }
   function syncMotion() {
     const on = motionOn();
@@ -301,6 +303,19 @@
     try { localStorage.setItem('rc-studio-paused',String(paused)); } catch {}
     syncMotion();
   });
+  const printButton = document.getElementById('pattern-toggle');
+  function syncPattern() {
+    root.dataset.print = pattern ? 'on' : 'off';
+    printButton.setAttribute('aria-pressed',String(pattern));
+    printButton.title = pattern ? '关闭背景纹样' : '开启背景纹样';
+    frames.forEach(syncFrame);
+  }
+  printButton.addEventListener('click', () => {
+    pattern = !pattern;
+    try { localStorage.setItem('rc-print',pattern ? 'on' : 'off'); } catch {}
+    syncPattern();
+  });
+  syncPattern();
   function syncTheme() {
     root.dataset.theme = theme;
     const btn = document.getElementById('shell-theme');
@@ -327,6 +342,7 @@
     if (release) url.searchParams.set('v',release);
     url.searchParams.set('studio','1');
     url.searchParams.set('scene',scene.id);
+    if (!pattern) url.searchParams.set('print','off');
     url.searchParams.set('motion',motionOn() ? 'on' : 'off');
     const frame = document.createElement('iframe');
     frame.className = 'scene-frame';

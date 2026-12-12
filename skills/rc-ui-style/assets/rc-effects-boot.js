@@ -71,16 +71,33 @@
     return true;
   }
 
-  function play(surface, explicit = false) {
+  // A seek specifies distance, while CSS animation time follows a cubic curve.
+  function timeAt(animation, progress) {
+    const easing = animation.effect.getKeyframes()[0].easing;
+    const curve = /^cubic-bezier\((.+)\)$/.exec(easing);
+    if (!curve) return progress;
+    const [x1,y1,x2,y2] = curve[1].split(',').map(Number);
+    const at = (t,a,b) => t * (3*(1-t)*((1-t)*a+t*b)+t*t);
+    let lo = 0, hi = 1;
+    for (let i=0; i<16; i++) {
+      const mid = (lo + hi) / 2;
+      if (at(mid,y1,y2) < progress) lo = mid;
+      else hi = mid;
+    }
+    return at((lo + hi) / 2,x1,x2);
+  }
+
+  function play(surface, explicit = false, start = 0, reverse = false) {
     if (!canPlay(surface)) return false;
     const now = performance.now();
-    if (!explicit && (pinned.has(surface) || now - (lastSweep.get(surface) ?? -Infinity) < 1200)) return false;
+    if (!explicit && (surface.hasAttribute('data-rc-managed') || playing.has(surface) || pinned.has(surface) || now - (lastSweep.get(surface) ?? -Infinity) < 1200)) return false;
 
     const band = bandFor(surface);
     const restarting = playing.has(surface);
     clear(surface);
     if (restarting) void band.offsetWidth;
     lastSweep.set(surface, now);
+    band.style.animationDirection = reverse ? 'reverse' : 'normal';
     surface.dataset.sweepActive = 'true';
 
     function finish() {
@@ -92,13 +109,17 @@
     // Use the actual band animation so a cancelled replay cannot finish a later pass.
     const animation = band.getAnimations?.().find(item => item.animationName === 'rc-liquid-sweep');
     const duration = parseFloat(getComputedStyle(band).animationDuration) * 1000;
+    if (animation && start > 0 && start < 1) {
+      const time = timeAt(animation, start);
+      animation.currentTime = duration * (reverse ? 1 - time : time);
+    }
     const timeout = setTimeout(finish, duration + 160);
     playing.set(surface, finish);
     animation?.finished.then(finish, finish);
     return true;
   }
 
-  window.RCSweep = Object.freeze({ canPlay, play: surface => play(surface, true), seek, clear });
+  window.RCSweep = Object.freeze({ canPlay, play: (surface, start, reverse) => play(surface, true, start, reverse), seek, clear });
 
   root.addEventListener('pointerover', event => {
     if (!finePointer.matches || event.pointerType === 'touch') return;
@@ -114,7 +135,7 @@
   });
   root.addEventListener('click', event => {
     const button = event.target.closest?.('[data-rc-sweep-replay]');
-    if (button) {
+    if (button && !event.defaultPrevented) {
       const id = button.getAttribute('aria-controls');
       play(id ? document.getElementById(id) : button.closest('[data-rc-sweep]'), true);
     } else {

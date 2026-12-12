@@ -144,7 +144,8 @@
   --rc-ripple-duration: 1050ms;
 }
 @keyframes rc-ripple {
-  from { opacity: .95; transform: translate(-50%, -50%) scale(.015); }
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.015); }
+  9% { opacity: .95; }
   60% { opacity: .70; }
   to { opacity: 0; transform: translate(-50%, -50%) scale(1.03); }
 }
@@ -379,4 +380,18 @@
   .rc-effects [data-rc-sweep] > .rc-sweep-reflection,
   .rc-effects [data-rc-spotlight]::before { display: none; }
   .rc-effects [data-rc-option][aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -3px; }
+}
+
+/* A split crest stays visible on unsampled material and in the bright parts of the photo. */
+.rc-effects [data-rc-ripple][data-material="glass"]:not([data-dispersion="0"]) > .rc-ripple-wave {
+  background:
+    radial-gradient(closest-side,transparent 51%,#74fff699 54%,#fff9 55%,#ffc97870 56%,transparent 59%,
+      transparent 85%,#74e9ff7a 88%,#d4feff96 90%,#ffffffe6 91%,#ffdb896b 93%,#ff9ec463 94%,transparent 99%);
+}
+.rc-effects .rc-ripple-wave {will-change:transform}
+.rc-effects [data-rc-sweep][data-rc-photo-sample]:not([data-dispersion="0"]) .rc-sweep-band {
+  background:
+    linear-gradient(107deg,transparent 39%,#acefff52 46%,#7bfaff91 48%,#f4ffffe8 49%,#fff 49.5%,
+      #fff2b0bc 50%,#ffabab69 50.7%,#ffd5df12 52%,#fff8 54%,transparent 55%),
+    linear-gradient(107deg,transparent 27%,#172f4321 35%,#91cfe861 43%,#fff9ef54 51%,#ffe5983b 58%,transparent 70%);
 }

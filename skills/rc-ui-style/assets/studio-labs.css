@@ -17,7 +17,7 @@
 }
 .optic-field {
   position: relative;
-  min-height: clamp(210px, 35vh, 450px);
+  min-height: clamp(144px, 18vh, 246px);
   overflow: hidden;
   isolation: isolate;
 }
@@ -29,7 +29,7 @@
   object-fit: cover;
 }
 .optic-lens {
-  --optic-diameter: clamp(88px, min(17vw, 23vh), 230px);
+  --optic-diameter: clamp(88px, min(14vw, 15vh), 186px);
   position: absolute;
   inset: 0 auto auto 0;
   width: var(--optic-diameter);
@@ -76,7 +76,7 @@
 @keyframes optic-glint {
   0%,100% { opacity: 1; }
   34% { opacity: .45; }
-  62% { background: linear-gradient(115deg,transparent 26%,#fff7d888 50%,transparent 72%); }
+  62% { opacity: .84; }
 }
 .rc-effects[data-surface="solid"] .optic-crop { background: #bd7853 !important; box-shadow: none; }
 .rc-effects[data-surface="flat"] .optic-crop { background: #bd7853 !important; box-shadow: none; }
@@ -119,9 +119,7 @@
 .optics-bench .lab-settings .bench-heading { margin: 0 0 3px; }
 @container rc-lab (max-width: 740px) {
   .optics-bench { grid-template-columns: minmax(0, 1fr); }
-  .lab .optics-bench .lab-settings { grid-template-columns: repeat(auto-fit,minmax(min(145px,100%),1fr)); }
   .bench-heading { grid-column: 1 / -1; }
-  .optics-bench .lab-options { display: flex; }
 }
 @media (max-width: 480px) {
   .optic-console { gap: 7px 10px; }
@@ -182,7 +180,7 @@
 }
 
 /* A tab supplies the navigation; the specimens retain all their own controls. */
-html[data-studio] { --studio-lab-pad: clamp(12px, 1.65vw, 32px); }
+html[data-studio] { --studio-lab-pad: clamp(10px, 1.25vw, 20px); }
 html[data-studio] :is(.rc-ui, .typography-app)[data-theme="light"] {
   --rc-bg: #f5f4f0;
   --rc-solid: #fffefa;
@@ -214,7 +212,7 @@ html[data-studio] .lab, html[data-studio] .type-shell {
   padding: var(--studio-lab-pad);
 }
 html[data-studio] .lab[data-compact="true"] { max-width: min(438px,100%); }
-html[data-studio] .lab-header { align-items: center; margin-bottom: 16px; }
+html[data-studio] .lab-header { align-items: center; margin-bottom: 10px; }
 html[data-studio] .lab-header h1, html[data-studio] .demo-toolbar h1, html[data-studio] .intro h1 {
   font-size: 1.125rem;
   line-height: 1.4;
@@ -222,12 +220,12 @@ html[data-studio] .lab-header h1, html[data-studio] .demo-toolbar h1, html[data-
   letter-spacing: normal;
 }
 html[data-studio] .lab .lab-tile .rc-surface { gap: 10px; }
-html[data-studio] .lab .rc-bento { grid-template-columns: repeat(auto-fit,minmax(min(265px,100%),1fr)); gap: 12px; }
+html[data-studio] .lab .rc-bento { gap: 12px; }
 html[data-studio] .lab .rc-bento > * { grid-column: auto; }
 html[data-studio] .lab .rc-bento .lab-swatch-row { gap: 5px; }
 html[data-studio] .lab .rc-bento .lab-swatch { padding: 7px; }
 html[data-studio] .lab .rc-media img { object-fit: cover; max-height: 240px; }
-html[data-studio] .lab .lab-tile > .rc-surface { padding: clamp(12px,1.3vw,20px); }
+html[data-studio] .lab .lab-tile > .rc-surface { padding: clamp(12px,1vw,16px); }
 html[data-studio] .lab .lab-footer { margin-top: 14px; padding-top: 10px; }
 html[data-studio] body:has(.demo-wrap) { padding: var(--studio-lab-pad); }
 html[data-studio] .rc-ui .demo-wrap {
@@ -368,26 +366,44 @@ html[data-studio-motion="off"] .rc-effects [data-rc-reveal] { opacity: 1 !import
 }
 .rc-effects .glass-stage .glass-pane[data-material="outline"] { background: transparent; border: 2px solid white; }
 .rc-effects .glass-stage .glass-pane:not([data-material="glass"])::before { display: none; }
-/* The specimen controls stay in two compact rows, independent of window width. */
+/* Both previews put actions on the title baseline. No feedback changes the crop. */
 .rc-ui .glass-demo { container: glass-controls / inline-size; }
-.glass-controls { display: flex; align-items: center; gap: 6px; }
-.rc-ui .glass-controls .rc-button { padding: 5px 10px; font-size: .8125rem; white-space: nowrap; }
-.glass-sliders { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
-.glass-sliders label { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: .8125rem; white-space: nowrap; }
-.glass-sliders input { width: 0; min-width: 0; min-height: 24px; flex: 1; margin: 0; accent-color: var(--rc-accent); }
-.glass-sliders output { color: var(--rc-muted); min-width: 1ch; font-variant-numeric: tabular-nums; }
-@container glass-controls (max-width: 490px) {
-  .glass-sliders { gap: 10px; }
-  .glass-sliders label { display: grid; gap: 1px; grid-template-columns: 1fr auto; font-size: .75rem; }
-  .glass-sliders input { grid-row: 2; grid-column: 1/-1; width: 100%; }
-  .rc-ui .glass-controls .rc-button { flex: 1; padding-inline: 4px; }
+.glass-header, .glass-controls { display:flex; align-items:center; gap:5px; }
+.glass-header { justify-content:space-between; }
+.glass-header h2 {white-space:nowrap}
+.rc-ui .glass-controls .rc-button { padding: 4px 10px; min-width:36px; font-size:.8125rem; white-space:nowrap; }
+.glass-controls button[aria-pressed="true"] { color:var(--rc-accent); background:var(--rc-accent-soft); border-color:var(--rc-accent); }
+.glass-sliders {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2cqw,24px)}
+.glass-sliders label { display:grid;align-items:center;grid-template-columns:1fr auto;gap:3px;min-width:0;font-size:.8125rem;white-space:nowrap }
+.glass-sliders input { width:100%;grid-row:2;grid-column:1/-1;min-width:0;min-height:22px;margin:0;accent-color:var(--rc-accent);cursor:pointer }
+.glass-sliders output { color:var(--rc-muted);font-variant-numeric:tabular-nums; }
+.glass-sliders input:focus-visible {outline-offset:1px}
+.glass-sliders .short-label {display:none}
+#glass-status {position:absolute;inset:auto auto 8px 8px;max-width:calc(100% - 16px);padding:4px 9px;background:#0e1a20d9;color:#fff;border-radius:6px;font-size:.75rem;pointer-events:none}
+#glass-status:empty {display:none}
+.rc-effects .glass-stage .glass-pane {transition:opacity 210ms cubic-bezier(.2,.78,.2,1)}
+.rc-effects .glass-stage .glass-pane[data-raw=true] {opacity:0;pointer-events:none;visibility:hidden;transition:opacity 170ms ease-out,visibility 0s 170ms}
+.rc-effects .glass-pane canvas.rc-caustics {z-index:0;pointer-events:none}
+.rc-effects .glass-pane canvas[hidden] {display:none}
+.rc-effects .glass-pane .rc-sweep-band {opacity:.77}
+.rc-effects .glass-stage .glass-pane[data-material=glass] {--rc-ripple-color:#ffffffe0}
+@container glass-controls (max-width: 430px) {
+  .glass-controls button span {display:none}
+  .rc-ui .glass-controls .rc-button {padding:0}
+  .glass-sliders {gap:clamp(6px,3cqw,14px)}
+  .glass-sliders .long-label {display:none}
+  .glass-sliders .short-label {display:inline}
+  .glass-sliders label {font-size:.75rem;gap:0}
+  .glass-header h2 {font-size:.94rem}
 }
-@container glass-controls (max-width: 264px) {
-  .rc-ui .glass-controls .rc-button { font-size: .75rem; }
+@media (pointer:coarse) {
+  .glass-sliders input {min-height:44px}
+  .rc-ui .glass-controls .rc-button {min-width:44px;min-height:44px}
 }
-.glass-controls button[aria-pressed="true"] { color: var(--rc-accent); background: var(--rc-accent-soft); border-color: var(--rc-accent); }
-#glass-status:empty, #component-state:empty, .lab-live:empty { display: none; }
-@media (pointer: coarse) { .glass-sliders input { min-height: 44px; } }
+@media (prefers-reduced-motion:reduce) {
+  .rc-effects .glass-stage .glass-pane {transition:none}
+}
+.rc-effects:is([data-performance=low],[data-motion=reduced]) .glass-pane {transition:none}
 @media (forced-colors: active) { .rc-effects .glass-stage .glass-pane { border: 2px solid CanvasText; } }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -502,4 +518,119 @@ html[data-studio] .type-shell .specimen-header { padding: 12px clamp(14px,1.7vw,
 @media (forced-colors:active) {
   .timing-row i {background:CanvasText}
   .timing-row i::before {border-left:8px solid Highlight}
+}
+
+/* Media and controls have different intrinsic heights. Keep their rows independent. */
+.lab .optics-bench {gap:12px;grid-template-columns:minmax(0,1fr) clamp(256px,25%,360px);margin-bottom:12px}
+.lab .optics-bench > .rc-surface {padding:14px;gap:10px;min-width:0}
+.lab .optics-bench .glass-stage {min-height:clamp(200px,calc(40dvh - 106px),510px)}
+.lab .optics-bench .lab-settings {display:grid;align-content:space-between}
+.lab .lab-settings .rc-field {display:grid;align-items:center;grid-template-columns:5em 1fr;gap:10px;font-size:.8125rem}
+.lab .lab-settings .rc-input {font-size:.8125rem;padding:5px 8px}
+.lab .optics-bench .lab-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;padding-top:8px}
+.lab .lab-options .rc-label {gap:6px;font-size:.8125rem;white-space:nowrap}
+.lab .lab-options input {margin:0;accent-color:var(--rc-accent)}
+.lab .lab-options .rc-label:has(:disabled) {color:var(--rc-muted)}
+.lab .lab-toolbar .rc-nav-island {padding:3px;border-radius:10px}
+.lab .lab-toolbar .rc-filter {font-size:.8125rem;padding:4px 12px;min-height:34px}
+.lab #tiles {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(244px,100%),1fr));align-items:start;gap:12px}
+.lab #tiles > * {grid-column:auto;height:auto;min-width:0}
+.lab #tiles h2,.lab .optics-bench h2 {font-size:1rem;font-weight:620}
+.lab #tiles .rc-surface {min-width:0;grid-template-columns:minmax(0,1fr);gap:9px;padding:14px}
+.lab #tiles .rc-button:not(.ripple-pad) {min-height:36px;font-size:.8125rem;padding:4px 10px}
+.lab #tiles .rc-disclosure {padding-top:5px}
+.lab #tiles .rc-disclosure summary {font-size:.8125rem;font-weight:520;padding-inline:0}
+.lab #tiles .lab-copy {font-size:.8125rem}
+.lab #tiles .lab-swatch-row {grid-template-columns:1fr;gap:6px}
+.lab #tiles .lab-swatch {min-height:24px;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:2px 7px;position:relative;overflow:hidden;border-radius:5px}
+.lab #tiles .lab-swatch::before {content:"";position:absolute;left:0;inset-block:0;width:var(--span,55%);background:color-mix(in srgb,var(--rc-accent) 8%,transparent);pointer-events:none}
+.lab #tiles .lab-swatch:nth-child(2) {--span:83%}
+.lab #tiles .lab-swatch:last-child {--span:94%}
+.lab #tiles .lab-swatch strong {font-size:.8125rem}
+.lab #tiles .ripple-pad {min-height:74px;padding:4px;background-image:repeating-radial-gradient(circle at 80% 110%,transparent 0 14px,#fff2 15px,transparent 16px 22px),linear-gradient(135deg,#12122026,transparent)}
+.lab .lab-live {min-height:18px;line-height:18px}
+.lab .optic-console {gap:6px 10px;padding:8px 12px;font-size:.8125rem;display:grid;grid-template-columns:auto 1fr auto}
+.lab .optic-console > span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.lab .optic-console input {margin:0;width:100%}
+.lab .optic-replay {min-height:36px;font-size:.8125rem}
+.lab #tiles .rc-carousel-controls {gap:5px;justify-content:start}
+.lab #tiles .rc-carousel-controls .lab-status {margin-inline-start:auto}
+.lab #tiles :is(.lab-slide img,.rc-media img) {height:clamp(132px,16dvh,246px);object-fit:cover;aspect-ratio:auto;max-height:none}
+.lab #tiles .rc-media figcaption {display:flex;align-items:center;font-size:.8125rem;min-height:36px}
+.lab #tiles .optic-field {min-height:calc(clamp(132px,16dvh,246px) + 56px)}
+.lab .lab-footer {margin-top:12px;padding-top:10px}
+.lab .lab-footer .rc-row {gap:8px 14px;font-size:.8125rem}
+.lab #tiles[data-filter=all] > :nth-child(-n+3) {height:100%}
+@container rc-lab (min-width:770px) {
+  .lab #tiles[data-filter=all] {grid-template-columns:repeat(6,minmax(0,1fr))}
+  .lab #tiles[data-filter=all] > * {grid-column:span 2}
+  .lab #tiles[data-filter=all] > :nth-last-child(-n+2) {grid-column:span 3}
+}
+@container rc-lab (min-width:1150px) {
+  .lab #tiles[data-filter=all] {grid-template-columns:repeat(15,minmax(0,1fr))}
+  .lab #tiles[data-filter=all] > :nth-child(-n+3) {grid-column:span 5}
+  .lab #tiles[data-filter=all] > :nth-child(n+4) {grid-column:span 3}
+  .lab #tiles[data-filter=all] > :nth-child(n+4) .rc-surface {min-height:178px}
+}
+@container rc-lab (max-width:769px) {
+  .lab .optics-bench {grid-template-columns:minmax(0,1fr)}
+  .lab .optics-bench .lab-settings {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .lab .lab-settings .rc-field {grid-template-columns:1fr;gap:3px;font-size:.75rem}
+  .lab .lab-settings .rc-input {min-width:0;padding-inline:4px}
+  .lab .optics-bench .lab-settings .bench-heading {grid-column:1/-1;margin-bottom:0}
+  .lab #tiles[data-filter=all] > :nth-child(3) {grid-column:1/-1}
+}
+@container rc-lab (max-width:509px) {
+  .lab #tiles {grid-template-columns:minmax(0,1fr)}
+  .lab .optics-bench > .rc-surface {padding:10px;gap:8px}
+  .lab .lab-toolbar .rc-filter {padding-inline:6px}
+}
+@media (pointer:coarse) {
+  .lab .lab-options .rc-label,.lab .lab-header .rc-button,.lab #tiles .rc-button:not(.ripple-pad),.lab .optic-replay,.lab .lab-toolbar .rc-filter,.lab .lab-settings .rc-input {min-height:44px}
+}
+@media (min-width:920px) {
+  html[data-studio] .demo-wrap > .demo-columns {align-self:stretch;grid-template-rows:1fr auto}
+  html[data-studio] .demo-wrap .demo-asset img {height:clamp(120px,18vh,280px)}
+  html[data-studio] .demo-wrap > .demo-columns > .rc-card:first-child {align-content:space-between}
+}
+.rc-ui .demo-wrap .rc-card h2 {margin:0}
+#component-state {font-size:.8125rem;min-height:1.6em}
+
+.lab .samples {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;grid-column:1/-1}
+.lab .samples button {border:0;min-width:0;padding:0;border-radius:6px;cursor:pointer;background:none}
+.lab .samples img {width:100%;height:clamp(44px,5dvh,78px);display:block;object-fit:cover;border-radius:inherit}
+.lab .samples button[aria-pressed=true] {outline:2px solid var(--rc-accent);outline-offset:2px}
+.lab .samples button:focus-visible {outline:3px solid var(--rc-text);outline-offset:2px}
+.lab .samples button:hover img {opacity:.86}
+.lab .lab-settings .bench-heading {min-height:36px;display:flex;align-items:center}
+.lab .lab-settings .rc-label {cursor:pointer}
+@container rc-lab (min-width:770px) {
+  .lab .optics-bench .lab-settings {gap:8px}
+  .lab .optics-bench .glass-stage {min-height:clamp(206px,37dvh - 72px,510px)}
+}
+@container rc-lab (max-width:769px) {
+  .lab .lab-settings .bench-heading {min-height:24px}
+  .lab .samples {margin-block:4px}
+}
+@media (forced-colors:none) and (prefers-contrast:no-preference) {
+  html[data-print=on] body:is(.lab-page,:has(.demo-wrap),.typography-app,.font-proof):not([data-performance=low]) {
+    --mesh:color-mix(in srgb,currentColor 5%,transparent);
+    background-image:linear-gradient(90deg,var(--mesh) 1px,transparent 1px),linear-gradient(var(--mesh) 1px,transparent 1px);
+    background-size:26px 26px;
+  }
+  html[data-print=on] .lab-page:not([data-performance=low]) .lab-header::after {
+    content:"";min-width:0;flex:1;height:36px;
+    background:url(studio-band.svg) center / auto 100% no-repeat;
+    mask-image:linear-gradient(90deg,transparent,#000 30% 70%,transparent);
+  }
+  html[data-print=on] .lab-header button {order:1}
+  html[data-print=on] .lab-page .rc-atmosphere {background:url(studio-band.svg) 85% 42% / 65% auto no-repeat}
+  html[data-print=on] .lab-page[data-atmosphere=on][data-effect-profile=showcase] .rc-atmosphere {opacity:.6}
+  html[data-print=on] .lab #tiles [data-rc-tilt] {
+    background-image:radial-gradient(color-mix(in srgb,var(--rc-accent) 19%,transparent) 1px,transparent 1.3px);
+    background-size:7px 7px;background-clip:padding-box;
+  }
+}
+@container rc-lab (max-width:380px) {
+  html[data-print=on] .lab .lab-header::after {display:none}
 }

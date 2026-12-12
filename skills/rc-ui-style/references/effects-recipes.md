@@ -33,6 +33,8 @@
 ## Liquid Glass 3.0 与扫掠触发
 
 - 普通重复卡片省去实时背景滤镜。基础样式的单个浮层可显式设置 `data-rc-frost`。照片展品由 [studio-glass.js](../assets/studio-glass.js) 实现可控采样，按[玻璃规范](liquid-glass-3.md)先尝试微磨砂，再看边带偏移。
+- [照片展品](../assets/effects.html)按顺序加载 [studio-glass.js](../assets/studio-glass.js)、[studio-spectrum.js](../assets/studio-spectrum.js) 和 [studio-labs.js](../assets/studio-labs.js)。前两者分别提供静态倒角与波峰采样，最后一个绑定四条滑杆和背景选择器。只复用普通按钮时无需引入照片渲染器。
+- 展品给表面添加 `data-rc-managed`，由一个播放控制器统一处理点按、拖动、暂停与恢复。传给 `RCSweep.play(surface, progress, reverse)` 的进度是 0–1 的位置比例。播放桥反求缓动曲线对应的时间，倒放时从同一位置逆行。
 - 在目标表面添加 `.rc-liquid-glass`，内容层保持清晰；CSS 提供 tint、背景模糊/饱和、方向性边缘高光与阴影。它不实现真实位移折射，真实折射必须另有受控采样管线。
 - 在需要扫掠的表面添加 `data-rc-sweep`。加载 `rc-effects-boot.js` 后，悬停、键盘聚焦或触屏点按会触发一次 780 ms 扫掠。每个表面的普通触发间隔为 1200 ms。重播按钮使用 `data-rc-sweep-replay`，并将 `aria-controls` 指向表面 ID。每次明确重播都从头开始。
 - 减少动效会停止播放。材质样本可通过“高光位置”查看静帧；实现时调用 `RCSweep.seek(surface, 0.5)` 可将反射停在中心，`RCSweep.clear(surface)` 恢复原表面。减少透明度时，普通界面控件使用实色。展示台的玻璃样本直接绘制不透明的照片像素，仍可观察折射、高光与点击波纹。低性能或强制颜色模式下，样本也切换为实色。
