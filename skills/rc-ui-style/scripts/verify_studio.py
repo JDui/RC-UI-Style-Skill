@@ -449,14 +449,18 @@ def compact_controls(page, touch):
     page.set_viewport_size({"width": 2346, "height": 1265})
     tasks = scene(page, "tasks")
     expect(page.locator("#size-toggle")).to_have_css("height", f"{height}px")
-    assert page.evaluate("""() => {
-      const [overview, apps, tools] = [...document.querySelectorAll('.rail .tab-group')]
-        .map(el => el.getBoundingClientRect());
-      const rail = document.querySelector('.rail');
-      return overview.top < 70 && apps.top > overview.bottom &&
-        Math.abs((apps.top + tools.bottom)/2 - innerHeight*2/3) < 2 &&
-        tools.bottom < innerHeight && getComputedStyle(rail,'::after').backgroundImage === 'none';
-    }"""), "Desktop navigation drifted from the lower third"
+    for w, h in [(2560, 1440), (1440, 900), (890, 900), (2346, 1265)]:
+        page.set_viewport_size({"width": w, "height": h})
+        settle(page)
+        upper, lower = page.evaluate("""() => {
+          const [overview, apps, tools] = [...document.querySelectorAll('.rail .tab-group')]
+            .map(el => el.getBoundingClientRect());
+          const rail = document.querySelector('.rail');
+          if (overview.top >= 70 || getComputedStyle(rail,'::after').backgroundImage !== 'none')
+            throw Error('Overview or rail decoration changed');
+          return [apps.top - overview.bottom, rail.getBoundingClientRect().bottom - tools.bottom];
+        }""")
+        assert upper > 0 and abs(2 * upper - lower) < 1, (w, h, upper, lower)
     assert tasks.evaluate("""height => {
       const rects = ['pause-running','task-search','task-filter','wb-theme','start-waiting']
         .map(id => document.getElementById(id).getBoundingClientRect());
@@ -506,18 +510,40 @@ def compact_controls(page, touch):
     chat = scene(page, "chat")
     message = chat.get_by_role("textbox", name="消息", exact=True)
     expect(message).to_be_visible()
-    assert chat.evaluate("""() => {
+    assert chat.evaluate("""touch => {
       const center = el => el.y + el.height/2;
       const box = selector => document.querySelector(selector).getBoundingClientRect();
-      return box('.conversation-account').height === 52 &&
-        Math.abs(center(box('.account-avatar')) - center(box('#send-message'))) <= 1 &&
-        box('#message-input').top - box('#message-form').top <= 12;
-    }"""), "Unaligned chat footer or redundant composer label"
+      const bar = box('.composer-bar'), main = box('#chat-main'), attach = box('#attach-message');
+      const send = box('#send-message'), field = box('#message-input');
+      return bar.height === (touch ? 48 : 40) && main.bottom - bar.bottom === 8 &&
+        Math.abs(bar.left - main.left - (main.right - bar.right)) < 1 &&
+        attach.right < field.left && field.right < send.left &&
+        [attach,field,send,box('.account-avatar')].every(r => Math.abs(center(r)-center(bar)) < 1) &&
+        !!document.querySelector('#attach-message [data-symbol=attach] path') &&
+        !!document.querySelector('#send-message [data-symbol=send] path') &&
+        !document.querySelector('#send-message').textContent.trim();
+    }""", touch), "Floating composer height, alignment or icon order changed"
     before = chat.locator("#message-form").bounding_box()
     message.fill("确认收件时间")
     message.press("Enter")
     expect(chat.locator("#chat-send-status")).to_contain_text("本地消息")
     assert chat.locator("#message-form").bounding_box() == before, "Send feedback moved the input"
+    for w,h in [(390,844), (320,280), (812,375)]:
+        page.set_viewport_size({"width": w, "height": h})
+        settle(page)
+        message.fill("长消息换行。\n" * 60)
+        settle(page)
+        assert chat.evaluate("""() => {
+          const box = q => document.querySelector(q).getBoundingClientRect();
+          const input = document.getElementById('message-input');
+          return input.scrollHeight > input.clientHeight &&
+            box('.message-thread:not([hidden]) .chat-message:last-child').bottom <= box('#message-form').top &&
+            box('#message-form').top > box('.conversation-header').bottom &&
+            box('#send-message').bottom <= innerHeight;
+        }"""), (w,h)
+    message.fill("")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    settle(page)
     lab = scene(page, "effects")
     assert lab.evaluate("""height => {
       const a = document.querySelector('.glass-header').getBoundingClientRect();

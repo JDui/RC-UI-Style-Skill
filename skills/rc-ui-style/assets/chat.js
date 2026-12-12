@@ -13,6 +13,8 @@
   const profileDock = $('#chat-profile-dock');
   const scroller = $('#chat-messages');
   const input = $('#message-input');
+  const filePicker = $('#message-files');
+  const fileStrip = $('#draft-files');
   const conversations = [
     { id:'design', name:'界面讨论', initials:'UI', color:'teal', description:'界面与交互评审', unread:0, muted:false,
       members:[['林岚','设计','岚','teal'],['许知','开发','知','blue'],['本地用户','成员','RC','blue']],
@@ -47,7 +49,8 @@
   const byId = (id) => conversations.find((conversation) => conversation.id === id);
   const rows = new Map();
   const threads = new Map();
-  const drafts = new Map(conversations.map((conversation) => [conversation.id, {text:'', start:0, end:0}]));
+  const emptyDraft = () => ({text:'', start:0, end:0, files:[]});
+  const drafts = new Map(conversations.map((conversation) => [conversation.id, emptyDraft()]));
   const scrollContexts = new Map();
   const params = new URLSearchParams(location.search);
   let currentId = byId(params.get('conversation'))?.id || 'design';
@@ -84,6 +87,60 @@
     element.setAttribute('aria-hidden','true'); element.dataset.color = color || 'blue'; element.textContent = initials; return element;
   }
 
+  function fileItem(item, sent) {
+    const node = document.createElement(sent ? 'a' : 'div');
+    node.className = sent ? 'message-file' : 'draft-file';
+    node.title = item.name;
+    if (item.image) {
+      const image = document.createElement('img');
+      image.className = 'file-thumbnail'; image.alt = ''; image.decoding = 'async'; image.loading = 'lazy';
+      image.addEventListener('error', () => image.replaceWith(icon('file')), {once:true});
+      image.src = item.url; node.append(image);
+    } else node.append(icon('file'));
+    const label = document.createElement('bdi');
+    label.className = 'file-name'; label.textContent = item.name; node.append(label);
+    if (sent) {
+      node.href = item.url; node.download = item.name;
+      node.setAttribute('aria-label', `下载 ${item.name}`);
+    } else {
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.className = 'chat-icon-button'; remove.title = '移除';
+      remove.setAttribute('aria-label', `移除 ${item.name}`); remove.append(icon('close'));
+      remove.addEventListener('click', () => {
+        const files = drafts.get(currentId).files;
+        const index = files.indexOf(item);
+        if (index < 0) return;
+        files.splice(index,1);
+        URL.revokeObjectURL(item.url);
+        node.remove(); fileStrip.hidden = !files.length;
+        syncComposer(); syncRows();
+        $('#chat-send-status').textContent = `已移除 ${item.name}`;
+        const next = fileStrip.children[Math.min(index,files.length-1)];
+        if (next) next.querySelector('button').focus();
+        else input.focus({preventScroll:true});
+      });
+      node.append(remove);
+    }
+    return node;
+  }
+
+  function addFiles(files) {
+    if (!files.length) return;
+    const draft = drafts.get(currentId);
+    for (const file of files) {
+      const image = /^image\/(avif|bmp|gif|jpeg|png|webp)$/i.test(file.type);
+      // Keep non-image attachments as opaque downloads, including HTML and SVG.
+      const blob = image ? file : file.slice(0,file.size,'application/octet-stream');
+      const item = {name:file.name, image, url:URL.createObjectURL(blob)};
+      draft.files.push(item);
+      fileStrip.append(fileItem(item,false));
+    }
+    fileStrip.hidden = false;
+    fileStrip.scrollLeft = fileStrip.scrollWidth;
+    $('#chat-send-status').textContent = `待发送附件 ${draft.files.length} 个，仅保存在本页。`;
+    syncComposer(); syncRows(); input.focus({preventScroll:true});
+  }
+
   function appendMessage(conversation, message) {
     const row = document.createElement('article'); row.className = 'chat-message';
     row.dataset.messageId = message.id; row.dataset.mine = String(Boolean(message.mine));
@@ -93,10 +150,11 @@
     const author = document.createElement('strong'); author.textContent = message.mine ? '本地用户' : message.author;
     const time = document.createElement('time'); time.textContent = message.time; meta.append(author, time);
     const bubble = document.createElement('div'); bubble.className = 'message-bubble'; bubble.textContent = message.text;
+    for (const item of message.files || []) bubble.append(fileItem(item,true));
     content.append(meta, bubble);
     if (message.added) {
       const status = document.createElement('span'); status.className = 'message-local-status';
-      status.append(icon('check'), document.createTextNode('已发送')); content.append(status);
+      status.append(icon('check'), document.createTextNode('已添加至本页')); content.append(status);
     }
     row.append(content); threads.get(conversation.id).append(row);
   }
@@ -121,16 +179,23 @@
     }
   }
 
+  function previewText(item) {
+    if (!item) return '';
+    if (item.text.trim()) return item.text;
+    const first = item.files?.[0];
+    return first ? `[${first.image ? '图片' : '文件'}] ${first.name}` : '';
+  }
+
   function syncRows() {
     const query = $('#conversation-search').value.trim().toLocaleLowerCase();
     let visible = 0;
     for (const conversation of conversations) {
-      const row = rows.get(conversation.id), draft = drafts.get(conversation.id).text;
+      const row = rows.get(conversation.id), draft = previewText(drafts.get(conversation.id));
       row.hidden = !conversation.name.toLocaleLowerCase().includes(query) || (unreadOnly && !conversation.unread);
       if (!row.hidden) visible += 1;
       row.setAttribute('aria-current', String(conversation.id === currentId));
-      row.setAttribute('aria-label', `${conversation.name}${conversation.unread && !conversation.muted ? `，${conversation.unread} 条未读` : ''}${draft.trim() ? '，有草稿' : ''}`);
-      row.querySelector('.conversation-preview').textContent = draft.trim() ? `草稿：${draft}` : conversation.messages.at(-1)?.text || '暂无消息';
+      row.setAttribute('aria-label', `${conversation.name}${conversation.unread && !conversation.muted ? `，${conversation.unread} 条未读` : ''}${draft ? '，有草稿' : ''}`);
+      row.querySelector('.conversation-preview').textContent = draft ? `草稿：${draft}` : previewText(conversation.messages.at(-1)) || '暂无消息';
       row.querySelector('.conversation-time').textContent = conversation.messages.at(-1)?.time || '';
       const count = row.querySelector('.conversation-unread'); count.textContent = String(conversation.unread);
       count.hidden = !conversation.unread || conversation.muted;
@@ -179,19 +244,24 @@
   }
 
   function saveDraft() {
-    drafts.set(currentId, {text:input.value,start:input.selectionStart,end:input.selectionEnd});
+    Object.assign(drafts.get(currentId), {text:input.value,start:input.selectionStart,end:input.selectionEnd});
   }
 
   function fitComposer() {
-    // CSS owns the two-line minimum and the viewport cap. Reset before
-    // measuring so deleting text can also shrink a previously long draft.
-    input.style.height = '0px';
-    input.style.height = `${input.scrollHeight + input.offsetHeight - input.clientHeight}px`;
+    if (CSS.supports('field-sizing','content') || !input.getClientRects().length) return;
+    input.style.height = 'auto';
+    input.style.height = `${input.scrollHeight}px`;
+  }
+
+  function canSend() {
+    return !composing && Boolean(input.value.trim() || drafts.get(currentId).files.length);
   }
 
   function syncComposer() {
-    $('#send-message').disabled = !input.value.trim() || composing;
-    $('#message-length').textContent = `${input.value.length} / 2000`;
+    $('#send-message').disabled = !canSend();
+    const counter = $('#message-length');
+    counter.hidden = input.value.length < input.maxLength * .9;
+    if (!counter.hidden) counter.textContent = `${input.value.length}/${input.maxLength}`;
     fitComposer();
   }
 
@@ -245,8 +315,10 @@
     for (const [threadId,thread] of threads) thread.hidden = threadId !== currentId;
     const draft = drafts.get(currentId); input.value = draft.text;
     input.setSelectionRange(draft.start,draft.end);
+    fileStrip.replaceChildren(...draft.files.map(item => fileItem(item,false)));
+    fileStrip.hidden = !draft.files.length;
     $('#chat-send-status').textContent = '';
-    syncRows(); syncHeader(); syncComposer(); syncProfile(); applyPane(); restoreScroll();
+    applyPane(); syncRows(); syncHeader(); syncComposer(); syncProfile(); restoreScroll();
     if (updateLocation) writeLocation();
     if (focus) requestAnimationFrame(() => $('#chat-title').focus({preventScroll:true}));
   }
@@ -318,12 +390,15 @@
 
   function sendMessage(event) {
     event.preventDefault();
-    if (composing || !input.value.trim()) return;
+    if (!canSend()) return;
     const conversation = byId(currentId);
-    const message = {id:`${currentId}-local-${++messageSerial}`,mine:true,added:true,text:input.value,
+    const message = {id:`${currentId}-local-${++messageSerial}`,mine:true,added:true,text:input.value.trim() ? input.value : '',
+      files:drafts.get(currentId).files,
       time:new Intl.DateTimeFormat('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date())};
     conversation.messages.push(message); appendMessage(conversation,message);
-    input.value = ''; drafts.set(currentId,{text:'',start:0,end:0});
+    // The sent message owns its URLs until the document is discarded.
+    input.value = ''; drafts.set(currentId,emptyDraft());
+    fileStrip.replaceChildren(); fileStrip.hidden = true;
     $('#chat-send-status').textContent = '已添加 1 条本地消息。';
     syncRows(); syncHeader(); syncComposer();
     scrollContexts.set(currentId,{atBottom:true}); restoreScroll();
@@ -353,6 +428,16 @@
     $('#chat-theme').setAttribute('aria-label',app.dataset.theme === 'dark' ? '切换为浅色' : '切换为深色');
     $('#chat-theme').querySelector('use').setAttribute('href',app.dataset.theme === 'dark' ? '#chat-icon-sun' : '#chat-icon-moon');
   }
+  $('#attach-message').addEventListener('click', () => filePicker.click());
+  filePicker.addEventListener('change', () => {
+    addFiles(filePicker.files);
+    filePicker.value = '';
+  });
+  input.addEventListener('paste', event => {
+    if (!event.clipboardData?.files.length) return;
+    event.preventDefault();
+    addFiles(event.clipboardData.files);
+  });
   input.addEventListener('input', () => { saveDraft(); syncComposer(); syncRows(); });
   input.addEventListener('select',saveDraft);
   input.addEventListener('blur',saveDraft);
@@ -371,7 +456,26 @@
   scroller.addEventListener('keydown', (event) => { if (['PageUp','PageDown','Home','End','ArrowUp','ArrowDown'].includes(event.key)) stopPendingRestore(); });
   narrow.addEventListener('change',syncViewport); compactProfile.addEventListener('change',syncViewport);
   window.addEventListener('resize',syncViewport);
-  const resizeObserver = new ResizeObserver(restoreScroll); resizeObserver.observe(scroller);
+  const resizeObserver = new ResizeObserver(restoreScroll);
+  resizeObserver.observe(scroller,{box:'border-box'});
+  const composerObserver = new ResizeObserver(([entry]) => {
+    const {width,height} = entry.contentRect;
+    if (!width || !height) return;
+    // Changing the end padding must not schedule a second scroll restore.
+    // Follow the new bottom only when the reader was already there.
+    const pinned = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight <= 8;
+    scroller.style.setProperty('--draft-height', `${height}px`);
+    if (pinned) scroller.scrollTop = scroller.scrollHeight;
+  });
+  composerObserver.observe($('#message-form'));
+  if (!CSS.supports('field-sizing','content')) {
+    let inputWidth = 0;
+    new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width === inputWidth) return;
+      inputWidth = entry.contentRect.width;
+      fitComposer();
+    }).observe(input);
+  }
   window.addEventListener('popstate', () => {
     const current = new URLSearchParams(location.search);
     if (profileDialog.open) { profileCloseMode = 'navigation'; profileDialog.close(); }

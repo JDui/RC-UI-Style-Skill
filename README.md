@@ -16,7 +16,7 @@ RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一�
 | [分级收纳][components] | 拖动容器宽度，观察“显示格式”和筛选组依次收起。点“切换方向”比较三种过渡的中断与反向。 |
 | [排版实验室][typography] | 开关对齐参考线，调整曝光、色温与角度，检查数字末位、单位与文字基线。 |
 | [图库][gallery] | 搜索照片、切换排序，打开大图后回到原来的位置。 |
-| [聊天][chat] | 在两个会话里分别留下草稿，再切回来继续输入。 |
+| [聊天][chat] | 点输入栏左侧的图片加号，添加图片或文件。切换会话再回来，点纸飞机发送。消息和附件只在当前页面保留。 |
 | [3D 视窗][viewport] | 旋转相机、选择对象，调整窗口比例后继续操作。 |
 | [Liquid Glass 3.0 · 扫掠高光][effects] | 选择第二张底图「波段」，把色散从 0 拖到 100。点按玻璃观察波纹，再暂停、对照原图、返回玻璃，检查光带的位置。[查看扫光动图][sweep-recording] |
 
@@ -29,15 +29,17 @@ RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一�
 
 ![任务队列工具栏](skills/rc-ui-style/assets/screenshots/compact-tasks.png)
 
-**[会话消息][chat]**　输入框从内容起点开始。账户头像、操作提示、计数和发送按钮共用一条水平中心线。
+**[会话消息][chat]**　悬浮输入栏默认一行，桌面高 40px，窄屏和触控高 48px。左侧添加图片或文件，右侧用纸飞机发送。附件在上方单行排列，可逐个移除，也能单独发送。
 
-![会话底部对齐](skills/rc-ui-style/assets/screenshots/compact-chat.png)
+![桌面悬浮输入栏与左侧账户行的中心对齐](skills/rc-ui-style/assets/screenshots/compact-chat.png)
+
+![深色手机界面中的图片缩略图、文件和发送按钮](skills/rc-ui-style/assets/screenshots/compact-chat-files.png)
 
 **[动效实验室][effects]**　首行直接对齐折射玻璃与材质参数。主题开关位于参数栏中，背景样本使用剩余高度。
 
 ![实验室首行](skills/rc-ui-style/assets/screenshots/compact-effects.jpg)
 
-**[内容编辑](https://jdui.github.io/RC-UI-Style-Skill/#editor)**　场景总览靠近品牌。空间足够时，两组常用入口的共同中心落在窗口下三分线。缩短窗口时，先收掉空隙，再允许侧栏滚动。双栏编辑区上下对齐，预览独立滚动。
+**[内容编辑](https://jdui.github.io/RC-UI-Style-Skill/#editor)**　场景总览靠近品牌。扣除总览和两组导航的高度后，剩余留白上方占 1/3，下方占 2/3。缩短窗口时先收留白，再允许侧栏滚动。双栏编辑区上下对齐，预览独立滚动。
 
 ![编辑器与侧栏分组](skills/rc-ui-style/assets/screenshots/compact-editor.png)
 
@@ -57,6 +59,7 @@ RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一�
 | 文字与对齐 | [混排、数值和单位][type] · [局部字体样式][type-css] |
 | 玻璃与扫光 | [材质分层][glass] · [照片采样与倒角][lens] · [波峰与色散][spectrum] · [反射带][sweep-css] · [触发与取消][sweep-js] |
 | 底纹与图标 | [表面选择][identity] · [SVG 语义映射][symbols] · [交互样例][symbol-demo] |
+| SNS 悬浮输入栏 | [尺寸与行为](skills/rc-ui-style/references/components.md#sns-悬浮输入栏) · [结构](skills/rc-ui-style/assets/chat.html) · [样式](skills/rc-ui-style/assets/chat.css) · [附件和独立草稿](skills/rc-ui-style/assets/chat.js) |
 | 临时浮窗 | [径向遮罩][focus-css] · [定位与交接][focus-js] · [动效规范][continuity] |
 | 场景与几何 | [交接与中断][continuity] · [切换实现][shell] · [按需绘制的低多边形][optics] |
 
@@ -85,7 +88,7 @@ python skills/rc-ui-style/scripts/verify_studio.py --benchmark
 python skills/rc-ui-style/scripts/verify_references.py --output verification-local.json
 ```
 
-[展示台测试][studio-test]覆盖按像素双向缩放、焦点与选区、草稿旋转、加载与反向切换、连续换图、原图往返、双向扫光的位置连续性、边缘色散与波纹采样预算、抬头等高、选择框内缩、侧栏位置、发送前后输入区几何、底纹互斥、图标一致性、浮窗首帧与快速反向，以及鼠标和触控模拟下的场景尺寸抽查。独立页面沿用[原有矩阵和操作验证][reference]。浏览器测试不能代替目标系统字体、触屏、输入法与 GPU 实测。
+[展示台测试][studio-test]覆盖按像素双向缩放、焦点与选区、草稿旋转、加载与反向切换、连续换图、原图往返、双向扫光的位置连续性、边缘色散与波纹采样预算、抬头等高、选择框内缩、侧栏剩余留白比例、悬浮输入栏与末条消息的间距、底纹互斥、图标一致性、浮窗首帧与快速反向，以及鼠标和触控模拟下的场景尺寸抽查。独立页面沿用[原有矩阵和操作验证][reference]。浏览器测试不能代替目标系统字体、触屏、输入法与 GPU 实测。
 
 `--benchmark` 单独测量同一张森林照片上移动 580 × 226 像素玻璃的绘制成本。每种 DPR 预热 15 次、采样 100 次，输出画布实际尺寸、单次调用中位数和 P95。比较不同版本时，用同一台设备、同一浏览器和 `--url` 指向各自的展示台根目录。该数据不含页面合成，不能推算整页帧率。
 

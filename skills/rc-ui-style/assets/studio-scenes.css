@@ -208,24 +208,11 @@ html[data-studio] .chat-app .conversation-empty p { margin: 0 0 8px; }
 }
 html[data-studio] .chat-app #chat-theme { margin-left: auto; }
 html[data-studio] .chat-app #chat-info-toggle { margin-left: 0; }
-html[data-studio] .chat-app .chat-messages { background: var(--chat-surface); }
-html[data-studio] .chat-app .message-composer {
-  border-radius: 0;
-  border: 0;
-  border-top: 1px solid var(--rc-line);
-  background: var(--rc-solid);
-  backdrop-filter: none;
-  box-shadow: none;
-}
-html[data-studio] .chat-app .message-composer::before { display: none; }
-html[data-studio] .chat-app .message-composer > *,
-html[data-studio] .chat-app .chat-threads { max-width: none; }
+html[data-studio] .chat-app :is(.message-composer,.chat-threads) { max-width:none; }
 html[data-studio] .chat-app .message-bubble { border-color: transparent; }
-html[data-studio] .chat-app .conversation-header { padding-inline: 12px; }
+html[data-studio] .chat-app .conversation-header { padding-inline: var(--chat-inset); }
 @media (min-width: 761px) {
-  html[data-studio] .chat-app :is(.chat-messages,.message-composer,.conversation-header) {
-    padding-inline:clamp(16px,1.4vw,28px);
-  }
+  html[data-studio] .chat-app { --chat-inset:clamp(16px,1.4vw,28px); }
 }
 
 /* Use the entire panel for 3D. On narrow screens the native tabs swap in full-height inspectors. */
@@ -446,8 +433,7 @@ html[data-studio] .reference-app .primary-nav .nav-count { display: none; }
   html[data-studio] .studio-app .studio-viewport-footer { min-height: 0; padding-block: 2px; }
   html[data-studio] .studio-app .studio-viewport-panel { min-height: 0; }
   html[data-studio] .studio-app .viewport-stage { min-height: 96px; }
-  html[data-studio] .chat-app .message-composer { padding-top: 6px; }
-  html[data-studio] .chat-app .chat-messages { padding-block: 12px; }
+  html[data-studio] .chat-app .chat-messages { padding-top: 12px; }
 }
 
 html[data-studio] .chat-app .conversation-header { min-height: 56px; padding-block: 5px; }
@@ -459,7 +445,6 @@ html[data-studio] .chat-app .conversation-title p { margin: 0; line-height: 1.5;
   html[data-studio] .studio-app .studio-viewport-footer { padding-block: 0; }
   html[data-studio] .studio-app .studio-viewport-toolbar { padding-block: 2px; }
   html[data-studio] .studio-app .studio-statusbar { min-height: 22px; padding-block: 1px; }
-  html[data-studio] .chat-app .message-composer { padding-top: 3px; }
 }
 
 /* The toolbar, list headings, and primary actions share the same outer edges. */

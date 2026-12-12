@@ -492,6 +492,63 @@ def chat_flow(page):
         page.locator('#conversation-search').fill('')
         activate(page, f'[data-conversation-id="{conversation}"]')
 
+    # Start with a file-only draft in a short, narrow viewport. The picker
+    # permits images and arbitrary files together without posting either.
+    attach = page.get_by_role('button', name='添加图片或文件')
+    send = page.get_by_role('button', name='发送', exact=True)
+    field = page.locator('#message-input')
+    strip = page.locator('#draft-files')
+    bar = page.locator('.composer-bar')
+    idle = bar.bounding_box()
+    require(send.is_disabled() and idle['height'] == 48, 'Empty composer should be compact and disabled')
+    with page.expect_file_chooser() as picker:
+        attach.click()
+    require(picker.value.is_multiple(), 'Attachment picker lost multi-select')
+    note = {'name':'记录.txt', 'mimeType':'text/plain', 'buffer':b'local draft'}
+    photo = next((ASSETS / 'reference-media').glob('*.jpg'))
+    picker.value.set_files([{'name':'照片.jpg', 'mimeType':'image/jpeg', 'buffer':photo.read_bytes()}, note])
+    strip.locator('img').evaluate('img => img.decode()')
+    frames(page)
+    require(send.is_enabled() and strip.locator('button').count() == 2, 'File-only draft not ready')
+    require(bar.bounding_box() == idle, 'Attachments moved the input')
+    choose_conversation('lin')
+    require(strip.is_hidden() and send.is_disabled(), 'Attachment leaked into a different conversation')
+    choose_conversation(current)
+    require(strip.locator('button').count() == 2, 'Returning lost the attachments')
+    strip.get_by_role('button', name='移除 记录.txt').click()
+    page.locator('#message-files').set_input_files(note)
+    strip.get_by_role('button', name='移除 照片.jpg').click()
+    require(strip.locator('button').count() == 1, 'Remove or reselect failed')
+    activate(page, '#send-message')
+    link = page.get_by_role('link', name='下载 记录.txt')
+    require(link.count() == 1 and strip.is_hidden() and send.is_disabled(), 'Attachment send state incorrect')
+    with page.expect_download() as downloading:
+        link.click()
+    require(downloading.value.path().read_bytes() == note['buffer'], 'Attachment content changed')
+    field.fill('附图')
+    field.press('Shift+Enter')
+    require(field.input_value() == '附图\n', 'Shift+Enter submitted the draft')
+    field.evaluate("""el => {
+        const data = new DataTransfer();
+        data.items.add(new File(['text'], '随附.txt', {type:'text/plain'}));
+        el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,cancelable:true}));
+    }""")
+    field.fill('一段很长的描述。\n' * 90)
+    frames(page)
+    frames(page)
+    require(page.evaluate("""() => {
+        const box = q => document.querySelector(q).getBoundingClientRect();
+        const input = document.querySelector('#message-input');
+        return input.scrollHeight > input.clientHeight &&
+          box('.message-thread:not([hidden]) .chat-message:last-child').bottom <= box('#draft-files').top &&
+          box('#draft-files').top >= box('.conversation-header').bottom &&
+          box('.composer-bar').bottom < innerHeight;
+    }"""), 'A long draft or file strip obscured the last message')
+    field.fill('附上记录')
+    field.press('Enter')
+    frames(page)
+    require(page.get_by_role('link', name='下载 随附.txt').count() == 1 and
+            bar.bounding_box() == idle, 'Mixed message did not restore the compact composer')
     choose_conversation('lin')
     page.locator('#message-input').fill('林岚会话的独立草稿')
     choose_conversation(current)
@@ -537,6 +594,7 @@ def chat_flow(page):
         anchors.append({'viewport':[width,height], **anchor})
     return {'checks': ['conversation identity', 'independent draft', 'input DOM, focus and selection', 'next input',
                        'synthetic composition guard', 'exactly one local message per button or Enter', 'thread content',
+                       'local file drafts, image preview, removal, paste, mixed send and download', 'floating bar clearance',
                        'list return', 'profile reflow and source focus', 'historical message anchor'],
             'message_count_before': message_count, 'message_count_after_first_send': message_count + 1,
             'reading_anchor_before': before_anchor, 'reading_anchor_path': anchors}

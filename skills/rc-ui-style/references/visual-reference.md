@@ -4,7 +4,7 @@
 
 本页对应 RC UI Style 2.9。使用[分级收纳](../index.html#components)、[基线与单位](../index.html#typography)和[微磨砂折射](../index.html#effects)检查正在运行的范例。外壳提供场景视口预设、自定义尺寸与宽高互换。独立页面保留自己的导航，展示台通过[场景接入](../assets/studio-bars.js)合并重复工具。
 
-运行 `python scripts/verify_studio.py` 复验展示台（依赖 Python Playwright 与 Chromium，可用 `--browser` 指定）。脚本在本地临时端口启动页面，也可用 `--url` 指向已经部署的同源站点。覆盖冷加载、连续反向切换、工具栏逐像素双向变化、下拉箭头间距、侧栏锚点、聊天回执、实验室标题、输入选区、草稿旋转、连续换图、原图对照、扫光双向恢复、色散与波纹预算、纹样与实际底色、收藏图标同源、首开与中途反向、低性能模式及两种输入下的尺寸抽样。实际布局规则见[单行抬头与分级收纳](adaptive-header.md)。
+运行 `python scripts/verify_studio.py` 复验展示台（依赖 Python Playwright 与 Chromium，可用 `--browser` 指定）。脚本在本地临时端口启动页面，也可用 `--url` 指向已经部署的同源站点。覆盖冷加载、连续反向切换、工具栏逐像素双向变化、下拉箭头间距、侧栏上下留白比例、悬浮输入栏与末条消息的间距、实验室标题、输入选区、草稿旋转、连续换图、原图对照、扫光双向恢复、色散与波纹预算、纹样与实际底色、收藏图标同源、首开与中途反向、低性能模式及两种输入下的尺寸抽样。实际布局规则见[单行抬头与分级收纳](adaptive-header.md)。
 
 下方 2.3 的截图、捕获清单和 312 例结果保留为历史证据，不能用于证明 2.9 的字体、玻璃材质或动画已通过视觉验证。修改参考图必须先改源码，再重新截图。3D 视窗由实际渲染器绘制，不使用静态图片冒充运行画布。
 
@@ -30,7 +30,7 @@
 | 任务队列 | [workbench.html](../assets/workbench.html)，参数 `?scene=tasks&theme=light` | 搜索筛选、选择、开始/暂停/继续/重试、取消确认 |
 | 项目文件 | 同一 HTML，参数 `?scene=files&theme=dark` | 非图片文件列表、排序、详情、文本下载和所选清单导出 |
 | 内容编辑 | 同一 HTML，参数 `?scene=editor&theme=light` | 草稿、预览、校验、保存与还原 |
-| SNS 聊天 | [chat.html](../assets/chat.html)，参数 `?theme=dark` | 会话切换、独立草稿、本地消息、资料与来源返回 |
+| SNS 聊天 | [chat.html](../assets/chat.html)，参数 `?theme=dark` | 会话切换、悬浮输入栏、图片与文件、独立草稿、本地消息、资料与来源返回 |
 | 数字资产管理 | [asset-manager.html](../assets/asset-manager.html)，参数 `?theme=light` | 分类、资源检索、多选、属性编辑与清单导出 |
 | 3D 视窗 | [viewport3d.html](../assets/viewport3d.html)，参数 `?theme=dark` | 场景树、对象选择、相机操作、变换属性、网格与坐标轴 |
 
@@ -84,6 +84,8 @@ Win11、2560×1440 显示器、系统与浏览器 100% 是支持 Windows 的项�
 这些方法对应 [RSP-01～RSP-12 与 CON-01～CON-08](audit-responsive.md)。有限逐步采样不能替代每个连续像素或每一帧的观察；发生抖动时对具体区间继续定位。
 
 ## 参考截图
+
+当前展示台可对照[桌面悬浮输入栏](../assets/screenshots/compact-chat.png)、[手机附件与草稿](../assets/screenshots/compact-chat-files.png)和[侧栏的上下留白](../assets/screenshots/compact-editor.png)。
 
 以下为 **2.3 历史截图**，均为原始视口 PNG，DPR 1；没有装饰机框、重绘文字或后期界面拼接。截图 DPR 与验证矩阵中的高 DPR 条件分别记录；2.4 字体与排版变更需要新的对应证据。
 
