@@ -17,9 +17,12 @@ def changed(a, b):
 
 
 def set_phase(slider, value):
-    slider.evaluate("""(input, value) => {
+    slider.evaluate("""async (input, value) => {
         input.value = value;
         input.dispatchEvent(new Event('input', {bubbles: true}));
+        // The sampled crest follows the CSS band on the next animation frame.
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
     }""", value)
 
 
@@ -75,8 +78,7 @@ def verify(page, site):
     base = snapshot(pane)
     assert ImageStat.Stat(base).stddev[0] > 18, "Glass is a flat block"
 
-    # Keep the stage at the same size for both captures. The comparison control
-    # can reflow its status line and change the photo's object-fit crop.
+    # Hide only the lens for a reference crop with identical geometry.
     scene = snapshot(stage)
     raw = Image.open(BytesIO(stage.screenshot(scale="css", style="#glass-pane { visibility: hidden !important }"))).convert("L")
     box, field = pane.bounding_box(), stage.bounding_box()
@@ -98,6 +100,12 @@ def verify(page, site):
     compare.click()
     expect(pane).to_be_hidden()
     compare.click()
+    # Visibility returns at the start of the fade. A partial fade would register
+    # as a change in both halves, even when the sweep is on the correct side.
+    expect(pane).to_be_visible()
+    expect(pane).to_have_css("opacity", "1")
+    restored = snapshot(pane)
+    assert changed(base, restored) < .02, "The lens changed after returning from original view"
 
     for value, side in [(30, 0), (70, 1)]:
         set_phase(phase, value)
