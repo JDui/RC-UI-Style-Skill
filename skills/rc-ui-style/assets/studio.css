@@ -36,16 +36,16 @@ svg.ui-icon {width:1.12em;height:1.12em;display:block;flex:none;stroke:currentCo
 .tabs {flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--faint) transparent;isolation:isolate;position:relative;padding:10px}
 .tab-group {display:flex;flex-direction:column;gap:2px}
 /* Keep the overview next to the brand. Divide only the remaining height
-   above and below the working groups, including the 4px / 8px focus insets.
+   above and below the working groups, including the 2px / 8px minimum gaps.
    When the spacers reach zero, the navigation scrolls. */
 .rail .tabs {
   --row:max(var(--rc-control),clamp(28px,4.2dvh,38px));
   display:flex;flex-direction:column;padding-block:8px;
 }
 .rail .tab-group {flex:none}
-.rail .tab-group:has(#tab-overview) {order:-1;margin-bottom:4px}
+.rail .tab-group:has(#tab-overview) {order:-1;margin-bottom:2px}
 .rail .tabs::before {content:"";flex:1 0 0}
-.rail .tabs::after {content:"";flex:2 0 0}
+.rail .tabs::after {content:"";flex:4 0 0}
 .rail .tab {min-height:var(--row)}
 .rail .group-title {padding-block:clamp(6px,1.4dvh,14px) 4px}
 .rail .tab-group:has(#tab-overview) .tab {font-weight:600}

@@ -29,7 +29,11 @@ RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一�
 
 ![任务队列工具栏](skills/rc-ui-style/assets/screenshots/compact-tasks.png)
 
-**[会话消息][chat]**　悬浮输入栏默认一行，桌面高 40px，窄屏和触控高 48px。左侧添加图片或文件，右侧用纸飞机发送。附件在上方单行排列，可逐个移除，也能单独发送。
+**[会话消息][chat]**　会话行高 56px，间隔 2px。名称与时间对齐，第二行放预览和未读数。读完后预览可以用满第二行。
+
+![紧凑会话列表的选中和未读状态](skills/rc-ui-style/assets/screenshots/compact-chat-list.png)
+
+悬浮输入栏默认一行，桌面高 40px，窄屏和触控高 48px。左侧添加图片或文件，右侧用纸飞机发送。附件在上方单行排列，可逐个移除，也能单独发送。
 
 ![桌面悬浮输入栏与左侧账户行的中心对齐](skills/rc-ui-style/assets/screenshots/compact-chat.png)
 
@@ -39,7 +43,7 @@ RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一�
 
 ![实验室首行](skills/rc-ui-style/assets/screenshots/compact-effects.jpg)
 
-**[内容编辑](https://jdui.github.io/RC-UI-Style-Skill/#editor)**　场景总览靠近品牌。扣除总览和两组导航的高度后，剩余留白上方占 1/3，下方占 2/3。缩短窗口时先收留白，再允许侧栏滚动。双栏编辑区上下对齐，预览独立滚动。
+**[内容编辑](https://jdui.github.io/RC-UI-Style-Skill/#editor)**　场景总览靠近品牌。扣除总览和两组导航的高度后，剩余留白上方占 1/5，下方占 4/5。缩短窗口时先收留白，再允许侧栏滚动。双栏编辑区上下对齐，预览独立滚动。
 
 ![编辑器与侧栏分组](skills/rc-ui-style/assets/screenshots/compact-editor.png)
 
@@ -88,7 +92,7 @@ python skills/rc-ui-style/scripts/verify_studio.py --benchmark
 python skills/rc-ui-style/scripts/verify_references.py --output verification-local.json
 ```
 
-[展示台测试][studio-test]覆盖按像素双向缩放、焦点与选区、草稿旋转、加载与反向切换、连续换图、原图往返、双向扫光的位置连续性、边缘色散与波纹采样预算、抬头等高、选择框内缩、侧栏剩余留白比例、悬浮输入栏与末条消息的间距、底纹互斥、图标一致性、浮窗首帧与快速反向，以及鼠标和触控模拟下的场景尺寸抽查。独立页面沿用[原有矩阵和操作验证][reference]。浏览器测试不能代替目标系统字体、触屏、输入法与 GPU 实测。
+[展示台测试][studio-test]覆盖按像素双向缩放、焦点与选区、草稿旋转、加载与反向切换、连续换图、原图往返、双向扫光的位置连续性、边缘色散与波纹采样预算、抬头等高、选择框内缩、侧栏剩余留白比例、会话行高与未读标记、悬浮输入栏与末条消息的间距、底纹互斥、图标一致性、浮窗首帧与快速反向，以及鼠标和触控模拟下的场景尺寸抽查。独立页面沿用[原有矩阵和操作验证][reference]。浏览器测试不能代替目标系统字体、触屏、输入法与 GPU 实测。
 
 `--benchmark` 单独测量同一张森林照片上移动 580 × 226 像素玻璃的绘制成本。每种 DPR 预热 15 次、采样 100 次，输出画布实际尺寸、单次调用中位数和 P95。比较不同版本时，用同一台设备、同一浏览器和 `--url` 指向各自的展示台根目录。该数据不含页面合成，不能推算整页帧率。
 

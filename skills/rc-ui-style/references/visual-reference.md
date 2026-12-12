@@ -85,7 +85,7 @@ Win11、2560×1440 显示器、系统与浏览器 100% 是支持 Windows 的项�
 
 ## 参考截图
 
-当前展示台可对照[桌面悬浮输入栏](../assets/screenshots/compact-chat.png)、[手机附件与草稿](../assets/screenshots/compact-chat-files.png)和[侧栏的上下留白](../assets/screenshots/compact-editor.png)。
+当前展示台可对照[紧凑会话列表](../assets/screenshots/compact-chat-list.png)、[桌面悬浮输入栏](../assets/screenshots/compact-chat.png)、[手机附件与草稿](../assets/screenshots/compact-chat-files.png)和[侧栏的上下留白](../assets/screenshots/compact-editor.png)。
 
 以下为 **2.3 历史截图**，均为原始视口 PNG，DPR 1；没有装饰机框、重绘文字或后期界面拼接。截图 DPR 与验证矩阵中的高 DPR 条件分别记录；2.4 字体与排版变更需要新的对应证据。
 

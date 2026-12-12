@@ -126,6 +126,27 @@ def continuity(page):
     print("Search, selection, draft, rotation and keyboard passed", flush=True)
 
 
+def check_chat_list(chat):
+    """Test the two-line layout, including hidden rows after filtering."""
+    assert chat.locator("#conversation-list").evaluate("""list => {
+      const rows = [...list.querySelectorAll('.conversation-row:not([hidden])')];
+      const left = document.querySelector('.conversation-search-field').getBoundingClientRect().left;
+      return rows.length && list.clientHeight >= 56 && list.scrollWidth <= list.clientWidth &&
+        rows.every((row,i) => {
+          const box = q => row.querySelector(q).getBoundingClientRect();
+          const r = row.getBoundingClientRect(), avatar = box('.chat-avatar');
+          const name = box('strong'), time = box('.conversation-time');
+          const preview = box('.conversation-preview'), badge = box('.conversation-unread');
+          const expectedTop = i ? rows[i-1].getBoundingClientRect().bottom + 2
+                                : list.getBoundingClientRect().top - list.scrollTop;
+          return r.height === 56 && Math.abs(r.top-expectedTop) < 1 &&
+            avatar.height === 42 && Math.abs(avatar.left-left) < 1 &&
+            Math.abs(time.top-name.top) < 1 && name.right <= time.left &&
+            (badge.width ? preview.right < badge.left : Math.abs(preview.right-time.right) < 1);
+        });
+    }"""), "Conversation list density or text alignment changed"
+
+
 def return_paths(page):
     page.set_viewport_size({"width": 1280, "height": 820})
     gallery = scene(page, "gallery")
@@ -146,7 +167,7 @@ def return_paths(page):
     for w, h in [(568, 320), (320, 280)]:
         page.set_viewport_size({"width": w, "height": h})
         settle(page)
-        assert chat.locator("#conversation-list").evaluate("el => el.clientHeight >= el.firstElementChild.offsetHeight")
+        check_chat_list(chat)
         chat.locator(".chat-skip").press("Enter")
         expect(chat.locator("#conversation-search")).to_be_focused()
         chat.locator("#conversation-search").fill("No matches here")
@@ -460,7 +481,7 @@ def compact_controls(page, touch):
             throw Error('Overview or rail decoration changed');
           return [apps.top - overview.bottom, rail.getBoundingClientRect().bottom - tools.bottom];
         }""")
-        assert upper > 0 and abs(2 * upper - lower) < 1, (w, h, upper, lower)
+        assert upper > 0 and abs(4 * upper - lower) < 1, (w, h, upper, lower)
     assert tasks.evaluate("""height => {
       const rects = ['pause-running','task-search','task-filter','wb-theme','start-waiting']
         .map(id => document.getElementById(id).getBoundingClientRect());
@@ -508,6 +529,11 @@ def compact_controls(page, touch):
     expect(page.locator("#tab-font-comparison")).to_be_in_viewport(ratio=0.99)
     page.set_viewport_size({"width": 1440, "height": 900})
     chat = scene(page, "chat")
+    check_chat_list(chat)
+    chat.locator("#conversation-search").fill("周末")
+    expect(chat.locator(".conversation-row:visible")).to_have_count(1)
+    check_chat_list(chat)
+    chat.locator("#conversation-search").fill("")
     message = chat.get_by_role("textbox", name="消息", exact=True)
     expect(message).to_be_visible()
     assert chat.evaluate("""touch => {
@@ -579,7 +605,7 @@ def compact_controls(page, touch):
     expect(theme).to_have_attribute("aria-pressed", "true")
     theme.click()
     expect(theme).to_have_attribute("aria-pressed", "false")
-    print("Navigation anchor, toolbar metrics, editor columns, chat receipt and lab headings passed", flush=True)
+    print("Sidebar spacing, toolbar metrics, editor columns, compact chat list, receipt and lab headings passed", flush=True)
 
 
 def matrix(page, sizes):
