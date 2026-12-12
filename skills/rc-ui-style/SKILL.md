@@ -1,6 +1,6 @@
 ---
 name: rc-ui-style
-description: 设计、实现、审查和修正 RedialC 风格的 UI：单行抬头与按优先级收纳、容器宽高适配、MiSans 混排与数值对齐、微磨砂折射玻璃、扰动色散与扫掠高光、分级圆角、单一底纹、语义图标、浮窗径向虚化、低多边形装饰与可中断的 Kiseki 动效。用于工具界面、媒体图库、SNS 聊天、数字资产管理、3D 工作区、任务工作台、桌面浮层、仪表盘、编辑表单和展示首页，以及场景化 UI 设计、字体渲染/字重/中日文回退/缩放清晰度、玻璃材质/折射/高光/扫掠、分辨率/断点/折叠与小窗衔接、跨布局操作一致性、操作往返与动画逐帧连续性；保留业务、主题和媒体真实色彩，按证据报告覆盖与未验证项。
+description: 设计、实现、审查和修正 RedialC 风格的 UI：单行抬头与按优先级收纳、容器宽高适配、组件共列与状态对齐、MiSans 混排与数值对齐、微磨砂折射玻璃、扰动色散与扫掠高光、分级圆角、单一底纹、语义图标、浮窗径向虚化、低多边形装饰与可中断的 Kiseki 动效。用于工具界面、媒体图库、SNS 聊天、数字资产管理、3D 工作区、任务工作台、桌面浮层、仪表盘、编辑表单和展示首页，以及场景化 UI 设计、字体渲染/字重/中日文回退/缩放清晰度、玻璃材质/折射/高光/扫掠、分辨率/断点/折叠与小窗衔接、跨布局操作一致性、操作往返与动画逐帧连续性；保留业务、主题和媒体真实色彩，按证据报告覆盖与未验证项。
 ---
 
 # RC UI 风格 2.9
@@ -11,7 +11,7 @@ description: 设计、实现、审查和修正 RedialC 风格的 UI：单行抬�
 
 1. **抬头保持单行。** 空间不足时按[单行抬头与分级收纳](references/adaptive-header.md)处理。先省重复信息，再成组移入“更多”。禁止工具换行或突然撑高模块。宽度恢复时还原原控件。用[可拖动工具栏](index.html#components)核对收纳过程。
 2. **两个方向分别预算。** 根据每个模块的可用宽度、可用高度、文字和输入方式决定结构。横屏短窗优先保留画布、输入和底部动作。切换比例、侧栏或折叠状态时不重建任务。
-3. **对齐到内容。** 先统一栏起点、控件中心和第一行基线。桌面高频工具从 28px 等高、6px 间隔起步。选择框的首字与箭头对称内缩，紧凑布局保留实际触控热区。数值按精度及末位对齐，单位独立成列。中日文、拉丁字母、标点和图标按实际字面查光学重心。到[排版实验室](index.html#typography)打开对齐参考线。
+3. **按组件关系对齐。** 新建、修改或检查布局时，必须逐项应用[组件排版与对齐](references/alignment.md)。外框定边，父级定列，文字对齐第一行基线，操作区对齐中心。桌面高频工具从 28px 等高、6px 间隔起步。选择框的首字与箭头对称内缩，紧凑布局保留实际触控热区。数值按精度及末位对齐，单位独立成列。中日文、拉丁字母、标点和图标按实际字面查光学重心。到[排版实验室](index.html#typography)打开对齐参考线。
 4. **动效有终点。** 新内容可用后再交接。扫光和指针高光独立于照片折射，停稳、离屏、后台不空转。
 5. **同一表面只选一种底纹。** 按所在表面的实际底色选择。浅色优先点阵，暗色优先网格。功能抬头和导航留素。波段和碎片用于独立插画或材质样本，选用后取代原纹样。内容密集、空间不足、媒体与正文区可完全留素。见[底纹选择](references/visual-system.md)。
 6. **同一动作沿用同一图形。** 收藏用四芒星，喜欢用爱心，置顶用图钉，稍后看用书签。导航、卡片、批量操作与详情调用同一个 [SVG 路径库](assets/rc-symbols.js)。切换状态保留轮廓，同时更新填充与可访问状态。
@@ -36,7 +36,7 @@ description: 设计、实现、审查和修正 RedialC 风格的 UI：单行抬�
 | 全面 GUI 规范检查 | [审查流程](references/audit-workflow.md)、以下适用专题、[验收规则](references/acceptance.md) |
 | 操作往返衔接、从哪里来到哪里去 | [往返逻辑审查](references/audit-navigation.md)、[组件规则](references/components.md) |
 | 动画不合理、闪烁帧、跳变、错帧、层级进退 | [动效逐帧审查](references/audit-motion.md)、[动效连续性规范](references/motion-v2.md) |
-| 元素对齐、视觉重心、留白、框体定位、溢出 | [布局与留白审查](references/audit-layout.md)、[视觉系统](references/visual-system.md) |
+| 元素对齐、视觉重心、留白、框体定位、溢出 | [组件排版与对齐](references/alignment.md)、[布局与留白审查](references/audit-layout.md)、[视觉系统](references/visual-system.md) |
 | 字体发硬、发虚、过细、发黑、中日文混排或缩放异常 | [字体渲染与 FNT-01～FNT-16](references/typography.md)、[视觉系统](references/visual-system.md)、[验收规则](references/acceptance.md) |
 | 分辨率衔接、连续缩放、折叠/小窗、操作逻辑一致性 | [抬头与收纳](references/adaptive-header.md)、[响应式衔接与操作一致性](references/audit-responsive.md)、[布局审查](references/audit-layout.md)、[往返审查](references/audit-navigation.md) |
 | 点不到、点穿、状态不同步、焦点丢失 | [组件状态审查](references/audit-components.md)、[组件规则](references/components.md) |
@@ -83,6 +83,9 @@ description: 设计、实现、审查和修正 RedialC 风格的 UI：单行抬�
 - restrained / expressive / showcase 三档仅控制视觉与动效，不改变文案要求。提交前检查按钮、导航、提示、空状态、加载、错误、成功和示例内容。
 
 ## 空间利用与动作对齐
+
+- 对照[32 种排版场景](references/alignment.md#典型问题与处理)为每个组件指定参照边、基线或中心、收纳顺序和状态变化后的不变量。未单列的组件按容器、文字、操作与反馈拆开检查。错位、裁切或抬头被挤高时先修正再交付。
+- 跨行字段、附属按钮与预设共用列定义和列距。核对起点、末端和中缝两侧，禁止靠空格、负边距或独立平移逐行补齐。参照[场景视口范例](references/alignment.md#场景视口范例)。
 
 - 按内容分行。照片、镜片和轮播共享一组媒体行，短控件另排。不要让一张高卡把整排短卡拉成空盒。先量首屏能完成的任务数，再调整外边距与行距。
 - 侧栏从品牌下方靠顶顺排。组内紧凑，组间略宽，剩余空间留在末项下方。高度不足时侧栏独立滚动。切换时保持选中项与指示底板对齐。
@@ -140,7 +143,7 @@ description: 设计、实现、审查和修正 RedialC 风格的 UI：单行抬�
 - 按钮、输入、导航、卡片及状态：读 [组件规则](references/components.md)。
 - 基础时长与项目例外：读 [动效规则](references/motion.md)；2.0 场景切换、图表和面板必须读 [连续性规范](references/motion-v2.md)。
 - 氛围、材质切换、光标聚光、局部视差、导航岛、Bento、媒体联动与内容编排：先读 [效果目录](references/kiseki-effects.md)，再读 [实现配方](references/effects-recipes.md)。目录中的观测、源码证据与 RC 合成建议必须分开。
-- 标题与工具栏按[收纳规则](references/adaptive-header.md)接入 [rc-bar.css](assets/rc-bar.css) 和 [rc-bar.js](assets/rc-bar.js)。用[展示台回归脚本](scripts/verify_studio.py)检查交互与宽度边界。
+- 标题与工具栏按[收纳规则](references/adaptive-header.md)接入 [rc-bar.css](assets/rc-bar.css) 和 [rc-bar.js](assets/rc-bar.js)。改动展厅外框后运行 `python scripts/verify_studio.py --alignment`，再用[完整回归](scripts/verify_studio.py)检查交互与宽度边界。
 - 新界面可从 [局部 CSS 模板](assets/rc-ui.css) 和 [组件示例](assets/components.html) 选取片段；已有项目映射到自身 token，不无条件导入。
 - 需要增强实现时，按 [实现配方](references/effects-recipes.md) 选用 [效果 CSS](assets/rc-effects.css)、[运行时](assets/rc-effects.js)、[扫掠事件桥](assets/rc-effects-boot.js) 和 [效果示例](assets/effects.html)。保留原基础模板的可用性；示例数据与播放器状态不冒充真实业务。
 - 遇到风格冲突或需要复刻具体参考项目：读 [来源与例外](references/source-map.md)，查当前实现后再决定，不把历史数值当永久事实。

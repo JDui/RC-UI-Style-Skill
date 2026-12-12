@@ -68,7 +68,7 @@
               </article>
             </div>
             <section class="collection" aria-labelledby="collection-title">
-              <div class="section-head index-head"><div class="index-title"><h2 id="collection-title">场景索引</h2><span id="scene-count">12</span></div><div id="filters" class="filters" aria-label="筛选场景"><button type="button" aria-pressed="true" data-filter="all">全部</button><button type="button" aria-pressed="false" data-filter="应用场景">应用场景</button><button type="button" aria-pressed="false" data-filter="设计工具">设计工具</button></div></div>
+              <div class="section-head index-head"><div class="index-title"><h2 id="collection-title">场景索引</h2><span id="scene-count">12</span></div><div id="filters" class="filters" aria-label="筛选场景"><button type="button" aria-pressed="true" data-filter="all">全部</button><button type="button" aria-pressed="false" data-filter="应用场景" aria-label="应用场景">应用<span>场景</span></button><button type="button" aria-pressed="false" data-filter="设计工具" aria-label="设计工具">设计<span>工具</span></button></div></div>
               <div id="scene-index" class="scene-index"></div>
             </section>
           </div>
@@ -85,14 +85,18 @@
     <form id="size-form">
       <div class="picker-head"><strong id="size-title">场景视口</strong><button type="button" class="icon-button" data-icon="close" aria-label="关闭尺寸设置"></button></div>
       <div class="size-fields">
-        <label>宽度<input id="size-width" type="number" inputmode="numeric" min="320" max="5120" required></label>
-        <button id="size-swap" type="button" class="icon-button" data-icon="swap" aria-label="交换宽高" title="交换宽高"></button>
-        <label>高度<input id="size-height" type="number" inputmode="numeric" min="280" max="5120" required></label>
-        <button type="submit" class="apply">应用</button>
+        <div class="size-pair">
+          <label>宽度<input id="size-width" type="number" inputmode="numeric" min="320" max="5120" required></label>
+          <button id="size-swap" type="button" class="icon-button" data-icon="swap" aria-label="交换宽高" title="交换宽高"></button>
+        </div>
+        <div class="size-pair">
+          <label>高度<input id="size-height" type="number" inputmode="numeric" min="280" max="5120" required></label>
+          <button type="submit" class="apply">应用</button>
+        </div>
       </div>
       <div id="presets"></div>
       <button id="size-auto" type="button">跟随窗口</button>
-      <p>尺寸以 CSS 像素为单位，仅缩放预览。<span id="size-scale"></span></p>
+      <p><span>单位为 CSS 像素，仅缩放预览</span><span id="size-scale"></span></p>
     </form>
   </dialog>
   <noscript>展示台需要 JavaScript。可直接查看<a href="assets/reference.html?standalone=1">图库</a>或<a href="assets/font-comparison.html?standalone=1">字形对照</a>。</noscript>

@@ -48,7 +48,9 @@
   const buttons = presets.map(([label,w,h]) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.innerHTML = label + '<span>' + w + ' × ' + h + '</span>';
+    button.setAttribute('aria-label', label + ' ' + w + ' × ' + h);
+    button.innerHTML = '<span>' + label + '</span><span class="dimensions"><span>' +
+      w + '</span> × <span>' + h + '</span></span>';
     button.addEventListener('click', () => apply([w,h]));
     get('presets').append(button);
     return button;

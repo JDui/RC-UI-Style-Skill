@@ -1,9 +1,13 @@
-"""Check the rendered exhibit with the OS reduced-transparency preference enabled."""
+"""Gate Pages on shell alignment and the reduced-transparency exhibit."""
 import sys
 from io import BytesIO
+from pathlib import Path
 
 from PIL import Image, ImageChops, ImageStat
 from playwright.sync_api import expect, sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "skills/rc-ui-style/scripts"))
+from verify_studio import alignment
 
 
 def snapshot(element):
@@ -134,5 +138,6 @@ def verify(page, site):
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         with playwright.chromium.launch(channel="chrome") as browser:
+            alignment(browser, sys.argv[1])
             verify(browser.new_page(viewport={"width": 946, "height": 1536}), sys.argv[1])
     print("Rendered glass, sweep, button and glass ripples, and preference checks passed.")

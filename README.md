@@ -12,6 +12,7 @@ RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一�
 
 | 想看什么 | 可以试试 |
 | --- | --- |
+| [组件排版与对齐][alignment] | 打开「自适应」，对照宽高输入框、交换键、应用键与下方预设的两列边线。[查看桌面](skills/rc-ui-style/assets/screenshots/size-picker.png) · [查看 320px 触屏](skills/rc-ui-style/assets/screenshots/size-picker-touch.png) |
 | [图标与浮窗][components] | 在第一行点按四芒星、爱心、图钉和书签。点「预览浮窗」，比较八种图标在明暗底纹上的轮廓。[查看展开与收回动图][focus-motion] |
 | [分级收纳][components] | 拖动容器宽度，观察“显示格式”和筛选组依次收起。点“切换方向”比较三种过渡的中断与反向。 |
 | [排版实验室][typography] | 开关对齐参考线，调整曝光、色温与角度，检查数字末位、单位与文字基线。 |
@@ -82,6 +83,7 @@ RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一�
 
 ## 按任务查规范
 
+- **组件对齐**　[32 种排版场景][alignment]列出外框、浮层、表单、数值和内容组件该对齐的边线，以及宽度、字号和状态变化后的处理方式。
 - **布局与密度**　规划列表、画布和侧栏分别占多少空间，检查窗口变化时选择和焦点能否延续。[视觉系统][visual] · [跨分辨率衔接][responsive]
 - **材质与文字**　决定哪些表面使用玻璃、扫光在何时出现，以及中日文混排采用哪些字形。[Liquid Glass 3.0][glass] · [字体与排版][type]
 - **动效与验收**　检查打开、返回和快速反向切换时的画面交接，按实际操作记录问题。[动效审查][motion] · [审查流程][audit] · [示例指令][prompts]
@@ -93,10 +95,13 @@ RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一�
 ```sh
 python -m pip install playwright
 python -m playwright install chromium
+python skills/rc-ui-style/scripts/verify_studio.py --alignment
 python skills/rc-ui-style/scripts/verify_studio.py
 python skills/rc-ui-style/scripts/verify_studio.py --benchmark
 python skills/rc-ui-style/scripts/verify_references.py --output verification-local.json
 ```
+
+`--alignment` 单独复验外框。发布前用鼠标和模拟触控各检查 17 组窗口与字号，指定共边、等高或共中心的元素偏差超过 1 CSS px 会阻止发布。
 
 [展示台测试][studio-test]覆盖按像素双向缩放、焦点与选区、草稿旋转、加载与反向切换、连续换图、原图往返、双向扫光的位置连续性、磨砂斜线误差与缓存复用、两侧色散与波纹采样预算、抬头等高、选择框内缩、侧栏上对齐与分组间距、会话行高与未读标记、悬浮输入栏与末条消息的间距、底纹互斥、图标一致性、浮窗首帧与快速反向，以及鼠标和触控模拟下的场景尺寸抽查。独立页面沿用[原有矩阵和操作验证][reference]。浏览器测试不能代替目标系统字体、触屏、输入法与 GPU 实测。
 
@@ -148,4 +153,5 @@ python skills/rc-ui-style/scripts/verify_references.py --output verification-loc
 [continuity]: skills/rc-ui-style/references/motion-v2.md
 [shell]: skills/rc-ui-style/assets/studio.js
 [optics]: skills/rc-ui-style/assets/studio-optics.js
+[alignment]: skills/rc-ui-style/references/alignment.md
 [studio-test]: skills/rc-ui-style/scripts/verify_studio.py

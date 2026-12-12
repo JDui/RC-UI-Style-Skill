@@ -155,6 +155,7 @@
       card.className = 'scene-card';
       card.href = '#'+scene.id;
       const illustration = art[scene.id] ?? '<span class="mini-sheet"><i></i><i></i><i></i></span>';
+      card.title = scene.label;
       card.innerHTML = '<div class="card-art art-'+scene.id+'" aria-hidden="true">'+illustration+'</div><div class="card-caption"><strong>'+scene.label+'</strong>'+icon('enter')+'</div>';
       if (!['gallery','effects'].includes(scene.id)) {
         card.firstElementChild.dataset.rcTone = scene.id === 'viewport3d' ? 'dark' : 'light';
@@ -368,6 +369,15 @@
     }
   }
 
+  // Reserve only the scrollbar of the active scene. Overlay scrollbars cost no space.
+  const sceneResize = new ResizeObserver(([{target}]) => {
+    const width = target === shown ? target.offsetWidth : shown.clientWidth;
+    const inset = Math.max(0, width - target.clientWidth) + 'px';
+    if (root.style.getPropertyValue('--scene-scrollbar') !== inset) {
+      root.style.setProperty('--scene-scrollbar', inset);
+    }
+  });
+
   // Keep the last painted panel underneath the incoming one. Only the newest
   // request can make a frame interactive, even when a cold load completes late.
   function present(panel, direction) {
@@ -377,6 +387,11 @@
     panel.inert = false;
     panel.hidden = false;
     shown = panel;
+    if (previous !== panel) {
+      sceneResize.disconnect();
+      const sceneRoot = panel.querySelector('iframe')?.contentDocument?.documentElement;
+      sceneResize.observe(sceneRoot || panel);
+    }
     if (!previous || previous === panel) return;
     if (!motionOn() || !panel.animate || document.hidden) {
       previous.hidden = true;
@@ -421,7 +436,8 @@
     const activeTab = document.getElementById('tab-'+next.id);
     if (activeTab.clientWidth) activeTab.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
     markTab(!!previous);
-    document.getElementById('current-label').textContent = next.label;
+    const heading = document.getElementById('current-label');
+    heading.textContent = heading.title = trigger.title = next.label;
     document.getElementById('scene-label').textContent = next.label;
     trigger.setAttribute('aria-label','切换场景，当前为' + next.label);
     document.title = next.label+' · RC UI Studio';
@@ -545,8 +561,12 @@
   const resize = new ResizeObserver(() => {
     // A short touch rail can scroll. Keep the active destination in view when
     // the available height changes, without overriding manual scrolling.
-    if (nav.parentElement === rail && nav.scrollHeight > nav.clientHeight) {
-      nav.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest',behavior:'instant'});
+    if (nav.parentElement === rail) {
+      // Classic scrollbars reserve width inside the list. Keep the brand on the same axis.
+      rail.style.setProperty('--rail-scrollbar', (nav.offsetWidth - nav.clientWidth) + 'px');
+      if (nav.scrollHeight > nav.clientHeight) {
+        nav.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest',behavior:'instant'});
+      }
     }
     markTab();
   });

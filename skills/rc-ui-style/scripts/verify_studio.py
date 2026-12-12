@@ -698,6 +698,16 @@ def matrix(page, sizes):
               const frame = document.querySelector('.pane:not([hidden],[inert]) iframe');
               for (const doc of [document, frame?.contentDocument].filter(Boolean)) {
                 const root = doc.documentElement;
+                const canvas = doc.querySelector('.wb-main,.reference-app .main-content,.am-main,.lab,.type-shell,body:has(.demo-wrap)');
+                if (doc !== document && canvas && canvas.clientWidth >= root.clientWidth - 1) {
+                  const sceneStyle = getComputedStyle(canvas);
+                  const chrome = getComputedStyle(document.querySelector('.chrome'));
+                  for (const edge of ['paddingLeft','paddingRight']) {
+                    const scrollbar = edge === 'paddingRight' ? frame.clientWidth - root.clientWidth : 0;
+                    if (Math.abs(parseFloat(sceneStyle[edge]) + scrollbar - parseFloat(chrome[edge])) > 1)
+                      errors.push('scene inset ' + edge + ' ' + sceneStyle[edge] + ' + ' + scrollbar + ' vs ' + chrome[edge]);
+                  }
+                }
                 if (root.scrollWidth > root.clientWidth+1) errors.push('root overflow');
                 for (const bar of doc.querySelectorAll('.rc-bar,.conversation-header,.studio-viewport-footer,.index-head,.lab-toolbar,.proof-header,.symbol-strip')) {
                   if (!bar.clientWidth) continue;
@@ -762,10 +772,77 @@ def benchmark(browser, url):
         page.close()
 
 
+def alignment(browser, url):
+    """Measure the live shell in both directions, including fractional device pixels."""
+    probe = (SKILL / "scripts/check_alignment.js").read_text(encoding="utf-8")
+    cases = [
+        (2560, 1440, 16), (1440, 900, 16), (1100, 720, 16), (1099, 720, 16),
+        (761, 521, 16), (760, 521, 16), (571, 520, 16), (570, 520, 16),
+        (390, 844, 16), (320, 280, 16), (320, 568, 20), (320, 640, 32),
+        (540, 650, 24), (844, 390, 16), (900, 900, 16), (1280, 720, 20), (3440, 1440, 16),
+    ]
+    for touch in [False, True]:
+        errors = []
+        page = browser.new_page(has_touch=touch, device_scale_factor=1.25 if touch else 1,
+                                reduced_motion="reduce", locale="zh-CN")
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.goto(url)
+        page.evaluate("() => document.fonts.ready.then(() => true)")
+
+        def check(state):
+            settle(page)
+            issues = page.evaluate(probe)
+            assert not issues, (touch, width, height, rem, state, issues)
+
+        for width, height, rem in cases:
+            page.set_viewport_size({"width": width, "height": height})
+            page.evaluate("""n => {
+                document.documentElement.style.fontSize = n + 'px';
+                document.documentElement.dataset.theme = n === 20 ? 'dark' : 'light';
+            }""", rem)
+            page.mouse.move(0, 0)
+            check("shell")
+            for selector in ["#scene-toggle", ".chrome > .rc-overflow-toggle", "#size-toggle"]:
+                button = page.locator(selector)
+                if button.is_visible():
+                    button.press("Enter")
+                    expect(page.locator("dialog[open]")).to_have_count(1)
+                    check(selector)
+                    page.keyboard.press("Escape")
+                    expect(button).to_be_focused()
+            if width in (320, 1280, 2560):
+                page.locator("#size-toggle").click()
+                page.locator("#presets button").nth(6).click()
+                page.locator("#size-toggle").click()
+                expect(page.locator("#size-width")).to_have_value("2560")
+                expect(page.locator("#size-height")).to_have_value("1440")
+                check("desktop preview")
+                page.locator("#size-auto").click()
+                check("reset")
+            if width in (390, 1100):
+                page.evaluate("""() => {
+                    for (const el of document.querySelectorAll('#current-label,#scene-label,.card-caption strong')) {
+                        el.dataset.original = el.textContent;
+                        el.textContent += ' · Studio 長いタイトル'.repeat(8);
+                    }
+                }""")
+                check("long labels")
+                page.evaluate("""() => {
+                    for (const el of document.querySelectorAll('[data-original]')) {
+                        el.textContent = el.dataset.original;
+                        delete el.dataset.original;
+                    }
+                }""")
+        assert not errors, errors
+        page.close()
+        print(f"Shell alignment passed: {len(cases)} cases, {touch=}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--browser", help="Optional Chromium executable")
     parser.add_argument("--url", help="Optional already-served Pages root")
+    parser.add_argument("--alignment", action="store_true", help="Only check shell and popup alignment")
     parser.add_argument("--benchmark", action="store_true", help="Only measure photo glass draw time")
     args = parser.parse_args()
     with serve(args.url) as url, sync_playwright() as driver:
@@ -773,6 +850,10 @@ def main():
         print("Chromium", browser.version, flush=True)
         if args.benchmark:
             benchmark(browser, url)
+            browser.close()
+            return
+        alignment(browser, url)
+        if args.alignment:
             browser.close()
             return
         for touch in [False, True]:
