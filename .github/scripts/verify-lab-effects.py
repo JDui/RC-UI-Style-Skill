@@ -124,6 +124,22 @@ def verify(page, site):
             return b.width / 2;
         }"""))
     assert radii[1] > radii[0] * 1.5, radii
+    # Isolate the halftone from the crest. A ring alone must not pass.
+    dots = pane.locator(".rc-sweep-halftone")
+    expect(dots).to_be_visible()
+    dots.evaluate("el => el.style.visibility = 'hidden'")
+    bare = snapshot(pane)
+    dots.evaluate("el => el.style.removeProperty('visibility')")
+    assert changed(lit, bare) > .008, "Missing visible halftone trail"
+    set_phase(phase, 18)
+    set_phase(phase, 55)
+    assert changed(lit, snapshot(pane)) < .002, "Seeking changed dot ages"
+    assert dots.evaluate("""el => {
+        const c = el.shadowRoot.querySelector('canvas');
+        const ctx = c.getContext('2d');
+        const center = ctx.getImageData(c.width/2-6,c.height/2-6,12,12).data;
+        return !center.some((v,i) => i%4 === 3 && v);
+    }"""), "Expired dots remained at the origin"
     set_phase(phase, 0)
     check_ripple(pane)
     pad = lab.locator("#feedback")

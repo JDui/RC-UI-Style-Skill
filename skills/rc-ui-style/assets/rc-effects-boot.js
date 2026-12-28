@@ -86,17 +86,21 @@
         angles[i] = Math.floor((Math.atan2(dy, dx) / tau + .5) * profile.length) % profile.length;
       }
     }
-    function paint(progress) {
+    function shape(progress, texture) {
       const phase = progress * tau;
       for (let i = 0; i < profile.length; i++) {
         const a = i * tau / profile.length;
         profile[i] = 1 + .063 * Math.sin(4 * a - phase) +
           .034 * Math.sin(7 * a + 1.35 * phase) + .014 * Math.cos(11 * a - 1.7 * phase);
+        if (!texture) continue;
         // Independently stretch the inside of the band and shift its
         // optical phase. Keep both perturbations local to the spectrum.
         dispersion[i] = .16 * Math.sin(9 * a + 1.6 * phase) + .09 * Math.cos(17 * a - phase);
         fringe[i] = 44 * Math.sin(13 * a - 1.3 * phase) + 22 * Math.sin(23 * a + 1.9 * phase);
       }
+    }
+    function paint(progress) {
+      shape(progress, true);
       for (let i = 0; i < pixels.length; i++) {
         const angle = angles[i];
         let k = radii[i] * profile[angle];
@@ -118,8 +122,9 @@
     const dots = document.createElement("canvas");
     const ink = dots.getContext("2d");
     screen.attachShadow({ mode: "open" }).appendChild(dots);
+    screen.className = "rc-sweep-halftone";
     layer.screen = screen;
-    layer.follow = (motion, box, point, start, end) => {
+    layer.follow = (motion, box, point, start, end, cover) => {
       const density = Math.min(window.devicePixelRatio || 1, 2, 1920 / box.width, 1200 / box.height);
       dots.width = Math.max(1, Math.round(box.width * density));
       dots.height = Math.max(1, Math.round(box.height * density));
@@ -141,42 +146,61 @@
       }
       let previousTime = 0, previousEdge = 0;
       const previousProfile = new Float32Array(profile.length).fill(1);
-      function halftone(progress) {
+      // Reconstruct crossings on a shared clock, including seeks and dropped
+      // frames. Only the final sample needs a full interference bitmap.
+      function advance(now, progress) {
+        const edge = ((start + (end - start) * progress) * .72) ** 2;
+        for (let i = 0; i < count; i++) {
+          if (crossed[i] >= 0) continue;
+          const angle = angleAt[i];
+          const after = edge - distanceAt[i] * profile[angle];
+          if (after < 0) continue;
+          const before = Math.max(0, distanceAt[i] * previousProfile[angle] - previousEdge);
+          crossed[i] = previousTime + (now - previousTime) * before / (before + after || 1);
+        }
+        previousTime = now;
+        previousEdge = edge;
+        previousProfile.set(profile);
+      }
+      function halftone(now) {
         if (!ink) return;
         ink.setTransform(density, 0, 0, density, 0, 0);
         ink.clearRect(0, 0, box.width, box.height);
-        const now = motion.currentTime;
-        const edge = ((start + (end - start) * progress) * .72) ** 2;
-        ink.fillStyle = "rgba(47,51,67,.32)";
+        ink.fillStyle = cover ? "rgba(47,51,67,.48)" : "rgba(21,26,43,.72)";
         ink.beginPath();
         for (let i = 0; i < count; i++) {
-          if (crossed[i] < 0) {
-            const angle = angleAt[i];
-            const after = edge - distanceAt[i] * profile[angle];
-            if (after < 0) continue;
-            // Interpolate the crossing between paints so a slow frame
-            // doesn't stamp an entire strip of equally dark dots.
-            const before = Math.max(0, distanceAt[i] * previousProfile[angle] - previousEdge);
-            crossed[i] = previousTime + (now - previousTime) * before / (before + after || 1);
-          }
+          if (crossed[i] < 0) continue;
           const age = now - crossed[i];
           if (age >= 120) continue;
           const row = Math.floor(i / columns);
           const x = (i % columns + (row % 2 ? .75 : .25)) * pitch;
           const y = (row + .5) * pitch;
-          const r = 1.65 * Math.min(1, (age + 4) / 20) * (1 - age / 120);
+          const r = (cover ? 1.85 : 2.15) * Math.min(1, (age + 4) / 20) * (1 - age / 120);
           if (r < .25) continue;
           ink.moveTo(x + r, y);
           ink.arc(x, y, r, 0, tau);
         }
+        // A narrow light rim keeps dark ink readable over shadowed photos.
+        if (!cover) {
+          ink.strokeStyle = "rgba(255,255,255,.55)";
+          ink.lineWidth = .85;
+          ink.stroke();
+        }
         ink.fill();
-        previousTime = now;
-        previousEdge = edge;
-        previousProfile.set(profile);
       }
       return progress => {
+        const now = motion.currentTime;
+        while (previousTime + 10 < now) {
+          const time = previousTime + 10;
+          const t = time / waveDuration;
+          // Quadratic equivalent of the outward WAAPI easing.
+          const distance = t * (.6 + .4 * t);
+          shape(distance, false);
+          advance(time, distance);
+        }
         paint(progress);
-        halftone(progress);
+        advance(now, progress);
+        halftone(now);
       };
     };
     return layer;
@@ -235,7 +259,7 @@
       if (paused) animation.pause();
       animation.currentTime = phase * waveDuration;
     }
-    const paint = ringTexture.follow(motion, box, point, start, end);
+    const paint = ringTexture.follow(motion, box, point, start, end, cover);
     let frame;
     function finish() {
       if (playing.get(surface) !== finish) return;
