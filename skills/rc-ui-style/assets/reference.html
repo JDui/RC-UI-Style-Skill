@@ -126,18 +126,18 @@
                 <div class="setting-copy"><label for="density-setting">照片密度</label><p id="density-description">调整图库的列数与间距。</p></div>
                 <div class="select-control"><select id="density-setting" aria-describedby="density-description"><option value="comfortable">舒适</option><option value="compact">紧凑</option></select></div>
               </div>
-              <div id="transparency-row" class="setting-row">
-                <div class="setting-copy"><label for="transparency-setting">降低透明度</label><p id="transparency-description">用实色背景替代磨砂效果。</p></div>
-                <label class="switch"><input id="transparency-setting" type="checkbox" role="switch" aria-describedby="transparency-description"><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span></label>
-              </div>
+              <label id="transparency-row" class="setting-row switch-row">
+                <span class="setting-copy"><span id="transparency-title">降低透明度</span><span id="transparency-description">用实色背景替代磨砂效果。</span></span>
+                <span class="switch"><input id="transparency-setting" type="checkbox" role="switch" aria-labelledby="transparency-title" aria-describedby="transparency-description"><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span></span>
+              </label>
             </section>
 
             <section class="settings-group" aria-labelledby="motion-heading">
               <h2 id="motion-heading"><svg class="icon" aria-hidden="true"><use href="#icon-motion"/></svg>界面反馈</h2>
-              <div id="motion-row" class="setting-row">
-                <div class="setting-copy"><label for="motion-setting">减少动效</label><p id="motion-description">关闭位移与缩放，跟随系统减少动效设置。</p></div>
-                <label class="switch"><input id="motion-setting" type="checkbox" role="switch" aria-describedby="motion-description"><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span></label>
-              </div>
+              <label id="motion-row" class="setting-row switch-row">
+                <span class="setting-copy"><span id="motion-title">减少动效</span><span id="motion-description">关闭位移与缩放，跟随系统减少动效设置。</span></span>
+                <span class="switch"><input id="motion-setting" type="checkbox" role="switch" aria-labelledby="motion-title" aria-describedby="motion-description"><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span></span>
+              </label>
             </section>
 
             <div id="settings-footer" class="settings-footer"><div class="save-copy"><p>设置仅保存在此浏览器。</p><p id="settings-status" class="settings-status" role="status" aria-live="polite"></p></div><div class="settings-actions"><button id="cancel-settings" class="rc-button" type="button">取消更改</button><button id="save-settings" class="rc-button rc-button--primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg>保存设置</button></div></div>

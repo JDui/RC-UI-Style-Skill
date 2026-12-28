@@ -82,16 +82,13 @@
 .wb-task-status { min-width:0; }
 .wb-status-line { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; }
 .wb-status-badge { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--rc-muted); white-space:nowrap; }
-.wb-status-badge::before { content:""; width:5px; height:5px; background:currentColor; border-radius:50%; }
-.wb-task-row[data-status="running"] .wb-status-badge { color:var(--rc-accent); }
-.wb-task-row[data-status="completed"] .wb-status-badge { color:var(--wb-success); }
+.wb-task-row[data-status="failed"] .wb-status-badge::before { content:""; width:5px; height:5px; background:currentColor; border-radius:50%; }
 .wb-task-row[data-status="failed"] .wb-status-badge { color:var(--wb-danger); }
-.wb-task-row[data-status="paused"] .wb-status-badge { color:var(--wb-warning); }
 .wb-progress-count { color:var(--rc-muted); font-size:12px; font-variant-numeric:tabular-nums; }
 .wb-progress-track { height:4px; border-radius:4px; overflow:hidden; background:var(--rc-line); margin-top:9px; }
 .wb-progress-fill { height:100%; width:0; background:var(--rc-accent); border-radius:4px; }
-.wb-task-row[data-status="completed"] .wb-progress-fill { background:var(--wb-success); }
-.wb-task-row[data-status="paused"] .wb-progress-fill { background:var(--wb-warning); }
+.wb-task-row[data-status="completed"] .wb-progress-fill { background:var(--rc-muted); }
+.wb-task-row[data-status="paused"] .wb-progress-fill { background:var(--rc-muted); }
 .wb-task-row[data-status="failed"] .wb-progress-fill { background:var(--wb-danger); }
 .wb-task-actions { display:flex; gap:6px; justify-content:flex-end; }
 .wb-task-actions .rc-button { min-width:65px; min-height:34px; padding:5px 10px; font-size:12px; font-weight:500; }

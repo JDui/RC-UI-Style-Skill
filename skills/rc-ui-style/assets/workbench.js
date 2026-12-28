@@ -266,7 +266,15 @@
     const task = taskById(activeDetail.id);
     $('#detail-task-status').textContent = statusLabels[task.status];
     $('#detail-task-count').textContent = `${task.done} / ${task.total}`;
-    $('#detail-task-description').textContent = task.status === 'failed' ? '此示例预置了配置校验失败状态。重试使用完整示例，从 0 开始本地计数。不会修改磁盘文件。' : task.status === 'cancelled' ? '演示任务已停止，已处理计数保留。重新开始时从 0 计数。' : '此任务在当前页面内按计数推进。暂停保留进度，继续从原计数执行；切换页面和窗口尺寸不会创建新任务。';
+    const description = $('#detail-task-description');
+    description.hidden = task.status === 'completed';
+    description.textContent = {
+      failed: '配置校验失败。重试会从头校验完整示例，不会修改磁盘文件。',
+      cancelled: '已保留处理计数。重新开始会从 0 计数。',
+      paused: '继续时从当前进度开始。',
+      running: '暂停后可从当前进度继续。',
+      waiting: '开始后可随时暂停。'
+    }[task.status] || '';
     const actionHadFocus = document.activeElement === $('#detail-task-action');
     $('#detail-task-action').hidden = task.status === 'completed';
     $('#detail-task-action').textContent = `${taskAction(task)}任务`;
@@ -293,7 +301,7 @@
     $('#wb-confirm-title').textContent = `取消 ${eligible.length} 个任务？`;
     $('#wb-confirm-description').textContent = '停止所列演示任务，保留已处理计数。不会删除文件；重新开始时从 0 计数。';
     $('#wb-confirm-accept').textContent = '取消任务';
-    $('#wb-confirm-cancel').textContent = '继续保留';
+    $('#wb-confirm-cancel').textContent = '保留任务';
     $('#wb-confirm-items').replaceChildren(...eligible.map((task) => { const item = document.createElement('li'); item.textContent = task.name; return item; }));
     $('#wb-confirm-dialog').showModal();
     $('#wb-confirm-cancel').focus({ preventScroll: true });

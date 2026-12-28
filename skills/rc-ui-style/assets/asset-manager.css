@@ -77,12 +77,8 @@
 .asset-app .am-card-filename { margin:4px 0 11px; color:var(--rc-muted); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .asset-app .am-card-meta { display:flex; justify-content:space-between; align-items:center; gap:6px; color:var(--rc-muted); font-size:12px; }
 .asset-app .am-card-meta > span:last-child { white-space:nowrap; font-variant-numeric:tabular-nums; }
-.asset-app .am-status { display:inline-flex; align-items:center; gap:5px; width:fit-content; font-size:12px; line-height:1.4; padding:3px 7px; border-radius:6px; background:#fff3dc; color:#8a591c; white-space:nowrap; }
-.asset-app .am-status::before { content:""; width:4px; height:4px; border-radius:50%; background:currentColor; }
-.asset-app .am-status[data-status="approved"] { background:#e8f3ed; color:#37745b; }
-.asset-app .am-status[data-status="changes"] { background:#fae9e6; color:#a65d4c; }
-.asset-app[data-theme="dark"] .am-status { background:#3b3120; color:#e5bc7b; }
-.asset-app[data-theme="dark"] .am-status[data-status="approved"] { background:#20382f; color:#91c9ae; }
+.asset-app .am-status { display:inline-flex; align-items:center; width:fit-content; white-space:nowrap; font-size:12px; line-height:1.4; padding-block:3px; color:var(--rc-muted); }
+.asset-app .am-status[data-status="changes"] { padding-inline:7px; border-radius:6px; background:#fae9e6; color:#913e30; }
 .asset-app[data-theme="dark"] .am-status[data-status="changes"] { background:#3c2a2b; color:#e6a89a; }
 .asset-app .am-data-note { margin:22px 0 0; color:var(--rc-muted); font-size:12px; }
 .asset-app .am-empty { padding:70px 20px; text-align:center; color:var(--rc-muted); }
@@ -175,7 +171,7 @@
   .asset-app .am-card h2 { font-size:13px; }
   .asset-app .am-card-filename { font-size:12px; margin-bottom:9px; }
   .asset-app .am-card-meta { flex-wrap:wrap; gap:5px; }
-  .asset-app .am-status { font-size:12px; padding:3px 5px; }
+  .asset-app .am-status[data-status="changes"] { padding-inline:5px; }
   .asset-app .am-card-meta > span:last-child { font-size:12px; }
   .asset-app .am-kind-tag { left:9px; bottom:6px; font-size:12px; }
   .asset-app .am-dialog { width:calc(100vw - 20px); max-height:calc(100dvh - 20px); border-radius:16px; }

@@ -1,5 +1,7 @@
 # 验收清单
 
+先走一遍[界面去冗余十项检查](interface-review.md)，记录每项证据及不适用原因。
+
 按实际修改范围选择。截图和浏览器交互未运行时标为“未验证”，不能用单元测试替代视觉证据。
 
 全面检查先按 [审查流程](audit-workflow.md) 建立页面、组件、状态和路径清单，再分别执行 [往返逻辑](audit-navigation.md)、[动效逐帧](audit-motion.md)、[布局与留白](audit-layout.md)、[字体渲染](typography.md)、[分辨率衔接与操作一致性](audit-responsive.md)、[组件状态](audit-components.md) 专题。使用 [审查报告模板](audit-report-template.md) 保存检查编号、原始证据与复验关联。本页继续作为评分与独立评审的统一规则。
