@@ -90,7 +90,7 @@
 
 ## 扫掠高光动画
 
-以 [wechat-selkies 聚合切窗](https://github.com/JDui/wechat-selkies/blob/b378f57b375ac340f1f5377107a8911b849e892e/root/usr/share/selkies/selkies-dashboard/src/selkies-aggregate.js#L125-L361) 为唯一运动范本。[共享实现](../assets/rc-effects-boot.js)在点击处生成一圈向外加速的干涉波。波峰沿周向轻微变形，琥珀、紫、蓝依次过渡。波后网点停在屏幕原位并消退。禁止用斜向亮带、匀速同心圆、反向回扫或加载循环代替。
+以 [wechat-selkies 聚合切窗](https://github.com/JDui/wechat-selkies/blob/b378f57b375ac340f1f5377107a8911b849e892e/root/usr/share/selkies/selkies-dashboard/src/selkies-aggregate.js#L125-L361) 为唯一运动范本。[共享实现](../assets/rc-effects-boot.js)在点击处生成一圈向外加速的干涉波。前 12% 时间保持正圆和均匀色带，随后按 smoothstep 平滑增强轮廓、色散和条纹相位扰动，至 78% 达到原有幅度。圆心始终固定。琥珀、紫、蓝依次过渡。波后网点停在屏幕原位并消退。禁止用斜向亮带、匀速同心圆、反向回扫或加载循环代替。
 
 ### 触发规则
 

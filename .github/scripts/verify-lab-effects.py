@@ -111,6 +111,30 @@ def verify(page, site):
     restored = snapshot(pane)
     assert changed(base, restored) < .02, "The lens changed after returning from original view"
 
+    # Measure radial variation in texture space, independent of outward scale.
+    spread = []
+    for value in (10, 45, 78):
+        set_phase(phase, value)
+        spread.append(pane.evaluate("""el => {
+            const c = el.querySelector('.rc-sweep-band').shadowRoot.querySelector('canvas');
+            const n = c.width, mid = n / 2;
+            const rgba = c.getContext('2d').getImageData(0, 0, n, n).data;
+            const radii = Array.from({length: 96}, (_, i) => {
+                const a = i * Math.PI / 48;
+                let sum = 0, weight = 0;
+                for (let r = 1; r < mid; r++) {
+                    const x = Math.floor(mid + r * Math.cos(a));
+                    const y = Math.floor(mid + r * Math.sin(a));
+                    const alpha = rgba[4 * (y * n + x) + 3];
+                    sum += alpha * r;
+                    weight += alpha;
+                }
+                return sum / weight;
+            });
+            return Math.max(...radii) - Math.min(...radii);
+        }"""))
+    assert spread[0] < 2 and 4 < spread[1] < spread[2] * .8, spread
+    print("Crest spread at 10%, 45%, 78%:", spread)
     # A single crest expands outwards, with a clear wake behind it.
     radii = []
     for value in (30, 55):

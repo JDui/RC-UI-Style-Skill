@@ -86,21 +86,25 @@
         angles[i] = Math.floor((Math.atan2(dy, dx) / tau + .5) * profile.length) % profile.length;
       }
     }
-    function shape(progress, texture) {
+    function shape(progress, elapsed, texture) {
+      // Keep the launch circular. Use elapsed time, not eased distance,
+      // so live, scrubbed and reconstructed dot crossings share one envelope.
+      const t = Math.max(0, Math.min(1, (elapsed - .12) / .66));
+      const strength = t * t * (3 - 2 * t);
       const phase = progress * tau;
       for (let i = 0; i < profile.length; i++) {
         const a = i * tau / profile.length;
-        profile[i] = 1 + .063 * Math.sin(4 * a - phase) +
-          .034 * Math.sin(7 * a + 1.35 * phase) + .014 * Math.cos(11 * a - 1.7 * phase);
+        profile[i] = 1 + strength * (.063 * Math.sin(4 * a - phase) +
+          .034 * Math.sin(7 * a + 1.35 * phase) + .014 * Math.cos(11 * a - 1.7 * phase));
         if (!texture) continue;
         // Independently stretch the inside of the band and shift its
         // optical phase. Keep both perturbations local to the spectrum.
-        dispersion[i] = .16 * Math.sin(9 * a + 1.6 * phase) + .09 * Math.cos(17 * a - phase);
-        fringe[i] = 44 * Math.sin(13 * a - 1.3 * phase) + 22 * Math.sin(23 * a + 1.9 * phase);
+        dispersion[i] = strength * (.16 * Math.sin(9 * a + 1.6 * phase) + .09 * Math.cos(17 * a - phase));
+        fringe[i] = strength * (44 * Math.sin(13 * a - 1.3 * phase) + 22 * Math.sin(23 * a + 1.9 * phase));
       }
     }
-    function paint(progress) {
-      shape(progress, true);
+    function paint(progress, elapsed) {
+      shape(progress, elapsed, true);
       for (let i = 0; i < pixels.length; i++) {
         const angle = angles[i];
         let k = radii[i] * profile[angle];
@@ -195,10 +199,10 @@
           const t = time / waveDuration;
           // Quadratic equivalent of the outward WAAPI easing.
           const distance = t * (.6 + .4 * t);
-          shape(distance, false);
+          shape(distance, t, false);
           advance(time, distance);
         }
-        paint(progress);
+        paint(progress, now / waveDuration);
         advance(now, progress);
         halftone(now);
       };
