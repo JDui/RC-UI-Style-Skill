@@ -200,18 +200,12 @@
   background: radial-gradient(ellipse 34% 54%, #fff 0, #d0f5ffb3 32%, transparent 100%);
   transition: opacity 170ms ease-out;
 }
-/* A sweep is a one-shot moving reflection band, never a loading indicator. */
+/* Single outward interference wave, clipped to its destination. */
 .rc-effects [data-rc-sweep] { position: relative; isolation: isolate; }
 .rc-effects [data-rc-sweep]:focus-visible { outline: 2px solid var(--rc-accent); outline-offset: 3px; }
 .rc-effects [data-rc-sweep]:focus-within { border-color: var(--rc-accent); }
 .rc-effects [data-rc-sweep] > * { position: relative; z-index: 2; }
 /* Move a clipped reflection above the glass texture and below the controls. */
-.rc-effects [data-rc-sweep] {
-  --rc-sweep-opacity: .63;
-  --rc-sweep-duration: 780ms;
-  --rc-sweep-ease: cubic-bezier(.3,.14,.55,.92);
-}
-.rc-effects[data-effect-profile="restrained"] [data-rc-sweep] { --rc-sweep-opacity: .56; }
 .rc-effects [data-rc-sweep] > .rc-sweep-reflection {
   display: none;
   position: absolute;
@@ -224,24 +218,18 @@
 .rc-effects [data-rc-sweep]:is([data-sweep-active], [data-sweep-position]) > .rc-sweep-reflection {
   display: block;
 }
-.rc-effects .rc-sweep-band {
+.rc-effects .rc-sweep-reflection > span {
   position: absolute;
-  inset: 0;
-  /* A soft sky reflection, a narrow key and a second grazing highlight. */
+  line-height: 0;
+  pointer-events: none;
+  transform-origin: center;
+}
+.rc-effects .rc-sweep-reflection > span:last-child { inset: 0; }
+.rc-effects .rc-sweep-reflection[data-cover] {
   background:
-    linear-gradient(107deg, transparent 39%, #c6ecff47 45%, #fffffdb0 48.5%, #fff 49.2%,
-      #fffff8a8 50%, #ffe5be19 54%, #fff6 55%, transparent 55.8%),
-    linear-gradient(107deg, transparent 27%, #13354b33 35%, #a5def461 43%, #fff9ef61 51%,
-      #fff4d42e 58%, transparent 70%);
-  transform: translateX(var(--rc-sweep-x, -77%));
-  opacity: var(--rc-sweep-opacity);
-}
-.rc-effects [data-sweep-active] > .rc-sweep-reflection > .rc-sweep-band {
-  animation: rc-liquid-sweep var(--rc-sweep-duration) var(--rc-sweep-ease) both;
-}
-@keyframes rc-liquid-sweep {
-  from { transform: translateX(-77%); }
-  to { transform: translateX(77%); }
+    linear-gradient(#0000000c 1px, transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(90deg, #0000000c 1px, transparent 1px) 0 0 / 14px 14px #d8d8d8;
+  background-attachment: fixed;
 }
 .rc-effects:is([data-surface="outline"], [data-surface="flat"], [data-surface="solid"])
   [data-rc-sweep]:not([data-surface]) > .rc-sweep-reflection,
@@ -389,9 +377,3 @@
       transparent 85%,#74e9ff7a 88%,#d4feff96 90%,#ffffffe6 91%,#ffdb896b 93%,#ff9ec463 94%,transparent 99%);
 }
 .rc-effects .rc-ripple-wave {will-change:transform}
-.rc-effects [data-rc-sweep][data-rc-photo-sample]:not([data-dispersion="0"]) .rc-sweep-band {
-  background:
-    linear-gradient(107deg,transparent 39%,#acefff52 46%,#7bfaff91 48%,#f4ffffe8 49%,#fff 49.5%,
-      #fff2b0bc 50%,#ffabab69 50.7%,#ffd5df12 52%,#fff8 54%,transparent 55%),
-    linear-gradient(107deg,transparent 27%,#172f4321 35%,#91cfe861 43%,#fff9ef54 51%,#ffe5983b 58%,transparent 70%);
-}

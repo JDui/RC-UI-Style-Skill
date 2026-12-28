@@ -287,7 +287,7 @@ def optics(page):
     assert frame.evaluate("() => paints") == 0
     frame.locator("#glass-frost").press("End")
     frame.wait_for_function("() => paints >= 4")
-    print("Moving the reflection left the photo strips unchanged. Frost repainted the rim.", flush=True)
+    print("Scrubbing the sweep left the photo strips unchanged. Frost repainted the rim.", flush=True)
 
 
 def rapid_photos(page):
@@ -332,13 +332,13 @@ def spectrum(page):
     for state in ["off", "on"]:
         page.locator("#pattern-toggle").click()
         expect(frame.locator("html")).to_have_attribute("data-print", state)
-    # Read both transforms in a single turn. Time spent between test commands
+    # Read both playback times in a single turn. Time spent between test commands
     # should not be counted as a discontinuity in an actively running sweep.
     distances = frame.evaluate("""() => {
       const compare = document.querySelector('#glass-compare');
       const auto = document.querySelector('#glass-auto');
-      const band = document.querySelector('.rc-sweep-band');
-      const pos = () => new DOMMatrixReadOnly(getComputedStyle(band).transform).m41;
+      const pane = document.querySelector('#glass-pane');
+      const pos = () => RCSweep.progress(pane) * 390;
       const geometry = () => ['.glass-stage', '#glass-pane', '#tiles'].flatMap(selector => {
         const rect = document.querySelector(selector).getBoundingClientRect();
         return [rect.y, rect.height];
@@ -359,12 +359,12 @@ def spectrum(page):
     assert max(map(abs, distances)) < .5, distances
     frame.wait_for_function("() => +document.querySelector('#glass-phase').value > 48")
     frame.wait_for_function("""() =>
-      document.querySelector('.rc-sweep-band').getAnimations().some(a =>
-        a.effect.getTiming().direction === 'reverse') && +document.querySelector('#glass-phase').value < 85""")
+      document.querySelector('.rc-sweep-band')?.getAnimations().some(a =>
+        a.effect.getTiming().direction === 'normal' && a.effect.getTiming().duration === 390) && +document.querySelector('#glass-phase').value < 85""")
     shift = frame.evaluate("""() => {
       const auto = document.querySelector('#glass-auto');
-      const band = document.querySelector('.rc-sweep-band');
-      const pos = () => new DOMMatrixReadOnly(getComputedStyle(band).transform).m41;
+      const pane = document.querySelector('#glass-pane');
+      const pos = () => RCSweep.progress(pane) * 390;
       auto.click();
       const paused = pos();
       auto.click();
@@ -373,6 +373,27 @@ def spectrum(page):
       return error;
     }""")
     assert shift < .5, shift
+    # Two external selections in one frame must replace, never queue.
+    assert frame.evaluate("""() => {
+      const pane = document.querySelector('#glass-pane');
+      const box = pane.getBoundingClientRect();
+      const x = box.left - 48, y = box.top + 25;
+      for (const clientX of [box.right + 35, x]) {
+        RCSweep.switchFrom(pane, new MouseEvent('click', {clientX, clientY:y, detail:1}));
+      }
+      const check = () => {
+        const rect = pane.querySelector('.rc-sweep-band').getBoundingClientRect();
+        return pane.querySelectorAll('.rc-sweep-reflection[data-cover]').length === 1 &&
+          Math.abs(rect.x+rect.width/2-x) < 1.1 && Math.abs(rect.y+rect.height/2-y) < 1.1;
+      };
+      if (!check()) return false;
+      RCSweep.seek(pane, .3);
+      if (!check()) return false;
+      RCSweep.play(pane, .3);
+      return check();
+    }""")
+    frame.wait_for_function("() => !document.querySelector('#glass-pane .rc-sweep-reflection')")
+    frame.locator("#glass-replay").click()
     phase.press("Home")
     gain = frame.locator("#glass-dispersion")
     pane = frame.locator("#glass-pane")
@@ -430,7 +451,7 @@ def spectrum(page):
     assert pane.evaluate("el => [...el.querySelectorAll('canvas')].every(c => c.width === 1)")
     frame.locator("#low-power").uncheck()
     page.emulate_media(reduced_motion="reduce")
-    print("Glass geometry, bidirectional resumption, RGB rim, ripple budget and pattern toggle passed", flush=True)
+    print("Glass geometry, outward sweep resumption, RGB rim, ripple budget and pattern toggle passed", flush=True)
 
 
 def identity_and_focus(page):

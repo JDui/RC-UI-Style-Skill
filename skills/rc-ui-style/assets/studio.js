@@ -254,7 +254,8 @@
     },{once:true});
   }
   let photoIndex = 0, photoVersion = 0;
-  async function stepPhoto(step) {
+  async function stepPhoto(step, event) {
+    if (motionOn()) window.RCSweep?.switchFrom(photoGlass, event);
     photoIndex = (photoIndex + step + photos.length) % photos.length;
     const pos = photoIndex, version = ++photoVersion;
     const [file, alt] = photos[pos];
@@ -270,7 +271,6 @@
     background.append(image);
     paintPhotoGlass();
     document.getElementById('photo-counter').textContent = String(pos+1).padStart(2,'0')+' / 06';
-    if (!photoGlass.hasAttribute('data-sweep-active')) window.RCSweep?.play(photoGlass);
     if (motionOn() && image.animate) {
       const timing = {duration:360,easing:'cubic-bezier(.2,.7,.2,1)'};
       const fade = image.animate([{opacity:0},{opacity:1}],timing);
@@ -279,8 +279,8 @@
       fade.finished.then(finish,finish);
     } else prev.remove();
   }
-  document.getElementById('photo-prev').addEventListener('click',() => stepPhoto(-1));
-  document.getElementById('photo-next').addEventListener('click',() => stepPhoto(1));
+  document.getElementById('photo-prev').addEventListener('click',event => stepPhoto(-1, event));
+  document.getElementById('photo-next').addEventListener('click',event => stepPhoto(1, event));
 
   function motionOn() { return !paused && !media.matches; }
   function syncFrame(frame) {

@@ -319,8 +319,6 @@ html[data-studio-motion="off"] .rc-effects [data-rc-reveal] { opacity: 1 !import
 }
 .glass-stage > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .rc-effects .glass-stage .glass-pane {
-  --rc-sweep-duration: 1300ms;
-  --rc-sweep-opacity: .85;
   position: absolute;
   top: 50%;
   left: 0;
@@ -341,9 +339,6 @@ html[data-studio-motion="off"] .rc-effects [data-rc-reveal] { opacity: 1 !import
   backdrop-filter: none;
 }
 .rc-effects .glass-stage .glass-pane:active { cursor: grabbing; }
-.rc-effects .glass-stage [data-sweep-active] > .rc-sweep-reflection > .rc-sweep-band {
-  animation-timing-function: var(--rc-sweep-ease);
-}
 .rc-effects .glass-pane > canvas {
   position: absolute;
   inset: 0;
@@ -391,7 +386,6 @@ html[data-studio-motion="off"] .rc-effects [data-rc-reveal] { opacity: 1 !import
 .rc-effects .glass-stage .glass-pane[data-raw=true] {opacity:0;pointer-events:none;visibility:hidden;transition:opacity 170ms ease-out,visibility 0s 170ms}
 .rc-effects .glass-pane canvas.rc-caustics {z-index:0;pointer-events:none}
 .rc-effects .glass-pane canvas[hidden] {display:none}
-.rc-effects .glass-pane .rc-sweep-band {opacity:.77}
 .rc-effects .glass-stage .glass-pane[data-material=glass] {--rc-ripple-color:#ffffffe0}
 @container glass-controls (max-width: 430px) {
   .glass-controls button span {display:none}

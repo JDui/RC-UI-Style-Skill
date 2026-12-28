@@ -16,7 +16,7 @@
   const playing = new Map();
   let lastInput = 'pointer';
 
-  const layers = new WeakMap();
+  const origins = new WeakMap();
   const pinned = new Set();
 
   function canPaint(surface) {
@@ -37,94 +37,260 @@
       document.documentElement.dataset.studioMotion !== 'off';
   }
 
-  function bandFor(surface) {
-    let band = layers.get(surface);
-    if (!band || !surface.contains(band)) {
-      const layer = document.createElement('span');
-      layer.className = 'rc-sweep-reflection';
-      layer.setAttribute('aria-hidden', 'true');
-      band = document.createElement('span');
-      band.className = 'rc-sweep-band';
-      layer.append(band);
-      surface.append(layer);
-      layers.set(surface, band);
+  // Adapted from JDui/wechat-selkies b378f57, selkies-aggregate.js.
+  // MIT notice: licenses/wechat-selkies.txt
+  const ringSize = 640;
+  const waveDuration = 390;
+  let spare;
+
+  function ringPattern() {
+    const canvas = document.createElement("canvas");
+    const size = canvas.width = canvas.height = ringSize;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    const image = ctx.createImageData(size, size);
+    const pixels = new Uint32Array(image.data.buffer);
+    const ramp = new Uint8ClampedArray(4096 * 4);
+    const colors = new Uint32Array(ramp.buffer);
+    const tau = 2 * Math.PI;
+    // White-light interference sampled at red, green and blue wavelengths.
+    // Keep the first amber/violet/blue transition and let the next order
+    // lose contrast in the grey highlight, without adding a second ripple.
+    const wavelengths = [625, 535, 455];
+    for (let i = 0; i < colors.length; i++) {
+      const distance = (Math.sqrt(i / colors.length) - .79) / 2.2;
+      const trough = Math.exp(-((distance + .038) ** 2) / .0026);
+      const crest = Math.exp(-((distance - .016) ** 2) / .00088);
+      const gray = 207 - 83 * trough + 43 * crest;
+      const order = 1.24 + 21 * distance;
+      const contrast = 73 * Math.exp(-(((distance + .006) / .032) ** 2));
+      for (let c = 0; c < 3; c++) {
+        ramp[i * 4 + c] = gray - contrast * Math.cos(tau * order * 550 / wavelengths[c]);
+      }
+      ramp[i * 4 + 3] = 146 * trough + 206 * crest;
     }
-    return band;
+    // Keep the centre stationary. Travelling angular waves deform the
+    // crest independently of its outward scale. Trigonometry is confined
+    // to a narrow angular lookup table while the transition is running.
+    const angles = new Uint16Array(pixels.length);
+    const radii = new Uint16Array(pixels.length);
+    const profile = new Float32Array(1024);
+    const dispersion = new Float32Array(profile.length);
+    const fringe = new Float32Array(profile.length);
+    const centre = .79 * .79 * colors.length;
+    for (let y = 0, i = 0; y < size; y++) {
+      const dy = (y + .5) * 2 / size - 1;
+      for (let x = 0; x < size; x++, i++) {
+        const dx = (x + .5) * 2 / size - 1;
+        radii[i] = (dx * dx + dy * dy) * colors.length;
+        angles[i] = Math.floor((Math.atan2(dy, dx) / tau + .5) * profile.length) % profile.length;
+      }
+    }
+    function paint(progress) {
+      const phase = progress * tau;
+      for (let i = 0; i < profile.length; i++) {
+        const a = i * tau / profile.length;
+        profile[i] = 1 + .063 * Math.sin(4 * a - phase) +
+          .034 * Math.sin(7 * a + 1.35 * phase) + .014 * Math.cos(11 * a - 1.7 * phase);
+        // Independently stretch the inside of the band and shift its
+        // optical phase. Keep both perturbations local to the spectrum.
+        dispersion[i] = .16 * Math.sin(9 * a + 1.6 * phase) + .09 * Math.cos(17 * a - phase);
+        fringe[i] = 44 * Math.sin(13 * a - 1.3 * phase) + 22 * Math.sin(23 * a + 1.9 * phase);
+      }
+      for (let i = 0; i < pixels.length; i++) {
+        const angle = angles[i];
+        let k = radii[i] * profile[angle];
+        const offset = k - centre;
+        const weight = 1 - Math.abs(offset) / 600;
+        if (weight > 0) k += weight * (fringe[angle] + offset * dispersion[angle]);
+        pixels[i] = k < colors.length ? colors[Math.floor(k)] : 0;
+      }
+      ctx.putImageData(image, 0, 0);
+    }
+
+    // Isolate both bitmaps from host canvas rules and photo sampling.
+    const layer = document.createElement("span");
+    layer.attachShadow({ mode: "open" }).appendChild(canvas);
+    layer.style.width = layer.style.height = size + "px";
+    // Store the time each screen-space dot was crossed. Its ink stays
+    // behind the moving spectrum and decays in place, even as the ring warps.
+    const screen = document.createElement("span");
+    const dots = document.createElement("canvas");
+    const ink = dots.getContext("2d");
+    screen.attachShadow({ mode: "open" }).appendChild(dots);
+    layer.screen = screen;
+    layer.follow = (motion, box, point, start, end) => {
+      const density = Math.min(window.devicePixelRatio || 1, 2, 1920 / box.width, 1200 / box.height);
+      dots.width = Math.max(1, Math.round(box.width * density));
+      dots.height = Math.max(1, Math.round(box.height * density));
+      dots.style.width = dots.style.height = "100%";
+      screen.hidden = false;
+      const cx = point.x - box.left, cy = point.y - box.top;
+      const pitch = Math.max(7, box.width / 235, box.height / 165);
+      const columns = Math.ceil(box.width / pitch);
+      const count = columns * Math.ceil(box.height / pitch);
+      const angleAt = new Uint16Array(count);
+      const distanceAt = new Float32Array(count);
+      const crossed = new Float32Array(count).fill(-1);
+      for (let i = 0; i < count; i++) {
+        const row = Math.floor(i / columns);
+        const dx = (i % columns + (row % 2 ? .75 : .25)) * pitch - cx;
+        const dy = (row + .5) * pitch - cy;
+        angleAt[i] = Math.floor((Math.atan2(dy, dx) / tau + .5) * profile.length) % profile.length;
+        distanceAt[i] = dx * dx + dy * dy;
+      }
+      let previousTime = 0, previousEdge = 0;
+      const previousProfile = new Float32Array(profile.length).fill(1);
+      function halftone(progress) {
+        if (!ink) return;
+        ink.setTransform(density, 0, 0, density, 0, 0);
+        ink.clearRect(0, 0, box.width, box.height);
+        const now = motion.currentTime;
+        const edge = ((start + (end - start) * progress) * .72) ** 2;
+        ink.fillStyle = "rgba(47,51,67,.32)";
+        ink.beginPath();
+        for (let i = 0; i < count; i++) {
+          if (crossed[i] < 0) {
+            const angle = angleAt[i];
+            const after = edge - distanceAt[i] * profile[angle];
+            if (after < 0) continue;
+            // Interpolate the crossing between paints so a slow frame
+            // doesn't stamp an entire strip of equally dark dots.
+            const before = Math.max(0, distanceAt[i] * previousProfile[angle] - previousEdge);
+            crossed[i] = previousTime + (now - previousTime) * before / (before + after || 1);
+          }
+          const age = now - crossed[i];
+          if (age >= 120) continue;
+          const row = Math.floor(i / columns);
+          const x = (i % columns + (row % 2 ? .75 : .25)) * pitch;
+          const y = (row + .5) * pitch;
+          const r = 1.65 * Math.min(1, (age + 4) / 20) * (1 - age / 120);
+          if (r < .25) continue;
+          ink.moveTo(x + r, y);
+          ink.arc(x, y, r, 0, tau);
+        }
+        ink.fill();
+        previousTime = now;
+        previousEdge = edge;
+        previousProfile.set(profile);
+      }
+      return progress => {
+        paint(progress);
+        halftone(progress);
+      };
+    };
+    return layer;
   }
 
   function clear(surface) {
     playing.get(surface)?.();
-    if (pinned.delete(surface)) {
-      surface.removeAttribute('data-sweep-position');
-      surface.style.removeProperty('--rc-sweep-x');
+  }
+
+  function run(surface, phase, origin, paused, cover) {
+    clear(surface);
+    const box = surface.getBoundingClientRect();
+    if (!box.width || !box.height || !surface.animate) return false;
+    if (cover && origin) {
+      origins.set(surface, {x: origin.clientX - box.left, y: origin.clientY - box.top});
+    } else if (!paused && phase === 0) {
+      origins.delete(surface);
     }
+    const saved = origins.get(surface);
+    const point = saved ? {x: box.left + saved.x, y: box.top + saved.y} :
+      origin || {x: box.left + box.width/2, y: box.top + box.height/2};
+    cover = cover || !!saved;
+    const ringTexture = spare || ringPattern();
+    if (!ringTexture) return false;
+    spare = null;
+    const layer = document.createElement('span');
+    layer.className = 'rc-sweep-reflection';
+    layer.setAttribute('aria-hidden','true');
+    ringTexture.className = 'rc-sweep-band';
+    layer.append(ringTexture, ringTexture.screen);
+    surface.append(layer);
+    surface.setAttribute(paused ? 'data-sweep-position' : 'data-sweep-active', '');
+    if (paused) pinned.add(surface);
+    const radius = Math.hypot(Math.max(Math.abs(point.x - box.left), Math.abs(box.right - point.x)),
+                              Math.max(Math.abs(point.y - box.top), Math.abs(box.bottom - point.y)));
+    ringTexture.style.left = (point.x - box.left - ringSize / 2) + "px";
+    ringTexture.style.top = (point.y - box.top - ringSize / 2) + "px";
+    // The centre is under the pointer in the rail. Start with the crest
+    // just inside the clip so there is visible movement on the first paint.
+    const gap = Math.hypot(Math.max(0, box.left - point.x, point.x - box.right),
+                           Math.max(0, box.top - point.y, point.y - box.bottom));
+    const start = (gap + 12) / .79;
+    const end = Math.max(radius * 1.52, start + 1);
+    const scale = extent => "scale(" + (extent * 2 / ringSize) + ")";
+    const motion = ringTexture.animate([
+      {transform: scale(start)}, {transform: scale(end)}
+    ], {duration: waveDuration, easing: 'cubic-bezier(.3333,.20,.6667,.5333)', fill: 'both'});
+    const fade = layer.animate([
+      {opacity: cover ? 0 : 1, easing: 'ease-out'},
+      {opacity: 1, offset: 18 / waveDuration},
+      {opacity: 1, offset: .25, easing: 'cubic-bezier(.3333,0,.6667,.3333)'},
+      {opacity: 0}
+    ], {duration: waveDuration, fill: 'both'});
+    if (cover) layer.dataset.cover = '';
+    for (const animation of [motion, fade]) {
+      if (paused) animation.pause();
+      animation.currentTime = phase * waveDuration;
+    }
+    const paint = ringTexture.follow(motion, box, point, start, end);
+    let frame;
+    function finish() {
+      if (playing.get(surface) !== finish) return;
+      playing.delete(surface);
+      pinned.delete(surface);
+      cancelAnimationFrame(frame);
+      motion.cancel();
+      fade.cancel();
+      layer.remove();
+      surface.removeAttribute('data-sweep-active');
+      surface.removeAttribute('data-sweep-position');
+      spare = ringTexture;
+    }
+    function update() {
+      if (!surface.isConnected || (!paused && !canPlay(surface))) return finish();
+      const progress = motion.effect.getComputedTiming().progress;
+      if (progress == null) return finish();
+      paint(progress);
+      if (!paused) frame = requestAnimationFrame(update);
+    }
+    playing.set(surface, finish);
+    motion.finished.then(finish, finish);
+    update();
+    return true;
+  }
+
+  function progress(surface) {
+    const motion = surface.querySelector(':scope > .rc-sweep-reflection > .rc-sweep-band')?.getAnimations()[0];
+    return motion ? motion.currentTime / waveDuration : 1;
   }
 
   function seek(surface, phase) {
-    if (!canPaint(surface) || !Number.isFinite(phase)) return false;
-    playing.get(surface)?.();
-    bandFor(surface);
-    const progress = Math.max(0, Math.min(1, phase));
-    surface.style.setProperty('--rc-sweep-x', (154 * progress - 77) + '%');
-    surface.setAttribute('data-sweep-position', '');
-    pinned.add(surface);
-    return true;
+    return canPaint(surface) && Number.isFinite(phase) &&
+      run(surface, Math.max(0, Math.min(1, phase)), null, true, false);
   }
 
-  // A seek specifies distance, while CSS animation time follows a cubic curve.
-  function timeAt(animation, progress) {
-    const easing = animation.effect.getKeyframes()[0].easing;
-    const curve = /^cubic-bezier\((.+)\)$/.exec(easing);
-    if (!curve) return progress;
-    const [x1,y1,x2,y2] = curve[1].split(',').map(Number);
-    const at = (t,a,b) => t * (3*(1-t)*((1-t)*a+t*b)+t*t);
-    let lo = 0, hi = 1;
-    for (let i=0; i<16; i++) {
-      const mid = (lo + hi) / 2;
-      if (at(mid,y1,y2) < progress) lo = mid;
-      else hi = mid;
-    }
-    return at((lo + hi) / 2,x1,x2);
-  }
-
-  function play(surface, explicit = false, start = 0, reverse = false) {
+  function play(surface, explicit = false, start = 0, origin = null, cover = false) {
     if (!canPlay(surface)) return false;
     const now = performance.now();
-    if (!explicit && (surface.hasAttribute('data-rc-managed') || playing.has(surface) || pinned.has(surface) || now - (lastSweep.get(surface) ?? -Infinity) < 1200)) return false;
-
-    const band = bandFor(surface);
-    const restarting = playing.has(surface);
-    clear(surface);
-    if (restarting) void band.offsetWidth;
+    if (!explicit && (surface.hasAttribute('data-rc-managed') || playing.has(surface) ||
+        now - (lastSweep.get(surface) ?? -Infinity) < 1200)) return false;
     lastSweep.set(surface, now);
-    band.style.animationDirection = reverse ? 'reverse' : 'normal';
-    surface.dataset.sweepActive = 'true';
-
-    function finish() {
-      if (playing.get(surface) !== finish) return;
-      clearTimeout(timeout);
-      playing.delete(surface);
-      surface.removeAttribute('data-sweep-active');
-    }
-    // Use the actual band animation so a cancelled replay cannot finish a later pass.
-    const animation = band.getAnimations?.().find(item => item.animationName === 'rc-liquid-sweep');
-    const duration = parseFloat(getComputedStyle(band).animationDuration) * 1000;
-    if (animation && start > 0 && start < 1) {
-      const time = timeAt(animation, start);
-      animation.currentTime = duration * (reverse ? 1 - time : time);
-    }
-    const timeout = setTimeout(finish, duration + 160);
-    playing.set(surface, finish);
-    animation?.finished.then(finish, finish);
-    return true;
+    return run(surface, Number.isFinite(start) && start > 0 && start < 1 ? start : 0, origin, false, cover);
   }
 
-  window.RCSweep = Object.freeze({ canPlay, play: (surface, start, reverse) => play(surface, true, start, reverse), seek, clear });
+  window.RCSweep = Object.freeze({
+    canPlay, play: (surface, start) => play(surface, true, start),
+    switchFrom: (surface, event) => play(surface, true, 0, event?.detail ? event : null, true),
+    progress, seek, clear
+  });
 
   root.addEventListener('pointerover', event => {
     if (!finePointer.matches || event.pointerType === 'touch') return;
     const surface = event.target.closest?.('[data-rc-sweep]');
-    if (surface && !(event.relatedTarget instanceof Node && surface.contains(event.relatedTarget))) play(surface);
+    if (surface && !(event.relatedTarget instanceof Node && surface.contains(event.relatedTarget))) play(surface, false, 0, event);
   });
   root.addEventListener('pointerdown', () => { lastInput = 'pointer'; }, true);
   root.addEventListener('keydown', () => { lastInput = 'keyboard'; }, true);
@@ -140,21 +306,18 @@
       play(id ? document.getElementById(id) : button.closest('[data-rc-sweep]'), true);
     } else {
       // A touch click is a completed tap. Scrolling over a surface never starts a sweep.
-      play(event.target.closest?.('[data-rc-sweep]'));
+      play(event.target.closest?.('[data-rc-sweep]'), false, 0, event.detail ? event : null);
     }
   });
 
   function cancelUnavailable() {
     for (const [surface, finish] of playing) {
-      if (!canPlay(surface)) finish();
-    }
-    for (const surface of pinned) {
-      if (!canPaint(surface)) clear(surface);
+      if (!(pinned.has(surface) ? canPaint(surface) : canPlay(surface))) finish();
     }
   }
   function stopAll() {
     for (const finish of playing.values()) finish();
-    for (const surface of pinned) clear(surface);
+    spare = null;
   }
   root.addEventListener('rc:effects-destroy', stopAll);
   document.addEventListener('visibilitychange', cancelUnavailable);

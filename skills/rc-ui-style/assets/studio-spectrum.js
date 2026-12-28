@@ -1,5 +1,4 @@
-// The travelling crest has its own small, transparent buffer. Its clock is the
-// actual CSS transform, so scrubbing, pausing and a moving lens use one phase.
+// Only click ripples resample the photo. The sweep owns its interference texture.
 (() => {
   'use strict';
   function mount(pane, onPhase) {
@@ -31,16 +30,12 @@
       frame = 0;
       if (!active || !source || document.hidden || pane.dataset.material !== 'glass' ||
           pane.dataset.raw === 'true' || document.documentElement.dataset.studioActive === 'false') return stop();
-      const band = pane.querySelector('.rc-sweep-band');
       const waves = pane.querySelectorAll('.rc-ripple-wave');
       const moving = pane.hasAttribute('data-sweep-active');
       const {width, height, photo, centerX, centerY, scaleX, scaleY, zoom} = source;
-      const bandWidth = band?.offsetWidth;
-      const sweep = bandWidth ? new DOMMatrixReadOnly(getComputedStyle(band).transform).m41 + width/2 : -width;
-      if (moving && bandWidth && onPhase) onPhase(((sweep-width/2)/bandWidth+.77)/1.54);
-      const light = sweep > -height*.16-50 && sweep < width+height*.16+50;
+      if (moving && onPhase) onPhase(window.RCSweep.progress(pane));
       if (moving || waves.length) schedule();
-      if (!gain || (!light && !waves.length)) {
+      if (!gain || !waves.length) {
         layer.hidden = true;
         return;
       }
@@ -56,20 +51,14 @@
       const stepX = width/w, stepY = height/h;
       const data = buffer.data;
       data.fill(0);
-      const span = Math.min(36, width*.11);
       for (let y=0; y<h; y++) {
         const py = (y+.5)*stepY;
         const by = py - height/2;
-        const axis = sweep - .306*by;
-        const first = rings.length ? 0 : Math.max(0, Math.floor((axis-span-6)/stepX));
-        const end = rings.length ? w : Math.min(w, Math.ceil((axis+span+6)/stepX));
-        for (let x=first; x<end; x++) {
+        for (let x=0; x<w; x++) {
           const px = (x+.5)*stepX;
           const i = y*w+x;
           const d = drift[i];
-          const line = (px-axis+d)/span;
-          const strength = Math.max(0,1-Math.abs(line));
-          let dx = strength, dy = .306*strength;
+          let dx = 0, dy = 0;
           for (let r=0; r<rings.length; r++) {
             const {cx, cy, radius, opacity} = rings[r];
             const rx = px-cx, ry = py-cy;

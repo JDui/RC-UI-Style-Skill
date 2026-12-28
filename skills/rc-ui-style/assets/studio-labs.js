@@ -43,11 +43,11 @@
     }
     host.insertAdjacentHTML('beforeend',
       '<div class="glass-controls">' +
-        '<button type="button" id="glass-replay" class="rc-button rc-button--primary" data-rc-sweep-replay aria-controls="glass-pane" aria-describedby="glass-status">重播高光</button>' +
+        '<button type="button" id="glass-replay" class="rc-button rc-button--primary" data-rc-sweep-replay aria-controls="glass-pane" aria-describedby="glass-status">重播扫掠</button>' +
         '<button type="button" id="glass-auto" class="rc-button" aria-controls="glass-pane">暂停演示</button>' +
         '<button type="button" id="glass-compare" class="rc-button" aria-pressed="false">原图对照</button>' +
       '</div><div class="glass-sliders">' +
-        range('phase','高光位置','高光',0,{step:.01}) +
+        range('phase','扫掠进度','扫掠',0,{step:.01}) +
         range('position','玻璃位置','位置',50,{step:.01}) +
         range('frost','磨砂强度','磨砂',2,{max:4,output:true}) +
         range('dispersion','色散强度','色散',64,{output:true}) +
@@ -80,7 +80,7 @@
       button.setAttribute('aria-label',text);
       button.title = text;
     }
-    command(replayButton,'重播高光','M3 8a7 7 0 1 1 1 6M3 3v5h5');
+    command(replayButton,'重播扫掠','M3 8a7 7 0 1 1 1 6M3 3v5h5');
     pane.setAttribute('data-rc-managed','');
     const spectrum = glass && window.RCSpectrum?.mount(pane, progress => {
       resumeAt = Math.max(0,Math.min(1,progress));
@@ -91,7 +91,6 @@
     let inView = !('IntersectionObserver' in window);
     let auto = true;
     let resumeAt = 0;
-    let reverse = false;
     let nextSweep = 0;
     let queued = 0;
     let drag = null;
@@ -152,10 +151,7 @@
     }
     function remember() {
       if (!pane.hasAttribute('data-sweep-active')) return;
-      const band = pane.querySelector('.rc-sweep-band');
-      if (!band?.offsetWidth) return;
-      const offset = new DOMMatrixReadOnly(getComputedStyle(band).transform).m41;
-      resumeAt = Math.max(0, Math.min(1, (offset / band.offsetWidth + .77) / 1.54));
+      resumeAt = sweep.progress(pane);
       phase.value = String(resumeAt * 100);
     }
     function syncPlayback() {
@@ -169,9 +165,8 @@
         stopTimer();
         if (!running) sweep?.seek(pane, resumeAt);
       } else if (!running && !nextSweep) {
-        if (resumeAt >= 1) reverse = true;
-        if (resumeAt <= 0) reverse = false;
-        sweep.play(pane, resumeAt, reverse);
+        if (resumeAt >= 1) resumeAt = 0;
+        sweep.play(pane, resumeAt);
       }
       if (visible()) spectrum?.refresh();
     }
@@ -191,13 +186,13 @@
         mode = 'solid';
         reason = '低性能模式已启用，当前显示实色。';
       } else if (mode !== 'glass') {
-        reason = '将表面材质切换为“玻璃”可播放高光。';
+        reason = '将表面材质切换为“玻璃”可播放扫掠。';
       } else if (!runtimeAvailable) {
-        reason = '加载增强后可播放高光。';
+        reason = '加载增强后可播放扫掠。';
       } else if (reduced.matches) {
-        reason = '系统已启用减少动效，可拖动高光位置。';
+        reason = '系统已启用减少动效，可拖动扫掠进度。';
       } else if (page.dataset.studioMotion === 'off' || body.dataset.motion === 'reduced') {
-        reason = '当前已关闭动效，可拖动高光位置。';
+        reason = '当前已关闭动效，可拖动扫掠进度。';
       }
       command(compare,raw ? '返回玻璃' : '原图对照','M3 4h14v12H3zM10 2v16M12 6v8m2-8v8');
       pane.dataset.raw = String(raw);
@@ -255,7 +250,6 @@
       event.preventDefault();
       stopTimer();
       resumeAt = 0;
-      reverse = false;
       phase.value = '0';
       sweep?.play(pane);
       spectrum?.refresh();
@@ -264,7 +258,7 @@
       if (!visible() || pane.hasAttribute('data-sweep-active') || pane.hasAttribute('data-sweep-position')) return;
       // A completed one-shot comes to rest outside the glass. Never jump back to a stale seek.
       if (!sweep?.canPlay(pane)) return;
-      resumeAt = reverse ? 0 : 1;
+      resumeAt = 1;
       phase.value = String(resumeAt * 100);
       stopTimer();
       if (auto) nextSweep = setTimeout(() => {
@@ -314,7 +308,11 @@
     const backgrounds = document.querySelectorAll('.samples button');
     let request = 0;
     for (const button of backgrounds) {
-      button.addEventListener('click', async () => {
+      button.addEventListener('click', async event => {
+        if (visible() && sweep?.canPlay(pane)) {
+          stopTimer();
+          sweep.switchFrom(pane, event);
+        }
         const version = ++request;
         const next = new Image();
         next.src = button.querySelector('img').src;

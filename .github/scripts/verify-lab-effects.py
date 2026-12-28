@@ -111,14 +111,19 @@ def verify(page, site):
     restored = snapshot(pane)
     assert changed(base, restored) < .02, "The lens changed after returning from original view"
 
-    for value, side in [(30, 0), (70, 1)]:
+    # A single crest expands outwards, with a clear wake behind it.
+    radii = []
+    for value in (30, 55):
         set_phase(phase, value)
         lit = snapshot(pane)
-        w, h = base.size
-        halves = [(0, 0, w // 2, h), (w // 2, 0, w, h)]
-        changes = [changed(base.crop(r), lit.crop(r)) for r in halves]
-        assert changes[side] > .10 and changes[side] > 2 * changes[1 - side], (value, changes)
-
+        assert changed(base, lit) > .025
+        radii.append(pane.evaluate("""el => {
+            const band = el.querySelector('.rc-sweep-band');
+            const b = band.getBoundingClientRect(), p = el.getBoundingClientRect();
+            if (Math.abs(b.x + b.width/2 - p.x - p.width/2) > 1) throw Error('Origin moved');
+            return b.width / 2;
+        }"""))
+    assert radii[1] > radii[0] * 1.5, radii
     set_phase(phase, 0)
     check_ripple(pane)
     pad = lab.locator("#feedback")

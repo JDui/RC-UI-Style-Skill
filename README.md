@@ -21,7 +21,7 @@ RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一�
 | [图库][gallery] | 搜索照片、切换排序，打开大图后回到原来的位置。 |
 | [聊天][chat] | 点输入栏左侧的图片加号，添加图片或文件。切换会话再回来，点纸飞机发送。消息和附件只在当前页面保留。 |
 | [3D 视窗][viewport] | 旋转相机、选择对象，调整窗口比例后继续操作。 |
-| [Liquid Glass 3.0 · 扫掠高光][effects] | 选择第二张底图「波段」，把色散从 0 拖到 100。点按玻璃观察波纹，再暂停、对照原图、返回玻璃，检查光带的位置。[查看扫光动图][sweep-recording] |
+| [Liquid Glass 3.0 · 切窗扫掠][effects] | 点击不同底图，从落点观察单圈干涉色和消退的网点。点「重播扫掠」从中心播放，暂停后拖动「扫掠进度」逐帧查看。[动图](skills/rc-ui-style/assets/screenshots/glass-sweep.webp) · [切窗范本](https://github.com/JDui/wechat-selkies/blob/b378f57b375ac340f1f5377107a8911b849e892e/root/usr/share/selkies/selkies-dashboard/src/selkies-aggregate.js#L125-L361) |
 
 每个表面最多选一种底纹。浅色优先点阵，暗色优先网格。侧栏和抬头留素，波段只在实验室的折射样本中出现。工具栏的几何图形按钮可关闭装饰，浏览器记住选择。
 
@@ -46,7 +46,7 @@ RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一�
 
 ![实验室首行](skills/rc-ui-style/assets/screenshots/compact-effects.jpg)
 
-同一视口下的 2 档磨砂。照片按需生成 mipmap，再做横向、纵向两次快速高斯近似。拖动、扫光和波纹共用滤好的像素，倒角绘制精度独立于磨砂强度。[采样规则][glass] · [渲染代码][lens]
+同一视口下的 2 档磨砂。照片按需生成 mipmap，再做横向、纵向两次快速高斯近似。拖动和点击波纹共用滤好的像素，倒角绘制精度独立于磨砂强度。[采样规则][glass] · [渲染代码][lens]
 
 | 旧版单次缩图 | 逐级缩图与快速高斯 |
 | --- | --- |
@@ -70,7 +70,7 @@ RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一�
 | --- | --- |
 | 单行工具栏 | [分级与宽度预算][bar] · [样式][bar-css] · [布局与焦点][bar-js] · [各场景接入][adapters] |
 | 文字与对齐 | [混排、数值和单位][type] · [局部字体样式][type-css] |
-| 玻璃与扫光 | [材质分层][glass] · [照片采样与倒角][lens] · [波峰与色散][spectrum] · [反射带][sweep-css] · [触发与取消][sweep-js] |
+| 玻璃与扫光 | [材质分层][glass] · [照片采样与倒角][lens] · [波峰与色散][spectrum] · [裁剪与网格][sweep-css] · [触发与取消][sweep-js] |
 | 底纹与图标 | [表面选择][identity] · [SVG 语义映射][symbols] · [交互样例][symbol-demo] |
 | SNS 悬浮输入栏 | [尺寸与行为](skills/rc-ui-style/references/components.md#sns-悬浮输入栏) · [结构](skills/rc-ui-style/assets/chat.html) · [样式](skills/rc-ui-style/assets/chat.css) · [附件和独立草稿](skills/rc-ui-style/assets/chat.js) |
 | 临时浮窗 | [径向遮罩][focus-css] · [定位与交接][focus-js] · [动效规范][continuity] |
@@ -105,7 +105,7 @@ python skills/rc-ui-style/scripts/verify_references.py --output verification-loc
 
 `--alignment` 单独复验外框。发布前用鼠标和模拟触控各检查 17 组窗口与字号，指定共边、等高或共中心的元素偏差超过 1 CSS px 会阻止发布。
 
-[展示台测试][studio-test]覆盖按像素双向缩放、焦点与选区、草稿旋转、加载与反向切换、连续换图、原图往返、双向扫光的位置连续性、磨砂斜线误差与缓存复用、两侧色散与波纹采样预算、抬头等高、选择框内缩、侧栏上对齐与分组间距、会话行高与未读标记、悬浮输入栏与末条消息的间距、底纹互斥、图标一致性、浮窗首帧与快速反向，以及鼠标和触控模拟下的场景尺寸抽查。独立页面沿用[原有矩阵和操作验证][reference]。浏览器测试不能代替目标系统字体、触屏、输入法与 GPU 实测。
+[展示台测试][studio-test]覆盖按像素双向缩放、焦点与选区、草稿旋转、加载与反向切换、连续换图、原图往返、径向扫掠的进度连续性、磨砂斜线误差与缓存复用、两侧色散与波纹采样预算、抬头等高、选择框内缩、侧栏上对齐与分组间距、会话行高与未读标记、悬浮输入栏与末条消息的间距、底纹互斥、图标一致性、浮窗首帧与快速反向，以及鼠标和触控模拟下的场景尺寸抽查。独立页面沿用[原有矩阵和操作验证][reference]。浏览器测试不能代替目标系统字体、触屏、输入法与 GPU 实测。
 
 `--benchmark` 单独测量同一张森林照片上移动 580 × 226 像素玻璃的绘制成本。每种 DPR 预热 15 次、采样 100 次，输出画布实际尺寸、单次调用中位数和 P95。比较不同版本时，用同一台设备、同一浏览器和 `--url` 指向各自的展示台根目录。该数据不含页面合成，不能推算整页帧率。
 
@@ -126,7 +126,6 @@ python skills/rc-ui-style/scripts/verify_references.py --output verification-loc
 [focus-css]: skills/rc-ui-style/assets/rc-focus.css
 [focus-js]: skills/rc-ui-style/assets/rc-focus.js
 [focus-motion]: skills/rc-ui-style/assets/screenshots/focus-reveal.webp
-[sweep-recording]: skills/rc-ui-style/assets/screenshots/glass-sweep.webp
 [effects]: https://jdui.github.io/RC-UI-Style-Skill/#effects
 [folder]: skills/rc-ui-style/
 [skill]: skills/rc-ui-style/SKILL.md
