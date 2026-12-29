@@ -80,7 +80,7 @@ html[data-studio] .reference-app .nav-item[aria-current="page"] { background: va
 html[data-studio] .reference-app .settings-nav { display: none; }
 html[data-studio] .reference-app .photo-grid { gap: clamp(12px, 1.25vw, 24px); }
 html[data-studio] .reference-app .photo-open { overflow: hidden; border-radius: 9px; }
-html[data-studio] .reference-app .photo-open img { transition: transform 540ms var(--scene-ease); }
+html[data-studio] .reference-app .photo-open:where(:not([data-tiles])) img { transition: transform 540ms var(--scene-ease); }
 html[data-studio] .reference-app .photo-caption { min-height: 44px; padding-top: 5px; }
 html[data-studio] .reference-app .photo-caption h2 { font-size: 14px; }
 html[data-studio] .reference-app .settings-panel { max-width: none; background: transparent; border: 0; padding: 0; }
@@ -338,18 +338,18 @@ html[data-studio] .asset-app .am-card { transition: box-shadow 180ms ease-out, b
 html[data-studio] .reference-app .selection-check { transition: background-color 160ms, border-color 160ms; }
 html[data-studio] .workbench-app .wb-event-list li:first-child { animation: studio-open 220ms var(--scene-ease); }
 @media (hover: hover) and (pointer: fine) {
-  html[data-studio] .reference-app .photo-open:hover img,
+  html[data-studio] .reference-app .photo-open:where(:not(.rc-previewable, [data-tiles])):hover img,
   html[data-studio] .asset-app .am-asset-open:hover .am-art { transform: scale(1.045); }
   html[data-studio] .workbench-app :is(.wb-file-row, .wb-task-row):not([data-selected="true"]):hover { background: var(--wb-subtle); }
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-studio] *, html[data-studio] *::before, html[data-studio] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  html[data-studio] .reference-app .photo-open:hover img,
+  html[data-studio] .reference-app .photo-open:where(:not(.rc-previewable, [data-tiles])):hover img,
   html[data-studio] .asset-app .am-asset-open:hover .am-art { transform: none; }
 }
 html[data-studio-motion="off"] *, html[data-studio-motion="off"] *::before, html[data-studio-motion="off"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-html[data-studio-motion="off"] .reference-app .photo-open:hover img,
-html[data-studio] .reference-app[data-motion="reduced"] .photo-open:hover img,
+html[data-studio-motion="off"] .reference-app .photo-open:where(:not(.rc-previewable, [data-tiles])):hover img,
+html[data-studio] .reference-app[data-motion="reduced"] .photo-open:where(:not(.rc-previewable, [data-tiles])):hover img,
 html[data-studio-motion="off"] .asset-app .am-asset-open:hover .am-art { transform: none; }
 
 /* A fixed cross-axis, independent of the number of tools still in the row. */

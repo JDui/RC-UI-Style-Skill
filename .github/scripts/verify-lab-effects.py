@@ -183,6 +183,7 @@ def verify(page, site):
 def verify_cover(browser, base):
     page = browser.new_page(viewport={"width": 1366, "height": 900})
     page.goto(base.rstrip("/") + "/assets/reference.html?standalone=1")
+    page.evaluate("document.documentElement.dataset.studio = ''")
     card = page.locator(".photo-open").first
     images = card.locator("img")
     page.mouse.move(0, 0)
@@ -194,7 +195,13 @@ def verify_cover(browser, base):
     card.hover()
     expect(images).to_have_count(4)
     page.wait_for_timeout(340)
-    assert images.first.evaluate("i => i.width < i.parentElement.clientWidth * .55")
+    gaps = images.evaluate_all("""nodes => {
+        const [a,b,c,d] = nodes.map(n => n.getBoundingClientRect());
+        return [b.left-a.right, d.left-c.right, c.top-a.bottom, d.top-b.bottom,
+                a.right-c.right, b.left-d.left, a.bottom-b.bottom, c.top-d.top];
+    }""")
+    assert all(abs(g - 2) < .1 for g in gaps[:4]), gaps
+    assert all(abs(g) < .1 for g in gaps[4:]), gaps
     page.mouse.move(0, 0)
     expect(images).to_have_count(1)
     page.close()

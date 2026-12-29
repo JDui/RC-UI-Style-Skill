@@ -22,6 +22,7 @@
     }
     function leave() {
       clearTimeout(timer);
+      button.classList.remove('rc-previewable');
       if (active === leave) active = null;
       if (!button.classList.contains('rc-expanded')) return;
       button.classList.remove('rc-expanded');
@@ -30,6 +31,7 @@
     button.addEventListener('pointerenter', event => {
       close();
       if (event.pointerType !== 'mouse' || !desktop.matches || !enabled()) return;
+      button.classList.add('rc-previewable');
       active = leave;
       timer = setTimeout(() => {
         if (!button.isConnected || !button.matches(':hover') || !enabled() || !cover.naturalWidth) return leave();
