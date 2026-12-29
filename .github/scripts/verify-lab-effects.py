@@ -83,7 +83,10 @@ def verify(page, site):
     assert ImageStat.Stat(base).stddev[0] > 18, "Glass is a flat block"
 
     # Hide only the lens for a reference crop with identical geometry.
-    scene = snapshot(stage)
+    print("Glass geometry", pane.evaluate("""el => [el.getBoundingClientRect(), el.scrollLeft,
+        getComputedStyle(el.querySelector('.rc-sweep-reflection')).background,
+        el.querySelector('.rc-sweep-band').getBoundingClientRect()]"""))
+    scene = Image.open(BytesIO(stage.screenshot(scale="css", style=".rc-sweep-reflection {visibility:hidden !important}"))).convert("L")
     raw = Image.open(BytesIO(stage.screenshot(scale="css", style="#glass-pane { visibility: hidden !important }"))).convert("L")
     box, field = pane.bounding_box(), stage.bounding_box()
     x, y = box["x"] - field["x"], box["y"] - field["y"]
@@ -223,6 +226,7 @@ def verify_cover(browser, base):
     page.wait_for_timeout(700)
     assert delayed, "Missing delayed gallery request"
     expect(mask).to_have_css("opacity", "1")
+    assert mask.evaluate("el => getComputedStyle(el).backgroundImage === getComputedStyle(document.querySelector('#panel-overview')).backgroundImage")
     expect(page.locator("#scene-wave .rc-sweep-band")).to_have_count(0)
     for request in delayed:
         request.continue_()

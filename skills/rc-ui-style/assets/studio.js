@@ -396,6 +396,19 @@
     const edge = viewport.getBoundingClientRect();
     const point = event?.detail ? event : {detail:1, clientX:edge.left,
       clientY:rect.height ? rect.top + rect.height / 2 : edge.top + edge.height / 2};
+    // Keep the real page substrate, never the page content or wave texture.
+    if (!from) {
+      const doc = shown.querySelector('iframe')?.contentDocument;
+      const base = doc?.body || shown;
+      const style = getComputedStyle(base);
+      const background = style.backgroundColor === 'rgba(0, 0, 0, 0)'
+        ? getComputedStyle(viewport).backgroundColor : style.backgroundColor;
+      curtain.style.backgroundColor = background;
+      curtain.style.backgroundImage = style.backgroundImage;
+      curtain.style.backgroundSize = style.backgroundSize;
+      curtain.style.backgroundPosition = style.backgroundPosition;
+      curtain.style.backgroundRepeat = style.backgroundRepeat;
+    }
     curtain.hidden = false;
     void curtain.offsetWidth;
     if (!window.RCSweep.switchFrom(wave, point)) {

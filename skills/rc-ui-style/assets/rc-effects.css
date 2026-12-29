@@ -226,10 +226,7 @@
 }
 .rc-effects .rc-sweep-reflection > span:last-child { inset: 0; }
 .rc-effects .rc-sweep-reflection[data-cover] {
-  background:
-    linear-gradient(#0000000c 1px, transparent 1px) 0 0 / 14px 14px,
-    linear-gradient(90deg, #0000000c 1px, transparent 1px) 0 0 / 14px 14px #d8d8d8;
-  background-attachment: fixed;
+  background:var(--rc-sweep-background, var(--rc-bg, Canvas));
 }
 .rc-effects:is([data-surface="outline"], [data-surface="flat"], [data-surface="solid"])
   [data-rc-sweep]:not([data-surface]) > .rc-sweep-reflection,

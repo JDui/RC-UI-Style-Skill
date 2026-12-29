@@ -107,7 +107,7 @@ description: 设计、实现、审查和修正 RedialC 风格的 UI：单行抬�
 
 ## 页面切换标准动效
 
-主导航、侧栏、标签或会话改变主内容时，默认执行[页面切换扫掠规范](references/liquid-glass-3.md#页面切换标准动效)。先完全遮住旧页并完成绘制，再提交新页，等待首屏就绪后揭开。复用 [Studio 切换控制器](assets/studio.js) 与 [场景回执](assets/studio-embed.js)。不得以固定动画时长判定内容已加载。
+主导航、侧栏、标签或会话改变主内容时，默认执行[页面切换扫掠规范](references/liquid-glass-3.md#页面切换标准动效)。用真实页面背景作为占位遮罩，禁止强制网格，波后网点独立绘制。先完全遮住旧页并完成绘制，再提交新页，等待首屏就绪后揭开。复用 [Studio 切换控制器](assets/studio.js) 与 [场景回执](assets/studio-embed.js)。不得以固定动画时长判定内容已加载。
 
 ## Liquid Glass 3.0 与扫掠动画
 
