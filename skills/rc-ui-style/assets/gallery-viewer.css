@@ -1,0 +1,45 @@
+#photo-dialog {
+  margin:0;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;
+  border:0;border-radius:0;overflow:hidden;background:#101114;color:#fff;
+  --control-bg:rgb(22 24 29 / 94%);--edge:1px solid #ffffff38;
+}
+#photo-dialog::backdrop {background:#101114;backdrop-filter:none}
+#photo-dialog .detail-body {display:contents}
+#photo-dialog .detail-info {display:contents}
+#photo-dialog .detail-media {position:absolute;inset:0;height:auto;padding:0;overflow:auto;border:0;background:none;display:grid;grid-template-columns:100%;grid-template-rows:100%}
+#photo-dialog #detail-image {width:100%;height:100%;max-height:none;max-width:none;border-radius:0;object-fit:contain;cursor:zoom-in}
+#photo-dialog #detail-image[hidden] {display:none}
+#photo-dialog .native #detail-image {width:auto;height:auto;min-width:0;min-height:0;place-self:safe center;cursor:zoom-out}
+#photo-dialog .detail-image-error {color:#fff;font-size:16px;place-self:center}
+#photo-dialog .detail-heading {display:contents}
+#photo-dialog :is(.detail-heading>div,.detail-actions,.detail-navigation,.detail-info dl,#close-detail) {
+  position:absolute;z-index:1;background:var(--control-bg);color:white;border:var(--edge);border-radius:14px;
+  box-shadow:0 3px 14px #0002;box-sizing:border-box;
+}
+#photo-dialog .detail-heading>div {top:16px;left:16px;max-width:calc(100% - 100px);padding:10px 16px}
+#photo-dialog #detail-title {font-size:17px;line-height:24px;color:white;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#photo-dialog #close-detail {right:16px;top:16px}
+#photo-dialog .detail-actions {display:flex;flex-direction:column;gap:4px;right:16px;top:50%;translate:0 -50%;padding:5px;margin:0}
+#photo-dialog :is(button,a) {display:inline-flex;align-items:center;justify-content:center;min-width:44px;width:44px;height:44px;min-height:44px;border:0;padding:0;background:transparent;color:#fff;border-radius:10px;cursor:pointer;font:600 14px/1 system-ui;box-shadow:none}
+#photo-dialog :is(button,a):enabled:hover,#photo-dialog a:hover,#photo-dialog button[aria-pressed=true] {background:#414652}
+#photo-dialog button:disabled {color:#979ca6;cursor:default}
+#photo-dialog :is(button,a):focus-visible {outline:2px solid white;outline-offset:-3px}
+#photo-dialog .icon {width:20px;height:20px}
+#photo-dialog .detail-actions span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#photo-dialog .detail-info dl {bottom:16px;left:16px;margin:0;padding:10px 14px;font-size:14px;line-height:22px}
+#photo-dialog .detail-info dl div {display:flex;justify-content:space-between;gap:14px;margin:0}
+#photo-dialog .detail-info dt {color:#d6dae2}
+#photo-dialog .detail-info dd {color:white;font-weight:600}
+#photo-dialog .detail-navigation {display:flex;align-items:center;gap:4px;left:50%;bottom:16px;translate:-50% 0;margin:0;padding:3px}
+#photo-dialog #detail-position {font:600 15px/22px system-ui;font-variant-numeric:tabular-nums;min-width:65px;text-align:center;color:white}
+@media(max-width:660px),(max-height:420px) {
+  #photo-dialog .detail-heading>div {top:8px;left:8px;padding:5px 10px 25px;max-width:calc(100% - 70px)}
+  #photo-dialog #detail-title {font-size:15px}
+  #photo-dialog #close-detail {right:8px;top:8px}
+  #photo-dialog .detail-info dl {display:flex;gap:8px;top:36px;bottom:auto;left:19px;padding:0;border:0;background:none;box-shadow:none;font-size:13px}
+  #photo-dialog .detail-info dt {position:absolute;clip-path:inset(50%)}
+  #photo-dialog .detail-info dd {margin:0}
+  #photo-dialog .detail-actions {flex-direction:row;top:auto;bottom:8px;right:8px;translate:0;padding:2px;gap:0}
+  #photo-dialog .detail-navigation {left:8px;bottom:8px;translate:0;padding:2px;gap:0}
+  #photo-dialog #detail-position {min-width:44px;font-size:13px}
+}

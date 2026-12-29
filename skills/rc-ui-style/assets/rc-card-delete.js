@@ -36,7 +36,7 @@
     open.inert = caption.inert = true;
     const back = document.createElement('div');
     back.className = 'rc-delete-back';
-    back.innerHTML = '<img alt="">'+bin+'<span role="status">删除中</span><button type="button">撤销</button>';
+    back.innerHTML = '<img alt="">'+bin+'<span role="status">删除中</span><button type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 4 3 9l5 5M3 9h8a6 6 0 0 1 6 6"/></svg><span>撤销</span></button>';
     const art = back.querySelector('img');
     art.src = item.src;
     art.style.animationDelay = Math.min(0,item.start-Date.now())+'ms';

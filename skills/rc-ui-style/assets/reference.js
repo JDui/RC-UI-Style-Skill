@@ -321,7 +321,27 @@
     $('#close-detail').focus();
   }
 
+  const zoom = $('#detail-zoom');
+  const stage = $('.detail-media');
+  function setZoom(native) {
+    stage.classList.toggle('native',native);
+    zoom.setAttribute('aria-pressed',String(native));
+    zoom.textContent = native ? '适应' : '1:1';
+    zoom.title = native ? '适应窗口' : '原始尺寸';
+    zoom.setAttribute('aria-label',zoom.title);
+    stage.scrollLeft = native ? (stage.scrollWidth - stage.clientWidth)/2 : 0;
+    stage.scrollTop = native ? (stage.scrollHeight - stage.clientHeight)/2 : 0;
+  }
+  zoom.onclick = $('#detail-image').onclick = () => setZoom(!stage.classList.contains('native'));
+  $('#download-photo').title = '下载照片';
+  $('#photo-dialog').addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      stepDetail(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+  });
   function showDetail() {
+    setZoom(false);
     const photo = photos.find((item) => item.id === activePhotoId);
     if (!photo) return;
     $('#detail-title').textContent = photo.name;
@@ -348,6 +368,7 @@
   function updateDetailFavorite() {
     const isFavorite = favorites.has(activePhotoId);
     $('#detail-favorite').setAttribute('aria-pressed', String(isFavorite));
+    $('#detail-favorite').title = isFavorite ? '取消收藏' : '添加收藏';
     $('#detail-favorite span').textContent = isFavorite ? '取消收藏' : '添加收藏';
   }
 

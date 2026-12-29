@@ -38,10 +38,16 @@ def check_ripple(target):
     wave = target.locator(":scope > .rc-ripple-wave")
     expect(wave).to_be_visible()
     wave.evaluate("""el => {
-        const animation = el.getAnimations().find(a => a.animationName === 'rc-ripple');
+        const animation = el.getAnimations().find(a => a.animationName === (el.parentElement.id === 'feedback' ? 'rc-dot-feedback' : 'rc-ripple'));
         animation.pause();
         animation.currentTime = animation.effect.getTiming().duration / 3;
     }""")
+    if target.get_attribute("id") == "feedback":
+        assert wave.evaluate("""el => {
+          const s = getComputedStyle(el);
+          return s.transform === 'none' && s.maskImage.includes('radial-gradient') &&
+            s.backgroundSize.includes('12px') && parseFloat(s.getPropertyValue('--rc-dot-front')) > 0;
+        }""")
     painted = snapshot(target)
     wave.evaluate("el => el.style.visibility = 'hidden'")
     assert changed(painted, snapshot(target)) > .01, "Ripple did not paint visible rings"
@@ -225,6 +231,10 @@ def verify_cover(browser, base):
     assert all(abs(g - 2) < .1 for g in gaps[:3]), gaps
     assert all(abs(g) < .1 for g in gaps[3:]), gaps
     tile = page.locator('.photo-card[data-id="coast"]')
+    def centered(left, right):
+        one, two = left.bounding_box(), right.bounding_box()
+        assert abs(one["y"] + one["height"]/2 - two["y"] - two["height"]/2) <= 1, (one, two)
+    centered(tile.locator(".photo-caption-copy"), tile.locator(".rc-trash"))
     before = tile.bounding_box()
     box = coast.bounding_box()
     assert abs(box["width"] / box["height"] - .8) < .01
@@ -238,12 +248,31 @@ def verify_cover(browser, base):
     expect(back.locator("img")).to_have_count(1)
     assert back.locator("img").evaluate("i => i.src") == coast.locator("img").first.evaluate("i => i.src")
     page.wait_for_timeout(440)
+    centered(back.locator("button"), back.locator("button span"))
+    centered(back.locator("button svg"), back.locator("button span"))
     after = tile.bounding_box()
     assert all(abs(before[k]-after[k]) < 1 for k in before), (before, after)
     back.locator("button").click()
     expect(back).to_have_count(0)
     expect(coast).to_be_visible()
+    def check_viewer():
+        coast.click()
+        dialog = page.locator("#photo-dialog")
+        expect(dialog).to_be_visible()
+        image = page.locator("#detail-image")
+        assert image.bounding_box()["width"] >= page.viewport_size["width"] * .98
+        assert image.bounding_box()["height"] >= page.viewport_size["height"] * .98
+        page.locator("#detail-zoom").click()
+        expect(page.locator("#detail-zoom")).to_have_attribute("aria-pressed","true")
+        page.keyboard.press("ArrowRight")
+        expect(page.locator("#detail-position")).to_have_text("3 / 6")
+        expect(page.locator("#detail-zoom")).to_have_attribute("aria-pressed","false")
+        page.keyboard.press("Escape")
+        expect(dialog).to_be_hidden()
+    check_viewer()
     page.set_viewport_size({"width":390,"height":844})
+    check_viewer()
+    centered(tile.locator(".photo-caption-copy"), tile.locator(".rc-trash"))
     page.emulate_media(reduced_motion="reduce")
     box = coast.bounding_box()
     assert abs(box["width"] / box["height"] - .8) < .01
