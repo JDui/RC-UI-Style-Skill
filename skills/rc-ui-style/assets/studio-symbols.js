@@ -34,9 +34,7 @@
     button.title = label;
     button.setAttribute('aria-label',label);
     button.setAttribute('aria-pressed','false');
-    const caption = document.createElement('span');
-    caption.textContent = label;
-    button.append(symbols.create(key),caption);
+    button.append(symbols.create(key));
     return button;
   }
   for (const [key,label] of dictionary) {

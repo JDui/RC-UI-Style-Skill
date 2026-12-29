@@ -215,6 +215,11 @@ def verify_icon_labels(browser, base):
                 .filter(b => b.offsetWidth && b.querySelector('svg')?.getBoundingClientRect().width)
                 .map(b => b.innerText.trim()).filter(Boolean)""")
             print("Icon audit", width, name, labels)
+            if name == "components":
+                symbols = scene.locator("#symbol-actions button, #symbol-options button")
+                expect(symbols).to_have_count(12)
+                assert symbols.evaluate_all("""buttons => buttons.every(b =>
+                    b.getAttribute('aria-label') && b.querySelector('svg') && !b.textContent.trim())""")
             for selector in ["#detail-download","#download-photo","#detail-favorite","#favorite-selection",
                              "#glass-auto","#glass-replay","#glass-compare","[data-rc-theme-toggle]"]:
                 control = scene.locator(selector).first
