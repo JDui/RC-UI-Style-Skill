@@ -478,3 +478,7 @@ html[data-studio-motion=off] *,html[data-studio-motion=off] *:before,html[data-s
 #scene-wave > .rc-sweep-reflection[data-cover] {background:none}
 
 .chrome.rc-bar > .repo {padding-inline:0;min-width:var(--hit)}
+
+.art-clist {background:#d4e5dc}.art-analytics {background:#e9e6dd}
+.art-clist svg,.art-analytics svg {position:absolute;width:100%;inset:4% 0}
+.art-composer{background:#e1e6ed}.art-composer svg{position:absolute;width:100%;inset:6% 0}

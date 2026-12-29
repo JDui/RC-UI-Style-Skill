@@ -37,6 +37,9 @@
   if (['light', 'dark'].includes(queryTheme)) theme = queryTheme;
 
   const paths = {
+    links:'M2 5h6v5H2z M16 14h6v5h-6z M8 7.5h2q2 0 2 2v5q0 2 2 2h2',
+    tree:'M9 3h6v5H9z M12 8v4 M5 16v-4h14v4 M2 16h6v5H2z M16 16h6v5h-6z',
+    stats:'M4 4v16h17 M8 16v-4 M13 16V6 M18 16V9',
     grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
     photo:'M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M16 9h.01',
     chat:'M21 11a8 8 0 0 1-8 8H9l-5 3 1-6a8 8 0 1 1 16-5z M8 11h7',
@@ -123,6 +126,9 @@
   }
 
   const art = {
+    composer:'<svg viewBox="0 0 200 100" height="88%"><path d="M30 22H60Q70 22 70 34V61Q70 71 81 71H163M30 76H43Q52 76 52 62V50Q52 44 60 44H163" stroke="#b86a45" stroke-width="2" fill="none"/><g fill="#2b6368"><rect x="6" y="11" width="37" height="22" rx="6"/><rect x="6" y="65" width="37" height="22" rx="6"/><rect x="145" y="32" width="48" height="50" rx="7"/></g></svg>',
+    clist:'<svg viewBox="0 0 200 100" height="92%"><path d="M100 24V45H32V64M100 45H168V64M100 45V64" fill="none" stroke="#64867a" stroke-width="2"/><g fill="#fcfffb" stroke="#8ca199"><rect x="9" y="62" width="46" height="24" rx="6"/><rect x="77" y="62" width="46" height="24" rx="6"/><rect x="145" y="62" width="46" height="24" rx="6"/></g><rect x="73" y="9" width="54" height="24" rx="7" fill="#246e5a"/></svg>',
+    analytics:'<svg viewBox="0 0 200 100" height="92%"><path stroke="#8eafbb" stroke-width="13" d="M24 83V59 M49 83V43 M74 83V54 M99 83V28 M124 83V37 M149 83V22 M174 83V35"/><path d="M15 64 Q43 18 70 39 T119 33 T182 11" stroke="#be5532" stroke-width="3" fill="none"/></svg>',
     gallery:'',
     viewport3d:`<svg class="facet" viewBox="0 0 80 80" aria-hidden="true">
       <path fill="#acd5c9" d="M9 28 30 6 61 14 72 40 51 71 21 63Z"/>
@@ -139,7 +145,7 @@
     effects:'<span class="ring-sample"></span>',typography:'<span class="glyph">Aa</span>',
     'font-comparison':'<span class="glyph">永</span>',
   };
-  const order = ['gallery','viewport3d','chat','assets','tasks','files','editor','settings','effects','components','typography','font-comparison'];
+  const order = ['gallery','viewport3d','chat','assets','clist','analytics','composer','tasks','files','editor','settings','effects','components','typography','font-comparison'];
   function drawIndex(animate = false) {
     const matches = order.map(id => byId.get(id)).filter(scene => filter === 'all' || scene.group === filter);
     const cards = new Map(Array.from(index.children, card => [card.hash.slice(1), card]));

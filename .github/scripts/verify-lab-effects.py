@@ -196,6 +196,70 @@ def verify(page, site):
     expect(replay).to_be_disabled()
 
 
+def verify_examples(browser, base):
+    page = browser.new_page(viewport={"width":1366,"height":900}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    def visit(name):
+        page.goto(base.rstrip("/") + "/assets/" + name + ".html?standalone=1")
+    visit("clist")
+    expect(page.locator(".device")).to_have_count(12)
+    page.locator("#fit").click()
+    size = page.locator("#scale").inner_text()
+    page.locator("#in").click()
+    assert page.locator("#scale").inner_text() != size
+    page.locator("#fit").click()
+    page.locator(".device").first.click()
+    expect(page.locator("dialog")).to_be_visible()
+    page.keyboard.press("Escape")
+    visit("analytics")
+    tabs = page.locator("nav button")
+    assert page.evaluate("shooting.length > 0 && shooting.filter(x=>x.raw).length+shooting.filter(x=>x.jpg).length > shooting.length")
+    page.locator("#period").select_option("2026")
+    tabs.nth(1).click()
+    page.locator("td button:enabled").first.click()
+    expect(page.locator("[data-remove]")).to_have_count(3)
+    page.locator("#clear").click()
+    tabs.nth(2).click()
+    expect(page.locator(".curve")).to_have_count(2)
+    tabs.nth(3).click()
+    expect(page.locator(".calendar button")).to_have_count(1096)
+    page.locator(".calendar button:enabled").first.click()
+    expect(page.locator("[data-remove]")).to_have_count(2)
+    tabs.nth(4).click()
+    expect(page.locator(".donut")).to_be_visible()
+    visit("composer")
+    output = page.locator('#wires [data-side="out"]')
+    expect(output).to_have_count(2)
+    page.locator("#crf").focus()
+    page.keyboard.press("ArrowUp")
+    expect(output).to_have_count(1)
+    expect(page.locator(".clip small").nth(2)).to_contain_text("23")
+    page.locator("#overwrite").click()
+    page.locator("#cancel").click()
+    expect(output).to_have_count(1)
+    page.locator("#overwrite").click()
+    page.locator("form .link").click()
+    expect(output).to_have_count(2)
+    page.locator("#save").click()
+    page.locator("#name").fill("示例 24")
+    page.locator("form .link").click()
+    page.reload()
+    expect(page.locator(".preset")).to_have_count(5)
+    page.locator(".preset").first.press("Alt+Shift+ArrowDown")
+    page.locator("#search").fill("原画")
+    expect(page.locator(".preset")).to_have_count(1)
+    page.locator("#reset").click()
+    page.set_viewport_size({"width":390,"height":844})
+    page.locator("#connections").click()
+    expect(output).to_have_count(2)
+    for name in ["composer","clist","analytics"]:
+        visit(name)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), name
+    assert not errors, errors
+    page.close()
+
+
 def verify_icon_labels(browser, base):
     page = browser.new_page(reduced_motion="reduce")
     page.goto(base)
@@ -369,6 +433,7 @@ def verify_cover(browser, base):
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         with playwright.chromium.launch(channel="chrome") as browser:
+            verify_examples(browser, sys.argv[1])
             verify_icon_labels(browser, sys.argv[1])
             verify_cover(browser, sys.argv[1])
             alignment(browser, sys.argv[1])

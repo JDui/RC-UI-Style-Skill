@@ -8,6 +8,15 @@ RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一�
 
 ## 逛展示台
 
+| 应用示例 | 操作 |
+| --- | --- |
+| [器材时间树](https://jdui.github.io/RC-UI-Style-Skill/#clist) | 三键平移、指针缩放、适应画板、点击节点展开详情 |
+| [拍摄数据分析](https://jdui.github.io/RC-UI-Style-Skill/#analytics) | 切换五个分析分区，点击月份、器材组合与日历联动筛选 |
+| [视频输出预设](https://jdui.github.io/RC-UI-Style-Skill/#composer) | 预设拖放、队列勾选、参数调节、匹配连线与覆盖确认 |
+
+三个场景均为本地演示。[实现与验收](skills/rc-ui-style/references/linked-scenes.md)
+
+
 [卡片删除与撤销](skills/rc-ui-style/references/card-delete.md) · 在影像图库点垃圾桶，再原位确认，10 秒内可翻回。演示只影响本页样例，可重置。
 
 [影像图库](https://jdui.github.io/RC-UI-Style-Skill/#gallery) · 宽屏下把鼠标停在照片上 375 毫秒，查看[同组多图预览](skills/rc-ui-style/references/cover-preview.md)。可在外观设置中关闭。
