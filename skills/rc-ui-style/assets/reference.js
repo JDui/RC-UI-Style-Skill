@@ -59,6 +59,7 @@
     const theme = draftSettings.theme === 'system' ? (systemTheme.matches ? 'dark' : 'light') : draftSettings.theme;
     app.dataset.theme = theme;
     app.dataset.density = draftSettings.density;
+    RCCardDelete.layout();
     app.dataset.motion = draftSettings.reduceMotion || systemMotion.matches ? 'reduced' : 'system';
     app.dataset.transparency = draftSettings.reduceTransparency ? 'reduced' : 'standard';
     const targetTheme = theme === 'dark' ? '浅色' : '深色';
@@ -140,9 +141,10 @@
       open.append(image);
       if (!selectionMode) {
         const landscape = ['mountain', 'coast', 'forest', 'lake'];
+        const candidates = visible.filter(item => !RCCardDelete.has(item.id));
         const group = photo.id === 'coast'
-          ? visible.filter(item => ['coast', 'lake', 'mountain'].includes(item.id))
-          : visible.filter(item => landscape.includes(item.id) === landscape.includes(photo.id));
+          ? candidates.filter(item => ['coast', 'lake', 'mountain'].includes(item.id))
+          : candidates.filter(item => landscape.includes(item.id) === landscape.includes(photo.id));
         rcCover.bind(open, group.map(item => item.src), () => draftSettings.multiCover && !selectionMode);
       }
       if (selectionMode) {
@@ -183,6 +185,7 @@
       card.append(open, caption);
       $('#photo-grid').append(card);
       updatePhotoMetadata(image);
+      RCCardDelete.bind(card,photo,selectionMode);
     }
     $('#empty-state').hidden = visible.length > 0;
     if (visible.length === 0) {
@@ -224,7 +227,7 @@
     $('#selection-bar').hidden = !selectionMode;
     $('#selection-count').textContent = `已选择 ${selected.size} 张`;
     $('#favorite-selection').disabled = selected.size === 0;
-    const visible = filteredPhotos();
+    const visible = filteredPhotos().filter(photo => !RCCardDelete.has(photo.id));
     $('#select-all').disabled = visible.length === 0;
     $('#select-all').textContent = visible.length && visible.every((photo) => selected.has(photo.id)) ? '取消全选' : '全选';
     $('#selection-toggle').setAttribute('aria-pressed', String(selectionMode));
@@ -311,7 +314,7 @@
 
   function openDetail(id) {
     originPhotoId = id;
-    detailPhotoIds = filteredPhotos().map((photo) => photo.id);
+    detailPhotoIds = filteredPhotos().filter(photo => !RCCardDelete.has(photo.id)).map((photo) => photo.id);
     activePhotoId = id;
     showDetail();
     $('#photo-dialog').showModal();
@@ -385,9 +388,14 @@
   $('#photo-search').addEventListener('input', () => { if (!searchComposition) renderGallery(); });
   $('#photo-sort').addEventListener('change', renderGallery);
   $('#clear-search').addEventListener('click', () => { $('#photo-search').value = ''; renderGallery(); (window.RCBar?.focusTarget($('#photo-search')) || $('#photo-search')).focus(); });
+  $('#restore-demo').addEventListener('click', () => {
+    RCCardDelete.reset();
+    renderGallery();
+    $('#gallery-title').focus({preventScroll:true});
+  });
   $('#selection-toggle').addEventListener('click', () => { selectionMode = !selectionMode; if (!selectionMode) selected.clear(); renderGallery(); });
   $('#select-all').addEventListener('click', () => {
-    const visible = filteredPhotos();
+    const visible = filteredPhotos().filter(photo => !RCCardDelete.has(photo.id));
     const allSelected = visible.every((photo) => selected.has(photo.id));
     visible.forEach((photo) => { allSelected ? selected.delete(photo.id) : selected.add(photo.id); });
     renderGallery();

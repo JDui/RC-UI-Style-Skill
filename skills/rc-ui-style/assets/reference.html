@@ -14,6 +14,8 @@
   <script src="rc-symbols.js" defer></script>
   <link rel="stylesheet" href="rc-cover.css">
   <script src="rc-cover.js" defer></script>
+  <link rel="stylesheet" href="rc-card-delete.css">
+  <script src="rc-card-delete.js" defer></script>
   <script src="reference.js" defer></script>
   <script src="rc-effects.js" defer></script>
   <script src="rc-effects-boot.js" defer></script>
@@ -85,7 +87,7 @@
       <main id="main-content" class="main-content" tabindex="-1">
         <section id="gallery-scene" aria-labelledby="gallery-title">
           <div class="page-heading">
-            <div><h1 id="gallery-title" tabindex="-1">全部照片</h1><p id="gallery-count" class="page-description" aria-live="polite">6 张照片</p><p id="favorite-scope" class="favorite-scope" hidden>收藏仅在本次打开期间保留。</p></div>
+            <div><h1 id="gallery-title" tabindex="-1">全部照片</h1><p id="gallery-count" class="page-description" aria-live="polite">6 张照片</p><button id="restore-demo" type="button" hidden>重置删除演示</button><p id="favorite-scope" class="favorite-scope" hidden>收藏仅在本次打开期间保留。</p></div>
             <button id="selection-toggle" class="rc-button rc-button--primary" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-select"/></svg><span>选择照片</span></button>
           </div>
 

@@ -8,6 +8,8 @@ RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一�
 
 ## 逛展示台
 
+[卡片删除与撤销](skills/rc-ui-style/references/card-delete.md) · 在影像图库点垃圾桶，再原位确认，10 秒内可翻回。演示只影响本页样例，可重置。
+
 [影像图库](https://jdui.github.io/RC-UI-Style-Skill/#gallery) · 宽屏下把鼠标停在照片上 375 毫秒，查看[同组多图预览](skills/rc-ui-style/references/cover-preview.md)。可在外观设置中关闭。
 
 用[界面去冗余十项检查](skills/rc-ui-style/references/interface-review.md)对照外观设置的整行开关、图库详情的图片占位，以及资产和任务列表的异常提示。

@@ -1,0 +1,41 @@
+#photo-grid {gap:16px;grid-auto-rows:1fr}
+#photo-grid .photo-card {--mat:5px;--radius:18px;position:relative;min-width:0;border-radius:var(--radius);border:1px solid color-mix(in srgb,var(--rc-text) 9%,transparent);background:var(--rc-solid);box-shadow:0 1px 2px #132a4a08,0 4px 12px #18365c06}
+#photo-grid .photo-open {width:calc(100% - 2 * var(--mat));margin:var(--mat) var(--mat) 0;aspect-ratio:4/5;overflow:hidden;border-radius:calc(var(--radius) - var(--mat))}
+#photo-grid .photo-open img {aspect-ratio:auto;object-fit:cover}
+#photo-grid .photo-caption {box-sizing:border-box;height:66px;min-height:0;padding:6px 13px 11px;gap:4px;align-items:flex-start}
+#photo-grid .photo-caption-copy {flex:1}
+#photo-grid .photo-caption h2 {line-height:29px}
+#photo-grid .photo-caption p {line-height:20px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-delete-actions {display:flex;margin-right:-6px;align-items:center}
+#photo-grid .rc-delete-actions button {display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:var(--rc-muted);cursor:pointer;width:30px;height:30px;padding:0;font-size:18px}
+#photo-grid .rc-delete-actions button[hidden] {display:none}
+#photo-grid .rc-delete-actions button:hover {background:var(--soft-surface)}
+#photo-grid .rc-delete-actions [aria-pressed=true] {color:var(--rc-accent)}
+#photo-grid .rc-delete-actions .rc-trash:hover,#photo-grid .confirming .rc-trash {color:#d63745;background:#e640491a}
+.rc-removed > :not(.rc-delete-back) {visibility:hidden}
+.rc-delete-back {position:absolute;inset:var(--mat);overflow:hidden;isolation:isolate;border-radius:calc(var(--radius) - var(--mat));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--soft-surface);color:var(--rc-text);font-size:13px}
+.rc-delete-back img {position:absolute;inset:-10%;width:120%;height:120%;max-width:none;object-fit:cover;z-index:-1;animation:rc-retreat 10s linear both}
+@keyframes rc-retreat {0%{opacity:.44;filter:blur(4px)}55%{opacity:.23;filter:blur(11px)}100%{opacity:0;filter:blur(22px)}}
+.rc-delete-back svg {width:22px;height:22px}
+.rc-delete-back :is(svg,span) {transition:transform 260ms cubic-bezier(.2,.7,.25,1)}
+.rc-delete-back button {margin-top:4px;padding:0 14px;min-height:32px;background:var(--rc-solid);border:none;color:var(--rc-accent);border-radius:12px;cursor:pointer;transition:opacity 160ms}
+.rc-delete-back.expired {color:var(--rc-muted)}
+.rc-delete-back.expired :is(svg,span) {transform:translateY(21px)}
+.rc-delete-back.expired button {opacity:0;pointer-events:none}
+@media(max-width:760px){
+  #photo-grid {gap:8px}
+  #photo-grid .photo-card {--mat:4px;--radius:15px}
+  #photo-grid .photo-caption {height:58px;padding:5px 10px 9px}
+  #photo-grid .photo-caption h2 {line-height:26px}
+  #photo-grid .photo-caption p {line-height:18px}
+  .rc-delete-back button {min-height:44px}
+  .rc-delete-back.expired :is(svg,span) {transform:translateY(27px)}
+}
+[data-motion=reduced] .rc-delete-back img,[data-studio-motion=off] .rc-delete-back img,[data-performance=low] .rc-delete-back img {animation:none;opacity:.24;filter:blur(6px)}
+@media(prefers-reduced-motion:reduce){.rc-delete-back img{animation:none;opacity:.24;filter:blur(8px)}.rc-delete-back *{transition:none}}
+@media(forced-colors:active),(prefers-reduced-transparency:reduce){.rc-delete-back img{display:none}}
+
+#restore-demo {padding:0;border:0;color:var(--rc-accent);background:none;font-size:12px;cursor:pointer}
+#restore-demo[hidden] {display:none}
+#gallery-count {display:inline-block;margin-right:8px}
+#photo-grid .rc-removed .photo-open {pointer-events:none}
