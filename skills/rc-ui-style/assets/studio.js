@@ -297,6 +297,7 @@
     btn.disabled = media.matches;
     btn.setAttribute('aria-label', document.getElementById('motion-label').textContent);
     btn.title = media.matches ? '跟随系统减少动效设置' : on ? '关闭展示动效' : '打开展示动效';
+    if (!on) transition?.finish();
     if (!on) document.getAnimations?.().forEach(a => {try { a.finish(); } catch { a.cancel(); }});
     frames.forEach(syncFrame);
     syncPhotoGlass();
@@ -378,43 +379,85 @@
     }
   });
 
-  // Keep the last painted panel underneath the incoming one. Only the newest
-  // request can make a frame interactive, even when a cold load completes late.
-  function present(panel, direction) {
+  const curtain = document.createElement('div');
+  curtain.className = 'scene-curtain rc-effects';
+  curtain.setAttribute('aria-hidden','true');
+  curtain.hidden = true;
+  const wave = document.createElement('div');
+  wave.id = 'scene-wave';
+  wave.dataset.rcSweep = '';
+  wave.dataset.rcManaged = '';
+  curtain.append(wave);
+  viewport.append(curtain);
+
+  function coverScene(event, tab) {
+    if (!motionOn() || document.hidden || !window.RCSweep) return;
+    const rect = tab.getBoundingClientRect();
+    const edge = viewport.getBoundingClientRect();
+    const point = event?.detail ? event : {detail:1, clientX:edge.left,
+      clientY:rect.height ? rect.top + rect.height / 2 : edge.top + edge.height / 2};
+    curtain.hidden = false;
+    void curtain.offsetWidth;
+    if (!window.RCSweep.switchFrom(wave, point)) {
+      curtain.hidden = true;
+      return;
+    }
+    curtain.classList.add('covered');
+    const start = performance.now();
+    const timers = [];
+    const finish = () => {
+      timers.forEach(clearTimeout);
+      curtain.classList.remove('covered');
+      curtain.hidden = true;
+      curtain.style.removeProperty('transition-duration');
+      window.RCSweep.clear(wave);
+      transition = null;
+    };
+    const state = transition = {finish};
+    const reveal = () => {
+      if (transition !== state) return;
+      const elapsed = performance.now() - start;
+      if (elapsed < 98) {
+        timers.push(setTimeout(reveal, 100 - elapsed));
+        return;
+      }
+      const duration = Math.max(150, 390 - elapsed);
+      curtain.style.transitionDuration = duration + 'ms';
+      curtain.classList.remove('covered');
+      timers.push(setTimeout(finish, duration + 24));
+    };
+    state.ready = panel => requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (transition !== state) return;
+      const doc = panel.querySelector('iframe')?.contentDocument;
+      const images = [...(doc || panel).querySelectorAll('img')].filter(img => {
+        const r = img.getBoundingClientRect();
+        return r.width && r.height && r.bottom > 0 && r.right > 0 &&
+          r.top < (doc?.documentElement.clientHeight || innerHeight) &&
+          r.left < (doc?.documentElement.clientWidth || innerWidth);
+      });
+      Promise.allSettled(images.map(img => img.decode())).then(reveal);
+    }));
+    timers.push(setTimeout(finish, 8000));
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) transition?.finish(); });
+
+  function present(panel) {
     const previous = shown;
-    transition?.finish();
     delete panel.dataset.pending;
     panel.inert = false;
     panel.hidden = false;
     shown = panel;
     if (previous !== panel) {
+      if (previous) previous.hidden = true;
       sceneResize.disconnect();
       const sceneRoot = panel.querySelector('iframe')?.contentDocument?.documentElement;
       sceneResize.observe(sceneRoot || panel);
     }
-    if (!previous || previous === panel) return;
-    if (!motionOn() || !panel.animate || document.hidden) {
-      previous.hidden = true;
-      return;
-    }
-    panel.style.zIndex = '1';
-    const anim = panel.animate([
-      {opacity:0, transform:'translateX('+direction*7+'px)'},
-      {opacity:1, transform:'none'}
-    ], {duration:245,easing:'cubic-bezier(.2,.78,.2,1)'});
-    const finish = () => {
-      if (transition?.anim !== anim) return;
-      transition = null;
-      anim.cancel();
-      panel.style.removeProperty('z-index');
-      previous.hidden = true;
-    };
-    transition = {anim,finish};
-    anim.finished.then(finish,finish);
+    transition?.ready(panel);
   }
 
   let slow, timeout;
-  function route(focusPanel = false) {
+  function route(focusPanel = false, event) {
     const next = byId.get(location.hash.slice(1)) || byId.get('overview');
     if (current === next) return;
     const previous = current;
@@ -426,7 +469,6 @@
     const panel = document.getElementById(panelId(next));
     const oldPanel = previous && document.getElementById(panelId(previous));
     const focusWasInside = oldPanel?.contains(document.activeElement);
-    const direction = scenes.indexOf(next) >= scenes.indexOf(previous) ? 1 : -1;
     panel.setAttribute('aria-labelledby','tab-'+next.id);
     for (const scene of scenes) {
       const tab = document.getElementById('tab-'+scene.id);
@@ -434,6 +476,7 @@
       tab.tabIndex = scene === next ? 0 : -1;
     }
     const activeTab = document.getElementById('tab-'+next.id);
+    if (previous && shown) coverScene(event, activeTab);
     if (activeTab.clientWidth) activeTab.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
     markTab(!!previous);
     const heading = document.getElementById('current-label');
@@ -445,7 +488,7 @@
       (mobile.matches && !picker.open ? trigger : activeTab).focus({preventScroll:true});
     }
     for (const other of viewport.children) {
-      if (other !== panel) {
+      if (other !== panel && other !== curtain) {
         other.inert = true;
         if (other !== shown) other.hidden = true;
       }
@@ -461,7 +504,7 @@
       clearTimeout(slow);
       clearTimeout(timeout);
       loading.hidden = true;
-      present(panel,direction);
+      present(panel);
       syncPhotoGlass();
     };
     if (!next.file || frames.get(next.file).dataset.ready) commit();
@@ -491,17 +534,17 @@
     syncPhotoGlass();
     window.dispatchEvent(new CustomEvent('studio:scene',{detail:{id:next.id}}));
   }
-  function go(id,focusPanel = false) {
+  function go(id,focusPanel = false,event) {
     if (!byId.has(id)) return;
     if (location.hash !== '#'+id) location.hash = id;
-    route(focusPanel);
+    route(focusPanel,event);
   }
   document.addEventListener('click',e => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest('a[href^="#"]');
     if (!a || !byId.has(a.hash.slice(1))) return;
     e.preventDefault();
-    go(a.hash.slice(1),!nav.contains(a));
+    go(a.hash.slice(1),!nav.contains(a),e);
     if (picker.open && nav.contains(a)) picker.close();
   });
   document.querySelector('.skip').addEventListener('click',event => {

@@ -140,7 +140,9 @@
       open.append(image);
       if (!selectionMode) {
         const landscape = ['mountain', 'coast', 'forest', 'lake'];
-        const group = visible.filter(item => landscape.includes(item.id) === landscape.includes(photo.id));
+        const group = photo.id === 'coast'
+          ? visible.filter(item => ['coast', 'lake', 'mountain'].includes(item.id))
+          : visible.filter(item => landscape.includes(item.id) === landscape.includes(photo.id));
         rcCover.bind(open, group.map(item => item.src), () => draftSettings.multiCover && !selectionMode);
       }
       if (selectionMode) {

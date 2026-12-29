@@ -204,6 +204,27 @@ def verify_cover(browser, base):
     assert all(abs(g) < .1 for g in gaps[4:]), gaps
     page.mouse.move(0, 0)
     expect(images).to_have_count(1)
+    coast = page.locator('[data-id="coast"] .photo-open')
+    coast.hover()
+    expect(coast.locator("img")).to_have_count(3)
+    page.wait_for_timeout(350)
+    gaps = coast.locator("img").evaluate_all("""nodes => {
+        const [a,b,c] = nodes.map(n => n.getBoundingClientRect());
+        return [b.left-a.right,c.left-a.right,c.top-b.bottom,a.top-b.top,a.bottom-c.bottom];
+    }""")
+    assert all(abs(g - 2) < .1 for g in gaps[:3]), gaps
+    assert all(abs(g) < .1 for g in gaps[3:]), gaps
+    page.goto(base)
+    page.locator("#tab-gallery").click()
+    expect(page.locator("#scene-wave .rc-sweep-band")).to_have_count(1, timeout=1200)
+    page.locator("#tab-chat").click()
+    page.locator("#tab-gallery").click()
+    expect(page.locator("#tab-gallery")).to_have_attribute("aria-selected", "true")
+    expect(page.locator(".scene-curtain")).to_be_hidden(timeout=6000)
+    expect(page.locator("#scene-wave .rc-sweep-band")).to_have_count(0)
+    page.emulate_media(reduced_motion="reduce")
+    page.locator("#tab-chat").click()
+    expect(page.locator(".scene-curtain")).to_be_hidden()
     page.close()
 
 

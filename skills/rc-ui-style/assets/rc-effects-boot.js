@@ -21,7 +21,8 @@
 
   function canPaint(surface) {
     if (!(surface instanceof Element) || !surface.isConnected || !surface.matches('[data-rc-sweep]') ||
-        surface.closest('.rc-effects') !== root || surface.closest('[hidden]')) return false;
+        (surface.closest('.rc-effects') !== root && !surface.matches('#scene-wave')) || surface.closest('[hidden]')) return false;
+    const host = surface.closest('.rc-effects') || root;
     const material = surface.closest('[data-surface]')?.dataset.surface;
     const sampledPhoto = surface.hasAttribute('data-rc-photo-sample') && surface.dataset.material === 'glass';
     const nativeGlass = backdropSupported && !reducedTransparency.matches && root.dataset.transparency !== 'reduced';
@@ -29,7 +30,7 @@
       !document.hidden && document.documentElement.dataset.studioActive !== 'false' &&
       !forcedColors.matches &&
       root.dataset.performance !== 'low' &&
-      root.dataset.rcEffectsActive !== 'false' && window.RCEffects?.isActive?.(root) !== false;
+      host.dataset.rcEffectsActive !== 'false' && window.RCEffects?.isActive?.(host) !== false;
   }
 
   function canPlay(surface) {
@@ -216,7 +217,15 @@
 
   function run(surface, phase, origin, paused, cover) {
     clear(surface);
-    const box = surface.getBoundingClientRect();
+    let box = surface.getBoundingClientRect();
+    if (surface.id === 'scene-wave' && box.width && box.height) {
+      const width = surface.clientWidth, height = surface.clientHeight;
+      if (origin) origin = {
+        clientX: (origin.clientX - box.left) * width / box.width,
+        clientY: (origin.clientY - box.top) * height / box.height
+      };
+      box = {left:0, top:0, width, height, right:width, bottom:height};
+    }
     if (!box.width || !box.height || !surface.animate) return false;
     if (cover && origin) {
       origins.set(surface, {x: origin.clientX - box.left, y: origin.clientY - box.top});
