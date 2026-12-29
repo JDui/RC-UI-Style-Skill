@@ -259,7 +259,9 @@ def verify_cover(browser, base):
         coast.click()
         dialog = page.locator("#photo-dialog")
         expect(dialog).to_be_visible()
+        dialog.evaluate("el => Promise.allSettled(el.getAnimations().map(a => a.finished))")
         image = page.locator("#detail-image")
+        print("Viewer layout", page.viewport_size, dialog.bounding_box(), image.bounding_box())
         assert image.bounding_box()["width"] >= page.viewport_size["width"] * .98
         assert image.bounding_box()["height"] >= page.viewport_size["height"] * .98
         page.locator("#detail-zoom").click()
