@@ -180,9 +180,30 @@ def verify(page, site):
     expect(replay).to_be_disabled()
 
 
+def verify_cover(browser, base):
+    page = browser.new_page(viewport={"width": 1366, "height": 900})
+    page.goto(base.rstrip("/") + "/assets/reference.html?standalone=1")
+    card = page.locator(".photo-open").first
+    images = card.locator("img")
+    page.mouse.move(0, 0)
+    card.hover()
+    page.wait_for_timeout(120)
+    page.mouse.move(0, 0)
+    page.wait_for_timeout(400)
+    assert images.count() == 1
+    card.hover()
+    expect(images).to_have_count(4)
+    page.wait_for_timeout(340)
+    assert images.first.evaluate("i => i.width < i.parentElement.clientWidth * .55")
+    page.mouse.move(0, 0)
+    expect(images).to_have_count(1)
+    page.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         with playwright.chromium.launch(channel="chrome") as browser:
+            verify_cover(browser, sys.argv[1])
             alignment(browser, sys.argv[1])
             verify(browser.new_page(viewport={"width": 946, "height": 1536}), sys.argv[1])
     print("Rendered glass, sweep, button and glass ripples, and preference checks passed.")

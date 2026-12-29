@@ -5,7 +5,7 @@
   const $ = (selector) => document.querySelector(selector);
   const embedded = document.documentElement.hasAttribute('data-studio');
   const settingsKey = 'rc-ui-reference-settings-v1';
-  const defaultSettings = Object.freeze({ theme: 'system', density: 'comfortable', reduceMotion: false, reduceTransparency: false });
+  const defaultSettings = Object.freeze({ theme: 'system', density: 'comfortable', multiCover: true, reduceMotion: false, reduceTransparency: false });
   const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
   const systemMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const photos = [
@@ -42,6 +42,7 @@
       return {
         theme: ['light', 'dark', 'system'].includes(parsed.theme) ? parsed.theme : defaultSettings.theme,
         density: ['comfortable', 'compact'].includes(parsed.density) ? parsed.density : defaultSettings.density,
+        multiCover: parsed.multiCover !== false,
         reduceMotion: parsed.reduceMotion === true,
         reduceTransparency: parsed.reduceTransparency === true
       };
@@ -77,6 +78,7 @@
     for (const input of document.querySelectorAll('input[name="theme"]')) input.checked = input.value === draftSettings.theme;
     $('#density-setting').value = draftSettings.density;
     $('#transparency-setting').checked = draftSettings.reduceTransparency;
+    $('#cover-setting').checked = draftSettings.multiCover;
     $('#motion-setting').checked = draftSettings.reduceMotion;
     $('#cancel-settings').disabled = JSON.stringify(draftSettings) === JSON.stringify(savedSettings);
   }
@@ -110,6 +112,7 @@
     $('#all-count').textContent = String(photos.length);
     $('#favorite-count').textContent = String(favorites.size);
     $('#gallery-count').textContent = $('#photo-search').value.trim() ? `${visible.length} 张匹配照片` : `${visible.length} 张照片`;
+    rcCover.close();
     $('#photo-grid').replaceChildren();
     for (const photo of visible) {
       const card = document.createElement('article');
@@ -135,6 +138,11 @@
         card.querySelector('.photo-dimensions').textContent = '加载失败';
       }, { once: true });
       open.append(image);
+      if (!selectionMode) {
+        const landscape = ['mountain', 'coast', 'forest', 'lake'];
+        const group = visible.filter(item => landscape.includes(item.id) === landscape.includes(photo.id));
+        rcCover.bind(open, group.map(item => item.src), () => draftSettings.multiCover && !selectionMode);
+      }
       if (selectionMode) {
         const indicator = document.createElement('span');
         indicator.className = 'selection-check';
@@ -156,7 +164,7 @@
       copy.className = 'photo-caption-copy';
       const title = document.createElement('h2');
       title.textContent = photo.name;
-      title.title = photo.name;
+      if (!draftSettings.multiCover) title.title = photo.name;
       const meta = document.createElement('p');
       meta.className = 'photo-dimensions';
       meta.textContent = dimensions.get(photo.id) || 'JPEG';
@@ -353,6 +361,7 @@
     draftSettings = {
       theme: $('input[name="theme"]:checked').value,
       density: $('#density-setting').value,
+      multiCover: $('#cover-setting').checked,
       reduceMotion: $('#motion-setting').checked,
       reduceTransparency: $('#transparency-setting').checked
     };

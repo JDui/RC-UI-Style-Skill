@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="rc-effects.css">
   <link rel="stylesheet" href="studio-scenes.css">
   <script src="rc-symbols.js" defer></script>
+  <link rel="stylesheet" href="rc-cover.css">
+  <script src="rc-cover.js" defer></script>
   <script src="reference.js" defer></script>
   <script src="rc-effects.js" defer></script>
   <script src="rc-effects-boot.js" defer></script>
@@ -134,6 +136,10 @@
 
             <section class="settings-group" aria-labelledby="motion-heading">
               <h2 id="motion-heading"><svg class="icon" aria-hidden="true"><use href="#icon-motion"/></svg>界面反馈</h2>
+              <label id="cover-row" class="setting-row switch-row">
+                <span class="setting-copy"><span id="cover-title">悬停多图预览</span><span id="cover-description">宽屏下鼠标停留 375 毫秒，预览同组照片。</span></span>
+                <span class="switch"><input id="cover-setting" type="checkbox" role="switch" aria-labelledby="cover-title" aria-describedby="cover-description"><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span></span>
+              </label>
               <label id="motion-row" class="setting-row switch-row">
                 <span class="setting-copy"><span id="motion-title">减少动效</span><span id="motion-description">关闭位移与缩放，跟随系统减少动效设置。</span></span>
                 <span class="switch"><input id="motion-setting" type="checkbox" role="switch" aria-labelledby="motion-title" aria-describedby="motion-description"><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span></span>

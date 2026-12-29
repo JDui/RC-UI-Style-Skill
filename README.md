@@ -8,6 +8,8 @@ RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一�
 
 ## 逛展示台
 
+[影像图库](https://jdui.github.io/RC-UI-Style-Skill/#gallery) · 宽屏下把鼠标停在照片上 375 毫秒，查看[同组多图预览](skills/rc-ui-style/references/cover-preview.md)。可在外观设置中关闭。
+
 用[界面去冗余十项检查](skills/rc-ui-style/references/interface-review.md)对照外观设置的整行开关、图库详情的图片占位，以及资产和任务列表的异常提示。
 
 点击顶部的**自适应**，在手机、横屏、小窗、平板、方形、笔记本、桌面和超宽屏之间切换，也可以输入宽高、互换方向。场景按指定的 CSS 尺寸重新排版，预览外框等比缩小。在尺寸面板可查看缩放比例。预览保留当前任务，设备像素比与输入方式仍来自所在浏览器。
