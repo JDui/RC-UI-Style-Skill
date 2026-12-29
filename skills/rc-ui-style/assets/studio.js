@@ -390,7 +390,7 @@
   curtain.append(wave);
   viewport.append(curtain);
 
-  function coverScene(event, tab) {
+  function coverScene(event, tab, from) {
     if (!motionOn() || document.hidden || !window.RCSweep) return;
     const rect = tab.getBoundingClientRect();
     const edge = viewport.getBoundingClientRect();
@@ -402,42 +402,100 @@
       curtain.hidden = true;
       return;
     }
-    curtain.classList.add('covered');
     const start = performance.now();
-    const timers = [];
-    const finish = () => {
-      timers.forEach(clearTimeout);
-      curtain.classList.remove('covered');
+    let exit, timeout, raf, cancelled = false;
+    const state = transition = {finish, ready};
+    const intro = curtain.animate([{opacity:from}, {opacity:1}],
+      {duration:from === 1 ? 0 : 18, easing:'ease-out', fill:'both'});
+    function finish() {
+      if (cancelled) return;
+      cancelled = true;
+      clearTimeout(timeout);
+      cancelAnimationFrame(raf);
+      intro.cancel();
+      exit?.cancel();
       curtain.hidden = true;
-      curtain.style.removeProperty('transition-duration');
       window.RCSweep.clear(wave);
       transition = null;
+      state.resume?.();
+    }
+    state.cover = callback => {
+      state.resume = () => { state.resume = null; callback(); };
+      intro.finished.then(() => {
+        if (cancelled) return;
+        raf = requestAnimationFrame(() => {
+          raf = requestAnimationFrame(() => state.resume?.());
+        });
+      }, () => {});
     };
-    const state = transition = {finish};
-    const reveal = () => {
-      if (transition !== state) return;
-      const elapsed = performance.now() - start;
-      if (elapsed < 98) {
-        timers.push(setTimeout(reveal, 100 - elapsed));
-        return;
+    function reveal() {
+      if (cancelled || exit) return;
+      clearTimeout(timeout);
+      cancelAnimationFrame(raf);
+      exit = curtain.animate([{opacity:1}, {opacity:1, offset:.25,
+        easing:'cubic-bezier(.3333,0,.6667,.3333)'}, {opacity:0}],
+        {duration:Math.max(150,390 - (performance.now() - start)), fill:'both'});
+      exit.finished.then(finish, finish);
+    }
+    function ready(panel) {
+      const frame = panel.querySelector('iframe');
+      const doc = frame?.contentDocument;
+      const scope = doc || panel;
+      const sources = new Map();
+      let stable = 0;
+      timeout = setTimeout(() => {
+        if (cancelled) return;
+        loading.textContent = '场景未响应，请重新打开';
+        loading.hidden = false;
+        const retry = document.createElement('button');
+        retry.textContent = '重试';
+        retry.onclick = () => location.reload();
+        loading.append(retry);
+      },10000);
+      function check() {
+        if (cancelled || exit) return;
+        const bounds = doc ? {top:0,left:0,right:doc.documentElement.clientWidth,
+          bottom:doc.documentElement.clientHeight} : panel.getBoundingClientRect();
+        let waiting = [...scope.querySelectorAll('[aria-busy="true"]')].some(el => {
+          const r = el.getBoundingClientRect();
+          return r.width && r.height && r.right > bounds.left && r.left < bounds.right &&
+            r.bottom > bounds.top && r.top < bounds.bottom;
+        });
+        const visible = new Set();
+        for (const img of scope.querySelectorAll('img')) {
+          const r = img.getBoundingClientRect();
+          if (!r.width || !r.height || r.right <= bounds.left || r.bottom <= bounds.top ||
+              r.top >= bounds.bottom || r.left >= bounds.right) continue;
+          visible.add(img);
+          const key = [img.currentSrc, img.src, img.srcset].join('|');
+          let entry = sources.get(img);
+          if (entry?.key !== key) {
+            entry = {key, done:false};
+            sources.set(img,entry);
+            const settled = () => { entry.done = true; };
+            img.decode().then(settled,settled);
+          }
+          if (!entry.done) waiting = true;
+        }
+        for (const img of sources.keys()) if (!visible.has(img)) sources.delete(img);
+        stable = waiting ? 0 : stable + 1;
+        if (stable >= 2) reveal();
+        else raf = requestAnimationFrame(check);
       }
-      const duration = Math.max(150, 390 - elapsed);
-      curtain.style.transitionDuration = duration + 'ms';
-      curtain.classList.remove('covered');
-      timers.push(setTimeout(finish, duration + 24));
-    };
-    state.ready = panel => requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (transition !== state) return;
-      const doc = panel.querySelector('iframe')?.contentDocument;
-      const images = [...(doc || panel).querySelectorAll('img')].filter(img => {
-        const r = img.getBoundingClientRect();
-        return r.width && r.height && r.bottom > 0 && r.right > 0 &&
-          r.top < (doc?.documentElement.clientHeight || innerHeight) &&
-          r.left < (doc?.documentElement.clientWidth || innerWidth);
-      });
-      Promise.allSettled(images.map(img => img.decode())).then(reveal);
-    }));
-    timers.push(setTimeout(finish, 8000));
+      // The decode budget starts only after the target has applied its route.
+      function mounted() {
+        if (cancelled) return;
+        if (doc?.documentElement.hasAttribute("data-studio") && doc.documentElement.dataset.studioRoute !== current.id) {
+          raf = requestAnimationFrame(mounted);
+          return;
+        }
+        clearTimeout(timeout);
+        loading.hidden = true;
+        timeout = setTimeout(reveal,8000);
+        raf = requestAnimationFrame(() => { raf = requestAnimationFrame(check); });
+      }
+      mounted();
+    }
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) transition?.finish(); });
 
@@ -456,13 +514,16 @@
     transition?.ready(panel);
   }
 
-  let slow, timeout;
+  let slow, timeout, revision = 0;
   function route(focusPanel = false, event) {
     const next = byId.get(location.hash.slice(1)) || byId.get('overview');
     if (current === next) return;
+    const request = ++revision;
     const previous = current;
-    current = next;
+    const from = transition ? Number(getComputedStyle(curtain).opacity) : 0;
+    arrival = null;
     transition?.finish();
+    current = next;
     clearTimeout(slow);
     clearTimeout(timeout);
     loading.hidden = true;
@@ -476,7 +537,7 @@
       tab.tabIndex = scene === next ? 0 : -1;
     }
     const activeTab = document.getElementById('tab-'+next.id);
-    if (previous && shown) coverScene(event, activeTab);
+    if (shown) coverScene(event, activeTab, from);
     if (activeTab.clientWidth) activeTab.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
     markTab(!!previous);
     const heading = document.getElementById('current-label');
@@ -487,52 +548,57 @@
     if (focusPanel || focusWasInside || nav.contains(document.activeElement)) {
       (mobile.matches && !picker.open ? trigger : activeTab).focus({preventScroll:true});
     }
-    for (const other of viewport.children) {
-      if (other !== panel && other !== curtain) {
-        other.inert = true;
-        if (other !== shown) other.hidden = true;
+    const apply = () => {
+      if (request !== revision) return;
+      for (const other of viewport.children) {
+        if (other !== panel && other !== curtain) {
+          other.inert = true;
+          if (other !== shown) other.hidden = true;
+        }
       }
-    }
-    if (next.file) {
-      ensureFrame(next,panel);
-      frames.get(next.file).title = next.label;
-    }
-    frames.forEach(syncFrame);
-    hasMounted = true;
-    const commit = () => {
-      arrival = null;
-      clearTimeout(slow);
-      clearTimeout(timeout);
-      loading.hidden = true;
-      present(panel);
+      if (next.file) {
+        ensureFrame(next,panel);
+        frames.get(next.file).title = next.label;
+      }
+      frames.forEach(syncFrame);
+      hasMounted = true;
+      const commit = () => {
+        arrival = null;
+        clearTimeout(slow);
+        clearTimeout(timeout);
+        loading.hidden = true;
+        present(panel);
+        syncPhotoGlass();
+      };
+      if (!next.file || frames.get(next.file).dataset.ready) commit();
+      else {
+        panel.inert = true;
+        panel.dataset.pending = '';
+        panel.hidden = false;
+        arrival = commit;
+        slow = setTimeout(() => {
+          loading.textContent = '正在打开' + next.label;
+          loading.hidden = false;
+        },240);
+        timeout = setTimeout(() => {
+          loading.textContent = next.label + '加载较慢';
+          const retry = document.createElement('button');
+          retry.textContent = '重试';
+          retry.onclick = () => {
+            const frame = frames.get(next.file);
+            frame.remove();
+            frames.delete(next.file);
+            current = null;
+            route(true);
+          };
+          loading.append(retry);
+        },10000);
+      }
       syncPhotoGlass();
+      window.dispatchEvent(new CustomEvent('studio:scene',{detail:{id:next.id}}));
     };
-    if (!next.file || frames.get(next.file).dataset.ready) commit();
-    else {
-      panel.inert = true;
-      panel.dataset.pending = '';
-      panel.hidden = false;
-      arrival = commit;
-      slow = setTimeout(() => {
-        loading.textContent = '正在打开' + next.label;
-        loading.hidden = false;
-      },240);
-      timeout = setTimeout(() => {
-        loading.textContent = next.label + '加载较慢';
-        const retry = document.createElement('button');
-        retry.textContent = '重试';
-        retry.onclick = () => {
-          const frame = frames.get(next.file);
-          frame.remove();
-          frames.delete(next.file);
-          current = null;
-          route(true);
-        };
-        loading.append(retry);
-      },10000);
-    }
-    syncPhotoGlass();
-    window.dispatchEvent(new CustomEvent('studio:scene',{detail:{id:next.id}}));
+    if (transition) transition.cover(apply);
+    else apply();
   }
   function go(id,focusPanel = false,event) {
     if (!byId.has(id)) return;

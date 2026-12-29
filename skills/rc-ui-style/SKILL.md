@@ -105,6 +105,10 @@ description: 设计、实现、审查和修正 RedialC 风格的 UI：单行抬�
 - 支持 Windows 的桌面项目将 Win11、2560×1440 显示器、系统与浏览器 100% 纳入重点基线，另记有效 CSS 视口；补查实际支持的非整数缩放、200% 放大及明暗主题。Linux 截图、DPR 模拟和 CSS 缩放不能冒充该平台实测。
 - 记录实际采用字体的工具证据、原尺寸截图和未验证条件；计算样式中的字体栈、`document.fonts.ready` 或 `document.fonts.check()` 都不能单独证明实际使用了目标字体。不得只凭效果形容词宣布字体通过。
 
+## 页面切换标准动效
+
+主导航、侧栏、标签或会话改变主内容时，默认执行[页面切换扫掠规范](references/liquid-glass-3.md#页面切换标准动效)。先完全遮住旧页并完成绘制，再提交新页，等待首屏就绪后揭开。复用 [Studio 切换控制器](assets/studio.js) 与 [场景回执](assets/studio-embed.js)。不得以固定动画时长判定内容已加载。
+
 ## Liquid Glass 3.0 与扫掠动画
 
 - 液态玻璃按 [Liquid Glass 3.0 指南](references/liquid-glass-3.md) 实施；分层实现背景透射、折射/高光与阴影，不把单一 blur 当作完整液态玻璃。

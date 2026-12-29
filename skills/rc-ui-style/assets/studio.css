@@ -470,13 +470,10 @@ html[data-studio-motion=off] *,html[data-studio-motion=off] *:before,html[data-s
 }
 
 #viewport > .scene-curtain {
-  position:absolute; inset:0; z-index:2; overflow:hidden; pointer-events:none;
-  background:var(--paper); opacity:0; transition:opacity 150ms ease-out;
+  position:absolute; inset:0; z-index:2; overflow:hidden; pointer-events:auto;
+  background:linear-gradient(var(--faint) 1px,transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(90deg,var(--faint) 1px,transparent 1px) 0 0 / 14px 14px var(--paper);
 }
 #viewport > .scene-curtain[hidden] {display:none}
-#viewport > .scene-curtain.covered {opacity:1; transition-duration:18ms}
 #scene-wave {width:100%; height:100%}
-#scene-wave > .rc-sweep-reflection[data-cover] {
-  background:linear-gradient(var(--faint) 1px,transparent 1px) 0 0 / 14px 14px,
-    linear-gradient(90deg,var(--faint) 1px,transparent 1px) 0 0 / 14px 14px;
-}
+#scene-wave > .rc-sweep-reflection[data-cover] {background:none}

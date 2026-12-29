@@ -23,6 +23,7 @@
   let route = scene.id;
   let deliveredActive;
   let deliveredRoute = scene.id;
+  root.dataset.studioRoute = scene.id;
   let ready = false;
 
   root.dataset.studio = '';
@@ -39,6 +40,7 @@
     if (active && route !== deliveredRoute) {
       deliveredRoute = route;
       window.dispatchEvent(new CustomEvent('studio:route', { detail: { id: route } }));
+      root.dataset.studioRoute = route;
     }
   }
 

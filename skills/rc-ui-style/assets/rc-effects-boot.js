@@ -227,7 +227,11 @@
       box = {left:0, top:0, width, height, right:width, bottom:height};
     }
     if (!box.width || !box.height || !surface.animate) return false;
-    if (cover && origin) {
+    if (surface.dataset.sweepOrigin === 'left') {
+      origins.delete(surface);
+      origin = {clientX:box.left, clientY:box.top + box.height / 2};
+    }
+    if (cover && origin && surface.dataset.sweepOrigin !== 'left') {
       origins.set(surface, {x: origin.clientX - box.left, y: origin.clientY - box.top});
     } else if (!paused && phase === 0) {
       origins.delete(surface);

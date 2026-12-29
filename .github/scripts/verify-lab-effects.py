@@ -144,7 +144,7 @@ def verify(page, site):
         radii.append(pane.evaluate("""el => {
             const band = el.querySelector('.rc-sweep-band');
             const b = band.getBoundingClientRect(), p = el.getBoundingClientRect();
-            if (Math.abs(b.x + b.width/2 - p.x - p.width/2) > 1) throw Error('Origin moved');
+            if (Math.abs(b.x + b.width/2 - p.x) > 1) throw Error('Origin moved');
             return b.width / 2;
         }"""))
     assert radii[1] > radii[0] * 1.5, radii
@@ -161,7 +161,7 @@ def verify(page, site):
     assert dots.evaluate("""el => {
         const c = el.shadowRoot.querySelector('canvas');
         const ctx = c.getContext('2d');
-        const center = ctx.getImageData(c.width/2-6,c.height/2-6,12,12).data;
+        const center = ctx.getImageData(0,c.height/2-6,12,12).data;
         return !center.some((v,i) => i%4 === 3 && v);
     }"""), "Expired dots remained at the origin"
     set_phase(phase, 0)
@@ -215,8 +215,25 @@ def verify_cover(browser, base):
     assert all(abs(g - 2) < .1 for g in gaps[:3]), gaps
     assert all(abs(g) < .1 for g in gaps[3:]), gaps
     page.goto(base)
+    delayed = []
+    page.route("**/reference-media/01-mountain.jpg*", lambda route: delayed.append(route))
     page.locator("#tab-gallery").click()
     expect(page.locator("#scene-wave .rc-sweep-band")).to_have_count(1, timeout=1200)
+    mask = page.locator(".scene-curtain")
+    page.wait_for_timeout(700)
+    assert delayed, "Missing delayed gallery request"
+    expect(mask).to_have_css("opacity", "1")
+    expect(page.locator("#scene-wave .rc-sweep-band")).to_have_count(0)
+    for request in delayed:
+        request.continue_()
+    page.unroute("**/reference-media/01-mountain.jpg*")
+    expect(mask).to_be_hidden(timeout=4500)
+    page.locator("#tab-settings").click()
+    page.wait_for_function("""() => {
+        const d = document.querySelector('iframe[data-file="reference.html"]').contentDocument;
+        return d.documentElement.dataset.studioRoute === 'settings';
+    }""")
+    expect(mask).to_be_hidden()
     page.locator("#tab-chat").click()
     page.locator("#tab-gallery").click()
     expect(page.locator("#tab-gallery")).to_have_attribute("aria-selected", "true")
