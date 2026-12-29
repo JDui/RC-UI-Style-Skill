@@ -23,10 +23,9 @@
     if (!(surface instanceof Element) || !surface.isConnected || !surface.matches('[data-rc-sweep]') ||
         (surface.closest('.rc-effects') !== root && !surface.matches('#scene-wave')) || surface.closest('[hidden]')) return false;
     const host = surface.closest('.rc-effects') || root;
-    const material = surface.closest('[data-surface]')?.dataset.surface;
-    const sampledPhoto = surface.hasAttribute('data-rc-photo-sample') && surface.dataset.material === 'glass';
+    const sampledPhoto = surface.hasAttribute('data-rc-photo-sample');
     const nativeGlass = backdropSupported && !reducedTransparency.matches && root.dataset.transparency !== 'reduced';
-    return (!material || material === 'glass') && (nativeGlass || sampledPhoto) &&
+    return (nativeGlass || sampledPhoto) &&
       !document.hidden && document.documentElement.dataset.studioActive !== 'false' &&
       !forcedColors.matches &&
       root.dataset.performance !== 'low' &&
@@ -238,7 +237,8 @@
     }
     const saved = origins.get(surface);
     const point = saved ? {x: box.left + saved.x, y: box.top + saved.y} :
-      origin || {x: box.left + box.width/2, y: box.top + box.height/2};
+      origin ? {x: origin.clientX, y: origin.clientY} :
+      {x: box.left + box.width/2, y: box.top + box.height/2};
     cover = cover || !!saved;
     const ringTexture = spare || ringPattern();
     if (!ringTexture) return false;

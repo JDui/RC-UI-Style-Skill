@@ -96,6 +96,45 @@
     let drag = null;
     let aim;
     let specular = 0;
+    const flat = document.createElement('canvas');
+    flat.className = 'flat-backdrop';
+    flat.hidden = true;
+    pane.append(flat);
+    let cacheKey, mip;
+    function drawFlat(fieldWidth, fieldHeight, left, width, height) {
+      const key = [image.currentSrc, fieldWidth, fieldHeight].join('|');
+      if (key !== cacheKey) {
+        const scale = Math.max(fieldWidth/image.naturalWidth, fieldHeight/image.naturalHeight);
+        let src = image;
+        for (let level = 1; level <= 4; level++) {
+          const next = document.createElement('canvas');
+          next.width = Math.max(1, Math.ceil(fieldWidth / (1 << level)));
+          next.height = Math.max(1, Math.ceil(fieldHeight / (1 << level)));
+          const ctx = next.getContext('2d');
+          if (level === 1) {
+            const w = fieldWidth/scale, h = fieldHeight/scale;
+            ctx.drawImage(src,(image.naturalWidth-w)/2,(image.naturalHeight-h)/2,w,h,0,0,next.width,next.height);
+          } else ctx.drawImage(src,0,0,next.width,next.height);
+          src = next;
+        }
+        mip = document.createElement('canvas');
+        mip.width = src.width;
+        mip.height = src.height;
+        const ctx = mip.getContext('2d');
+        ctx.drawImage(src,0,0);
+        ctx.filter = 'blur(2.5px)';
+        ctx.drawImage(src,0,0);
+        cacheKey = key;
+      }
+      const w = Math.ceil(width/8), h = Math.ceil(height/8);
+      if (flat.width !== w || flat.height !== h) {
+        flat.width = w;
+        flat.height = h;
+      }
+      flat.getContext('2d').drawImage(mip,left*mip.width/fieldWidth,
+        (fieldHeight-height)*mip.height/(2*fieldHeight),width*mip.width/fieldWidth,
+        height*mip.height/fieldHeight,0,0,w,h);
+    }
     function highlight() {
       specular = 0;
       if (!glass || !aim || !allowsMotion() || !inView || raw || pane.dataset.material !== 'glass') {
@@ -116,7 +155,9 @@
       const travel = Math.max(0, fieldWidth - width - 2 * inset);
       const left = inset + travel * Number(position.value) / 100;
       pane.style.transform = 'translate(' + left + 'px,-50%)';
-      if (pane.dataset.material !== 'glass' || !image.naturalWidth) return;
+      if (!image.naturalWidth) return;
+      if (pane.dataset.material === 'flat') return drawFlat(fieldWidth,fieldHeight,left,width,height);
+      if (pane.dataset.material !== 'glass') return;
       if (glass) {
         glass.draw(image, { fieldWidth, fieldHeight, left, top: (fieldHeight - height) / 2,
           width, height, radius: parseFloat(getComputedStyle(pane).borderTopLeftRadius), frost: Number(frost.value),
@@ -185,8 +226,6 @@
       } else if (body.dataset.performance === 'low') {
         mode = 'solid';
         reason = '低性能模式已启用，当前显示实色。';
-      } else if (mode !== 'glass') {
-        reason = '将表面材质切换为“玻璃”可播放扫掠。';
       } else if (!runtimeAvailable) {
         reason = '加载增强后可播放扫掠。';
       } else if (reduced.matches) {
@@ -194,14 +233,16 @@
       } else if (page.dataset.studioMotion === 'off' || body.dataset.motion === 'reduced') {
         reason = '当前已关闭动效，可拖动扫掠进度。';
       }
-      command(compare,raw ? '返回玻璃' : '原图对照','M3 4h14v12H3zM10 2v16M12 6v8m2-8v8');
+      command(compare,raw ? '返回材质' : '原图对照','M3 4h14v12H3zM10 2v16M12 6v8m2-8v8');
       pane.dataset.raw = String(raw);
       pane.inert = raw;
       pane.dataset.material = mode;
+      flat.hidden = mode !== 'flat';
+      if (flat.hidden) { mip = null; cacheKey = null; }
       canvas.hidden = mode !== 'glass' || !glass;
       replayButton.disabled = raw || Boolean(reason) || !window.RCSweep?.canPlay(pane);
       autoButton.disabled = replayButton.disabled;
-      phase.disabled = raw || mode !== 'glass' || !runtimeAvailable || !window.RCSweep;
+      phase.disabled = raw || highContrast.matches || body.dataset.performance === 'low' || !runtimeAvailable || !window.RCSweep;
       compare.setAttribute('aria-pressed', String(raw));
       position.disabled = raw;
       frost.disabled = raw || !glass || mode !== 'glass';

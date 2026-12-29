@@ -83,10 +83,7 @@ def verify(page, site):
     assert ImageStat.Stat(base).stddev[0] > 18, "Glass is a flat block"
 
     # Hide only the lens for a reference crop with identical geometry.
-    print("Glass geometry", pane.evaluate("""el => [el.getBoundingClientRect(), el.scrollLeft,
-        getComputedStyle(el.querySelector('.rc-sweep-reflection')).background,
-        el.querySelector('.rc-sweep-band').getBoundingClientRect()]"""))
-    scene = Image.open(BytesIO(stage.screenshot(scale="css", style=".rc-sweep-reflection {visibility:hidden !important}"))).convert("L")
+    scene = snapshot(stage)
     raw = Image.open(BytesIO(stage.screenshot(scale="css", style="#glass-pane { visibility: hidden !important }"))).convert("L")
     box, field = pane.bounding_box(), stage.bounding_box()
     x, y = box["x"] - field["x"], box["y"] - field["y"]
@@ -177,6 +174,16 @@ def verify(page, site):
     pad.click()
     expect(pad.locator(".rc-ripple-wave")).to_have_count(0)
     lab.locator("#reduce-motion").uncheck()
+    for mode in ("flat", "solid", "outline"):
+        lab.locator("#surface").select_option(mode)
+        expect(replay).to_be_enabled()
+        expect(phase).to_be_enabled()
+        set_phase(phase, 45)
+        expect(pane.locator(".rc-sweep-band")).to_be_visible()
+        if mode == "flat":
+            expect(pane.locator(".flat-backdrop")).to_be_visible()
+            assert pane.locator(".flat-backdrop").evaluate("""c => c.width < c.clientWidth / 4 &&
+                c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v => v)""")
     lab.locator("#low-power").check()
     expect(pane).to_have_attribute("data-material", "solid")
     expect(phase).to_be_disabled()

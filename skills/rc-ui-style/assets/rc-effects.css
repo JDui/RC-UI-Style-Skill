@@ -228,9 +228,6 @@
 .rc-effects .rc-sweep-reflection[data-cover] {
   background:var(--rc-sweep-background, var(--rc-bg, Canvas));
 }
-.rc-effects:is([data-surface="outline"], [data-surface="flat"], [data-surface="solid"])
-  [data-rc-sweep]:not([data-surface]) > .rc-sweep-reflection,
-.rc-effects [data-rc-sweep]:is([data-surface="solid"], [data-surface="outline"], [data-surface="flat"]) > .rc-sweep-reflection,
 .rc-effects:is([data-surface="outline"], [data-surface="flat"], [data-surface="solid"]) .rc-liquid-glass:not([data-surface])::before,
 .rc-effects .rc-liquid-glass:is([data-surface="solid"], [data-surface="outline"], [data-surface="flat"])::before,
 .rc-effects[data-performance="low"] .rc-liquid-glass::before,
