@@ -177,7 +177,7 @@ svg.ui-icon {width:1.12em;height:1.12em;display:block;flex:none;stroke:currentCo
   #scene-toggle {display:flex}
 }
 @media (max-width:860px) {
-  #motion-label,.repo span:last-child {display:none}
+  #motion-label {display:none}
 }
 @media (max-width:570px) {
   #size-label,#size-toggle [data-icon=down] {display:none}
@@ -476,3 +476,5 @@ html[data-studio-motion=off] *,html[data-studio-motion=off] *:before,html[data-s
 #viewport > .scene-curtain[hidden] {display:none}
 #scene-wave {width:100%; height:100%}
 #scene-wave > .rc-sweep-reflection[data-cover] {background:none}
+
+.chrome.rc-bar > .repo {padding-inline:0;min-width:var(--hit)}

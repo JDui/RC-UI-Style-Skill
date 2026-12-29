@@ -322,3 +322,6 @@
 .reference-app .selection-bar.rc-liquid-glass:focus-within {
   border-color: var(--rc-accent);
 }
+
+#favorite-selection:not([hidden]) {display:inline-flex;align-items:center;justify-content:center;padding:0;min-width:var(--rc-control,32px);min-height:var(--rc-control,32px);gap:0}
+@media (pointer:coarse),(max-width:760px) {#favorite-selection {min-width:44px;min-height:44px}}

@@ -76,7 +76,7 @@
     host.prepend(header);
     stage.append(status);
     function command(button, text, path) {
-      button.innerHTML = glyph(path) + '<span>' + text + '</span>';
+      button.innerHTML = glyph(path);
       button.setAttribute('aria-label',text);
       button.title = text;
     }

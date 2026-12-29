@@ -196,6 +196,34 @@ def verify(page, site):
     expect(replay).to_be_disabled()
 
 
+def verify_icon_labels(browser, base):
+    page = browser.new_page(reduced_motion="reduce")
+    page.goto(base)
+    routes = page.evaluate("RCStudioRoutes.scenes.map(s => [s.id,s.file])")
+    for width, height in [(1366,900),(390,844)]:
+        page.set_viewport_size({"width":width,"height":height})
+        for name, file in routes:
+            page.evaluate("id => location.hash = id", name)
+            expect(page.locator("#tab-" + name)).to_have_attribute("aria-selected", "true")
+            scene = page
+            if file:
+                el = page.locator(f'iframe[data-file="{file}"]')
+                expect(el).to_have_attribute("data-ready","true")
+                scene = el.element_handle().content_frame()
+                scene.wait_for_function("id => document.documentElement.dataset.studioRoute === id",arg=name)
+            labels = scene.evaluate("""() => Array.from(document.querySelectorAll('button,a'))
+                .filter(b => b.offsetWidth && b.querySelector('svg')?.getBoundingClientRect().width)
+                .map(b => b.innerText.trim()).filter(Boolean)""")
+            print("Icon audit", width, name, labels)
+            for selector in ["#detail-download","#download-photo","#detail-favorite","#favorite-selection",
+                             "#glass-auto","#glass-replay","#glass-compare","[data-rc-theme-toggle]"]:
+                control = scene.locator(selector).first
+                if control.count() and control.locator("svg").count():
+                    expect(control).to_have_text("")
+                    assert control.get_attribute("aria-label"), selector
+    page.close()
+
+
 def verify_cover(browser, base):
     page = browser.new_page(viewport={"width": 1366, "height": 900})
     page.goto(base.rstrip("/") + "/assets/reference.html?standalone=1")
@@ -336,6 +364,7 @@ def verify_cover(browser, base):
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         with playwright.chromium.launch(channel="chrome") as browser:
+            verify_icon_labels(browser, sys.argv[1])
             verify_cover(browser, sys.argv[1])
             alignment(browser, sys.argv[1])
             verify(browser.new_page(viewport={"width": 946, "height": 1536}), sys.argv[1])

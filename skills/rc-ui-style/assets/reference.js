@@ -369,7 +369,7 @@
     const isFavorite = favorites.has(activePhotoId);
     $('#detail-favorite').setAttribute('aria-pressed', String(isFavorite));
     $('#detail-favorite').title = isFavorite ? '取消收藏' : '添加收藏';
-    $('#detail-favorite span').textContent = isFavorite ? '取消收藏' : '添加收藏';
+
   }
 
   function stepDetail(delta) {

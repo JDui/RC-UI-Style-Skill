@@ -265,3 +265,6 @@
 .workbench-app[data-performance="low"] .wb-selection.rc-liquid-glass {
   box-shadow: none;
 }
+
+#detail-download:not([hidden]) {display:inline-flex;align-items:center;justify-content:center;padding:0;min-width:var(--rc-control,32px);min-height:var(--rc-control,32px);gap:0}
+@media (pointer:coarse),(max-width:760px) {#detail-download {min-width:44px;min-height:44px}}

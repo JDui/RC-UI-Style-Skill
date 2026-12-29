@@ -388,7 +388,6 @@ html[data-studio-motion="off"] .rc-effects [data-rc-reveal] { opacity: 1 !import
 .rc-effects .glass-pane canvas[hidden] {display:none}
 .rc-effects .glass-stage .glass-pane[data-material=glass] {--rc-ripple-color:#ffffffe0}
 @container glass-controls (max-width: 430px) {
-  .glass-controls button span {display:none}
   .rc-ui .glass-controls .rc-button {padding:0}
   .glass-sliders {gap:clamp(6px,3cqw,14px)}
   .glass-sliders .long-label {display:none}
@@ -546,7 +545,7 @@ html[data-studio] .type-shell .specimen-header { padding: 12px clamp(14px,1.7vw,
 .lab #tiles .lab-swatch:nth-child(2) {--span:83%}
 .lab #tiles .lab-swatch:last-child {--span:94%}
 .lab #tiles .lab-swatch strong {font-size:.8125rem}
-.lab #tiles .ripple-pad {min-height:74px;padding:4px;background-image:linear-gradient(135deg,#12122026,transparent)}
+.lab #tiles .ripple-pad {min-height:74px;padding:4px;background-image:repeating-radial-gradient(circle at 80% 110%,transparent 0 14px,#fff2 15px,transparent 16px 22px),linear-gradient(135deg,#12122026,transparent)}
 .lab .lab-live {min-height:18px;line-height:18px}
 .lab .optic-console {gap:6px 10px;padding:8px 12px;font-size:.8125rem;display:grid;grid-template-columns:auto 1fr auto}
 .lab .optic-console > span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
@@ -699,4 +698,12 @@ html[data-print=off] .symbol-pair figcaption,body[data-performance=low] .symbol-
 @media (forced-colors:active),(prefers-contrast:more) {
   .symbol-pair figcaption {display:none}
   #symbol-dialog button[aria-pressed=true], #symbol-actions [aria-pressed=true] {outline:2px solid Highlight}
+}
+
+.rc-ui .glass-controls .rc-button,.lab .bench-heading [data-rc-theme-toggle] {
+  padding:0; display:inline-flex; align-items:center; justify-content:center;
+  min-width:var(--rc-control,32px); min-height:var(--rc-control,32px);
+}
+@media (pointer:coarse),(max-width:760px) {
+  .rc-ui .glass-controls .rc-button,.lab .bench-heading [data-rc-theme-toggle] {min-width:44px;min-height:44px}
 }
