@@ -261,7 +261,15 @@ def verify_cover(browser, base):
         expect(dialog).to_be_visible()
         dialog.evaluate("el => Promise.allSettled(el.getAnimations().map(a => a.finished))")
         image = page.locator("#detail-image")
-        print("Viewer layout", page.viewport_size, dialog.bounding_box(), image.bounding_box())
+        download = page.locator("#download-photo")
+        expect(download).to_have_accessible_name("下载照片")
+        expect(download).to_have_text("")
+        glyph = download.locator("svg")
+        expect(glyph).to_be_visible()
+        centered(download, glyph)
+        btn, icon = download.bounding_box(), glyph.bounding_box()
+        assert abs(btn["x"] + btn["width"]/2 - icon["x"] - icon["width"]/2) <= 1
+        assert download.get_attribute("download") == "海面.jpg"
         assert image.bounding_box()["width"] >= page.viewport_size["width"] * .98
         assert image.bounding_box()["height"] >= page.viewport_size["height"] * .98
         page.locator("#detail-zoom").click()
