@@ -196,6 +196,107 @@ def verify(page, site):
     expect(replay).to_be_disabled()
 
 
+def film(browser,base):
+    """Capture compositor frames, including interrupted and stalled transitions."""
+    import base64
+    p=browser.new_page(viewport={"width":1200,"height":800},reduced_motion="no-preference",locale="zh-CN")
+    p.set_default_timeout(5000)
+    errors=[]
+    p.on("pageerror",lambda e: errors.append(str(e)))
+    p.on("console",lambda msg: print(msg.text) if msg.text.startswith("missing-control") else None)
+    c=p.context.new_cdp_session(p)
+    frames=[]
+    def collect(e):
+        frames.append((e["metadata"]["timestamp"],e["data"]))
+        c.send("Page.screencastFrameAck",{"sessionId":e["sessionId"]})
+    c.on("Page.screencastFrame",collect)
+    def begin():
+        frames.clear()
+        c.send("Page.startScreencast",{"format":"jpeg","quality":78,"maxWidth":600,"maxHeight":400,"everyNthFrame":1})
+        p.wait_for_timeout(100)
+    def finish(label):
+        p.wait_for_timeout(450)
+        c.send("Page.stopScreencast")
+        prev=None
+        stats=[]
+        for start in range(0,len(frames),48):
+            batch=frames[start:start+48]
+            strip=Image.new("RGB",(8*120,80*((len(batch)+7)//8)))
+            for j,(stamp,data) in enumerate(batch):
+                im=Image.open(BytesIO(base64.b64decode(data))).convert("RGB")
+                if prev is not None:
+                    diff=ImageStat.Stat(ImageChops.difference(im,prev)).mean
+                    stats.append((round(sum(diff)/3,1),round(1000*(stamp-frames[start+j-1][0]))))
+                prev=im
+                strip.paste(im.resize((120,80)),(j%8*120,j//8*80))
+            buf=BytesIO()
+            strip.save(buf,"JPEG",quality=76)
+            print("FILM",label,start,base64.b64encode(buf.getvalue()).decode(),flush=True)
+        print("DELTA",label,len(frames),stats,flush=True)
+    def burst(scene,label,steps):
+        begin()
+        for step in steps:
+            if isinstance(step,int):p.wait_for_timeout(step)
+            elif step=="Esc":p.keyboard.press("Escape")
+            else:
+                sel,_,val=step.partition("=")
+                scene.evaluate("""([sel,val])=>{
+                  const e=document.querySelector(sel);
+                  if(!e){console.warn('missing-control',sel);return}
+                  if(val){e.value=val;for(const t of ['input','change']) e.dispatchEvent(new Event(t,{bubbles:true}))}
+                  else e.click()
+                }""",[sel,val])
+                p.wait_for_timeout(65)
+        finish(label)
+    p.goto(base.rstrip("/")+"/#overview")
+    p.wait_for_timeout(550)
+    burst(p,"home",["#photo-next","#photo-next","#photo-prev","#photo-next",400,"#size-toggle","Esc"])
+    held=[]
+    p.route("**/reference.html*",lambda r:held.append(r))
+    begin()
+    p.locator("#tab-gallery").click()
+    p.wait_for_timeout(950)
+    for r in held:r.continue_()
+    p.unroute("**/reference.html*")
+    p.wait_for_timeout(600)
+    finish("delay")
+    burst(p,"interrupt",["#tab-chat","#tab-tasks","#tab-effects","#tab-gallery",400])
+    routes=p.evaluate("RCStudioRoutes.scenes.map(s=>[s.id,s.file])")
+    for name,file in routes[1:]:
+        begin()
+        p.evaluate("id=>document.querySelector('#tab-'+id).click()",name)
+        el=p.locator(f'iframe[data-file="{file}"]')
+        expect(el).to_have_attribute("data-ready","true")
+        sc=el.element_handle().content_frame()
+        sc.wait_for_function("id=>document.documentElement.dataset.studioRoute===id",arg=name)
+        finish("page-"+name)
+        cases={
+          "gallery":[".photo-open",120,"#album-grid button",100,"#next-photo","#next-photo","#previous-photo","#detail-zoom","#detail-zoom","Esc",300,"Esc",350,".rc-trash",".rc-trash",500,".rc-delete-back button"],
+          "chat":["#show-unread-conversations","#show-all-conversations","#chat-info-toggle","Esc"],
+          "assets":["#asset-sort=name","#asset-sort=size","[data-asset-open]",100,"Esc",240,"[data-asset-open]","Esc"],
+          "viewport3d":["#view-top","#view-front","#view-right","#reset-view","#object-torus","#focus-selected",240,"#reset-view"],
+          "clist":["#in","#in","#out","#fit",".device","Esc"],
+          "analytics":["nav button:nth-child(2)","nav button:nth-child(3)","nav button:nth-child(4)","nav button:nth-child(5)","#period=2025","#clear"],
+          "composer":["#connections","nav button:nth-child(2)","nav button:nth-child(1)","#save","Esc","#connections"],
+          "tasks":["#pause-running","[data-task-open]","Esc",240,"[data-task-cancel]","Esc"],
+          "files":["#file-select-all","#file-select-all","[data-file-open]","Esc"],
+          "editor":["#draft-title=Review","#restore-draft","Esc"],
+          "settings":["#cover-setting","#reset-settings","#cancel-settings"],
+          "effects":[".samples button:nth-child(2)",320,".samples button:nth-child(3)",".samples button:nth-child(4)",".samples button:nth-child(1)","#glass-compare","#glass-compare","#glass-replay"],
+          "components":["#symbol-open","Esc",200,"#list-view","#list-view","#bar-width=42"],
+          "typography":["#type-guides","#type-size=21","#reset-type",".handbook summary",".handbook details summary"],
+          "font-comparison":["input=对齐测试 123"]
+        }
+        burst(sc,name,cases[name])
+        if name=="effects":
+            sc.locator("[data-rc-next]").first.scroll_into_view_if_needed()
+            p.wait_for_timeout(400)
+            burst(sc,"carousel",["[data-rc-next]",420,"[data-rc-prev]",120,"[data-rc-next]","[data-rc-next]","[data-rc-prev]"])
+            burst(sc,"material",["#surface=flat","#surface=outline","#surface=solid","#surface=glass","#accent=blue","#accent=copper"])
+    print("FILM_ERRORS",errors,flush=True)
+    p.close()
+
+
 def visual_review(browser, base):
     import base64
     for width,height in [(1366,900),(390,844),(812,375)]:
@@ -613,6 +714,7 @@ if __name__ == "__main__":
             subprocess.run(["fc-cache","-f"],check=True)
     with sync_playwright() as playwright:
         with playwright.chromium.launch(channel="chrome") as browser:
+            film(browser, sys.argv[1])
             alignment(browser, sys.argv[1])
             visual_review(browser, sys.argv[1])
             verify_photo_motion(browser, sys.argv[1])
