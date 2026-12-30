@@ -193,11 +193,11 @@
   });
 
   const photos = [
-    ['01-mountain','晴窗边回眸微笑的爱蜜莉雅 Cosplayer'],
-    ['02-coast','海风吹拂银发的爱蜜莉雅侧影'],
-    ['03-forest','林间逆光下的爱蜜莉雅近景'],
-    ['04-architecture','浅紫背景中低头捧着白百合的爱蜜莉雅'],
-    ['05-desert','落日余晖中回眸的爱蜜莉雅'],
+    ['01-mountain','晴窗边身穿白色绒衣微笑的爱蜜莉雅 Cosplayer'],
+    ['02-coast','海风中回眸的爱蜜莉雅'],
+    ['03-forest','林光中穿深灰毛衣托腮的爱蜜莉雅'],
+    ['04-architecture','浅紫背景中手持白百合的爱蜜莉雅'],
+    ['05-desert','落日余晖中身穿黑色蕾丝裙的爱蜜莉雅'],
     ['06-lake','月色下仰望夜空的爱蜜莉雅'],
   ];
   const background = document.getElementById('photo-background');

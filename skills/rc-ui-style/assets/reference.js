@@ -9,11 +9,11 @@
   const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
   const systemMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const photos = [
-    { id: 'mountain', name: '爱蜜莉雅 · 晴窗.jpg', src: 'reference-media/01-mountain.jpg', alt: '晴窗边回眸微笑的爱蜜莉雅 Cosplayer' },
-    { id: 'coast', name: '爱蜜莉雅 · 海风.jpg', src: 'reference-media/02-coast.jpg', alt: '海风吹拂银发的爱蜜莉雅侧影' },
-    { id: 'forest', name: '爱蜜莉雅 · 林光.jpg', src: 'reference-media/03-forest.jpg', alt: '林间逆光下的爱蜜莉雅近景' },
-    { id: 'architecture', name: '爱蜜莉雅 · 白百合.jpg', src: 'reference-media/04-architecture.jpg', alt: '浅紫背景中低头捧着白百合的爱蜜莉雅' },
-    { id: 'desert', name: '爱蜜莉雅 · 暮金.jpg', src: 'reference-media/05-desert.jpg', alt: '落日余晖中回眸的爱蜜莉雅' },
+    { id: 'mountain', name: '爱蜜莉雅 · 晴窗.jpg', src: 'reference-media/01-mountain.jpg', alt: '晴窗边身穿白色绒衣微笑的爱蜜莉雅 Cosplayer' },
+    { id: 'coast', name: '爱蜜莉雅 · 海风.jpg', src: 'reference-media/02-coast.jpg', alt: '海风中回眸的爱蜜莉雅' },
+    { id: 'forest', name: '爱蜜莉雅 · 林光.jpg', src: 'reference-media/03-forest.jpg', alt: '林光中穿深灰毛衣托腮的爱蜜莉雅' },
+    { id: 'architecture', name: '爱蜜莉雅 · 白百合.jpg', src: 'reference-media/04-architecture.jpg', alt: '浅紫背景中手持白百合的爱蜜莉雅' },
+    { id: 'desert', name: '爱蜜莉雅 · 暮金.jpg', src: 'reference-media/05-desert.jpg', alt: '落日余晖中身穿黑色蕾丝裙的爱蜜莉雅' },
     { id: 'lake', name: '爱蜜莉雅 · 月色.jpg', src: 'reference-media/06-lake.jpg', alt: '月色下仰望夜空的爱蜜莉雅' }
   ];
   const favorites = new Set();
