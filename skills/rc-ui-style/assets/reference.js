@@ -119,6 +119,12 @@
     $('#all-count').textContent = String(photos.length);
     $('#favorite-count').textContent = String(favorites.size);
     $('#gallery-count').textContent = $('#photo-search').value.trim() ? `${visible.length} 张匹配照片` : `${visible.length} 张照片`;
+    const animateGrid = !systemMotion.matches && app.dataset.motion!=='reduced' &&
+      document.documentElement.dataset.studioMotion!=='off' && !$('#photo-dialog').open;
+    const previousBoxes = new Map();
+    if(animateGrid)for(const tile of $('#photo-grid').children){
+      if(!RCCardDelete.has(tile.dataset.id))previousBoxes.set(tile.dataset.id,tile.getBoundingClientRect());
+    }
     rcCover.close();
     $('#photo-grid').replaceChildren();
     for (const photo of visible) {
@@ -188,7 +194,20 @@
       updatePhotoMetadata(image);
       RCCardDelete.bind(card,photo,selectionMode);
     }
-    $('#empty-state').hidden = visible.length > 0;
+    const empty=$('#empty-state');
+    const wasEmpty=!empty.hidden;
+    empty.hidden = visible.length > 0;
+    if(animateGrid && (previousBoxes.size || wasEmpty)){
+      const timing={duration:190,easing:'cubic-bezier(.2,.78,.2,1)'};
+      if(!visible.length && !wasEmpty)empty.animate([{opacity:.3},{opacity:1}],timing);
+      for(const tile of $('#photo-grid').children){
+        if(RCCardDelete.has(tile.dataset.id))continue;
+        const from=previousBoxes.get(tile.dataset.id),to=tile.getBoundingClientRect();
+        if(!to.width || (from && from.x===to.x && from.y===to.y))continue;
+        tile.animate([from?{translate:(from.x-to.x)+'px '+(from.y-to.y)+'px'}:{opacity:.25},
+          {translate:'0px 0px',opacity:1}],timing);
+      }
+    }
     if (visible.length === 0) {
       const searching = Boolean($('#photo-search').value.trim());
       $('#empty-title').textContent = searching ? '无匹配照片' : '暂无收藏';

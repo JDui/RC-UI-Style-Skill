@@ -289,6 +289,18 @@ def film(browser,base):
           "font-comparison":["input=对齐测试 123"]
         }
         burst(sc,name,cases[name])
+        extras={
+          "chat":[".conversation-row:nth-child(2)",".conversation-row:nth-child(3)","#message-input=预览消息","#send-message","#chat-info-toggle","#mute-conversation","Esc"],
+          "assets":["#asset-select-all","#asset-clear-selection","#asset-search=木","#asset-clear-filters"],
+          "viewport3d":["#projection-mode=orthographic","#grid-toggle","#axes-toggle","#axes-toggle","#grid-toggle","#projection-mode=perspective","#object-sphere","#position-x=1.5","#reset-transform","#zoom-in","#zoom-out"],
+          "composer":["#codec=AV1","#res=720p","#crf=18","#connections","#connections","#overwrite","#cancel"],
+          "tasks":["#task-select-all","#clear-task-selection","#task-search=索引","#clear-task-filters"],
+          "files":["#file-search=README","#file-search=png","#clear-file-filters"],
+          "settings":["#transparency-setting","#transparency-setting","#cover-setting","#cancel-settings"],
+          "components":["#show-meta","#list-view","#reverse-motion","#theme","#theme"]
+        }
+        if name in extras:
+            burst(sc,"extra-"+name,extras[name])
         if name=="effects":
             sc.locator("[data-rc-next]").first.scroll_into_view_if_needed()
             p.wait_for_timeout(400)
@@ -311,18 +323,45 @@ def film(browser,base):
             p.mouse.move(1,1)
             p.wait_for_timeout(75)
             card.hover()
+            expect(card.locator("img")).to_have_count(4)
+            p.wait_for_timeout(95)
+            p.mouse.move(2,2)
+            p.wait_for_timeout(60)
+            card.hover()
+            expect(card.locator("img")).to_have_count(4)
+            p.wait_for_timeout(340)
             p.mouse.move(2,2)
             finish("cover")
+            burst(sc,"gallery-sort",["#photo-sort=name","#photo-sort=default","#photo-search=山","#photo-search=xxx","#clear-search","#selection-toggle","#select-all","#selection-toggle"])
+            burst(sc,"viewer-reverse",[".photo-open",410,"#album-grid button",300,"#next-photo","#previous-photo",300,"#close-detail",370,"#album-close"])
         if name=="components":
             burst(sc,"rails",[".free input=160",".bound input=130",".signed input=-80",".signed button",".free button"])
         if name=="typography":
             expect(sc.locator(".alignment-grid article")).to_have_count(32)
             burst(sc,"guides",[".alignment-atlas input",".alignment-atlas input",".alignment-atlas input"])
+            sc.locator(".alignment-atlas input").check()
             for i in range(0,32,4):
                 loc=sc.locator(".alignment-grid article")
                 for j in range(i,i+4):
                     frame=loc.nth(j).screenshot(type="jpeg",quality=78)
                     print("RULEIMG",j,base64.b64encode(frame).decode(),flush=True)
+    # Stall the shared preview resource before any thumbnail can populate the cache.
+    late=[]
+    p.route("**/02-coast.jpg*",lambda r:late.append(r))
+    p.goto(base.rstrip("/")+"/assets/effects.html?standalone=1",wait_until="domcontentloaded")
+    p.locator(".glass-stage > img").first.evaluate("e=>e.decode()")
+    p.wait_for_timeout(400)
+    begin()
+    p.locator(".samples button").nth(2).click()
+    p.wait_for_timeout(640)
+    assert late and p.locator(".glass-stage > img").last.evaluate("e=>e.src.includes('03-forest')")
+    p.locator(".samples button").nth(3).click()
+    p.wait_for_timeout(400)
+    for req in late:req.continue_()
+    p.unroute("**/02-coast.jpg*")
+    finish("late-image")
+    expect(p.locator(".glass-stage > img")).to_have_count(1)
+    assert p.locator(".glass-stage > img").last.evaluate("e=>e.src.includes('04-architecture')")
     print("FILM_ERRORS",errors,flush=True)
     assert not errors,errors
     p.close()
