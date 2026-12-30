@@ -238,7 +238,6 @@
     const body = $('#wb-detail-body');
     body.replaceChildren();
     $('#wb-detail-title').textContent = item.name;
-    $('#wb-detail-kind').textContent = kind === 'file' ? '文件详情' : '任务详情';
     $('#detail-download').hidden = kind !== 'file';
     $('#detail-task-action').hidden = kind !== 'task';
     if (kind === 'file') {
@@ -278,7 +277,7 @@
     const actionHadFocus = document.activeElement === $('#detail-task-action');
     $('#detail-task-action').hidden = task.status === 'completed';
     $('#detail-task-action').textContent = `${taskAction(task)}任务`;
-    if (actionHadFocus && $('#detail-task-action').hidden) $('#detail-close-button').focus({ preventScroll: true });
+    if (actionHadFocus && $('#detail-task-action').hidden) $('#close-item-detail').focus({ preventScroll: true });
   }
 
   function focusOrigin(origin) {
@@ -486,7 +485,6 @@
     showToast(`已发起 ${manifest.length} 项文件清单下载。`);
   });
   $('#close-item-detail').addEventListener('click', () => $('#wb-item-dialog').close());
-  $('#detail-close-button').addEventListener('click', () => $('#wb-item-dialog').close());
   $('#wb-item-dialog').addEventListener('close', () => { const origin = detailOrigin; activeDetail = null; detailOrigin = null; if (downloadUrl) URL.revokeObjectURL(downloadUrl); downloadUrl = null; focusOrigin(origin); });
   $('#detail-task-action').addEventListener('click', (event) => { if (activeDetail?.kind === 'task') applyTaskAction(taskById(activeDetail.id), event.currentTarget); });
   $('#wb-confirm-cancel').addEventListener('click', () => $('#wb-confirm-dialog').close());

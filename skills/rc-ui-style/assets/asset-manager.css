@@ -120,7 +120,6 @@
 .asset-app .am-detail-dependencies h3 { margin:0 0 8px; font-size:12px; font-weight:600; }
 .asset-app #asset-properties-form { display:grid; gap:17px; }
 .asset-app .am-help { color:var(--rc-muted); font-size:12px; }
-.asset-app .am-save-status { margin:18px 0 0; color:var(--rc-muted); font-size:12px; }
 .asset-app .am-dialog-footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding:16px 22px; border-top:1px solid var(--rc-line); background:var(--rc-solid); }
 .asset-app #asset-draft-state { color:var(--rc-muted); font-size:12px; }
 .asset-app .am-dialog-footer > div { display:flex; flex-wrap:wrap; gap:8px; }
@@ -211,4 +210,30 @@
 }
 .asset-app[data-performance="low"] .am-toolbar.rc-liquid-glass {
   background: var(--rc-solid);
+}
+
+#asset-detail-dialog { --inset:clamp(12px,3vw,16px); grid-template-rows:auto minmax(0,1fr) auto; }
+#asset-detail-dialog :is(.am-dialog-heading,.am-dialog-footer) {padding:9px var(--inset);gap:8px}
+#asset-detail-dialog .am-dialog-body {padding:12px var(--inset)}
+#asset-detail-dialog .am-detail-overview {grid-template-columns:clamp(96px,24vw,150px) minmax(0,1fr);gap:12px;margin:0}
+#asset-detail-dialog .am-facts>div {padding:2px 0}
+#asset-detail-dialog .am-detail-dependencies {display:flex;align-items:baseline;gap:12px;margin:12px 0;padding:10px 0}
+#asset-detail-dialog .am-detail-dependencies h3 {flex:none;margin:0}
+#asset-detail-dependencies {display:flex;flex-wrap:wrap;gap:4px 12px;min-width:0}
+#asset-detail-dialog :is(li,.am-file-path,dd,h2) {overflow-wrap:anywhere}
+#asset-detail-dialog #asset-properties-form {grid-template-columns:minmax(125px,2fr) minmax(0,3fr);gap:10px 12px}
+#asset-detail-dialog .am-field {min-width:0;gap:5px}
+#asset-detail-dialog .am-field:last-child {grid-column:1/-1}
+#asset-notes {min-height:58px;resize:vertical}
+#asset-detail-dialog .am-dialog-footer>div {margin-inline-start:auto}
+#asset-detail-dialog [hidden], #asset-draft-state:empty {display:none}
+@media(max-width:440px) {
+  #asset-detail-dialog #asset-properties-form {grid-template-columns:minmax(0,1fr)}
+  #asset-detail-dialog .am-detail-overview {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-height:400px) {
+  #asset-detail-dialog :is(.am-dialog-heading,.am-dialog-footer) {padding-block:4px}
+}
+@media(pointer:coarse) {
+  #asset-detail-dialog :is(button,input,select) {min-height:44px}
 }

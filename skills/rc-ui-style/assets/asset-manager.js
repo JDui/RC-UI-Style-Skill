@@ -166,9 +166,8 @@
     const asset = byId(detailId);
     if (!asset) return;
     const changed = dirty(asset);
-    $('#asset-draft-state').textContent = changed ? '有未保存更改' : '无未保存更改';
+    $('#asset-draft-state').textContent = message || (changed ? '未保存' : '');
     $('#asset-reset').disabled = !changed;
-    $('#asset-save-status').textContent = message || (changed ? '关闭面板仍保留当前草稿；保存后更新本次页面。' : '属性仅在本次打开期间保留。');
   }
 
   function openDetail(id, trigger) {
@@ -178,7 +177,6 @@
     detailOrigin = trigger;
     $('#asset-detail-dialog').dataset.assetId = id;
     $('#asset-detail-title').textContent = asset.name;
-    $('#asset-detail-kind').textContent = `${types[asset.type]}属性`;
     $('#asset-detail-file').textContent = asset.file;
     $('#asset-detail-preview').innerHTML = art(asset, 'detail');
     fillFacts($('#asset-detail-facts'), asset);
@@ -294,7 +292,7 @@
     drafts.set(asset.id,baseDraft(asset));
     $('#asset-tags').value=draftFor(asset).tags;
     syncList();
-    syncDraftStatus('已更新本次页面的属性。');
+    syncDraftStatus('已保存到本次会话');
   });
   $('#asset-reset').addEventListener('click', () => {
     const asset=byId(detailId), draft=baseDraft(asset);
@@ -302,7 +300,7 @@
     $('#asset-review-state').value=draft.status;
     $('#asset-tags').value=draft.tags;
     $('#asset-notes').value=draft.notes;
-    syncDraftStatus('已还原为本次页面保存的属性。');
+    syncDraftStatus('已还原');
   });
   $('#asset-detail-close').addEventListener('click', () => $('#asset-detail-dialog').close());
   $('#asset-detail-dialog').addEventListener('close', () => {

@@ -315,6 +315,35 @@ def verify_examples(browser, base):
     page.close()
 
 
+def verify_transitions(browser, base):
+    page = browser.new_page(viewport={"width":1440,"height":900}, reduced_motion="no-preference")
+    page.goto(base.rstrip("/") + "/#overview")
+    page.wait_for_function("!!window.RCSweep && !!document.querySelector('#scene-wave')")
+    routes = page.evaluate("RCStudioRoutes.scenes.map(s => s.id)")
+    for name in routes[1:] + routes[:1]:
+        print("Sweep", name, flush=True)
+        page.locator("#tab-" + name).click()
+        expect(page.locator("#scene-wave .rc-sweep-band")).to_have_count(1, timeout=1500)
+        expect(page.locator("#tab-" + name)).to_have_attribute("aria-selected","true")
+        expect(page.locator(".scene-curtain")).to_be_hidden(timeout=10000)
+        expect(page.locator("#scene-wave .rc-sweep-band")).to_have_count(0)
+    page.goto(base.rstrip("/") + "/assets/asset-manager.html?standalone=1")
+    page.locator("[data-asset-open]").first.click()
+    dlg = page.locator("#asset-detail-dialog")
+    expect(dlg).to_be_visible()
+    expect(page.locator(".rc-focus-field[data-active]")).to_be_visible()
+    for width,height in [(320,280),(390,844),(439,700),(440,700),(441,700),(812,375),(1280,720),(2560,1440),(3440,1440)]:
+        page.set_viewport_size({"width":width,"height":height})
+        assert dlg.evaluate("""d => {
+            const rect = s => d.querySelector(s).getBoundingClientRect();
+            const body = d.querySelector('.am-dialog-body');
+            return body.scrollWidth <= body.clientWidth + 1 &&
+                Math.abs(rect('h2').left - rect('.am-detail-overview').left) <= 1 &&
+                rect('#asset-save').bottom <= innerHeight + 1 && rect('h2').top >= 0;
+        }"""), (width,height)
+    page.close()
+
+
 def verify_icon_labels(browser, base):
     page = browser.new_page(reduced_motion="reduce")
     page.goto(base)
@@ -409,6 +438,11 @@ def verify_cover(browser, base):
     expect(coast).to_be_visible()
     def check_viewer():
         coast.click()
+        album = page.locator("#album")
+        expect(album).to_be_visible()
+        expect(album.locator("button[data-detail-key]")).to_have_count(3)
+        album.locator('[data-detail-key="coast"]').click()
+        expect(album).to_have_attribute("data-rc-obscured","blur")
         dialog = page.locator("#photo-dialog")
         expect(dialog).to_be_visible()
         dialog.evaluate("el => Promise.allSettled(el.getAnimations().map(a => a.finished))")
@@ -427,10 +461,15 @@ def verify_cover(browser, base):
         page.locator("#detail-zoom").click()
         expect(page.locator("#detail-zoom")).to_have_attribute("aria-pressed","true")
         page.keyboard.press("ArrowRight")
-        expect(page.locator("#detail-position")).to_have_text("3 / 6")
+        expect(page.locator("#detail-position")).to_have_text("3 / 3")
         expect(page.locator("#detail-zoom")).to_have_attribute("aria-pressed","false")
         page.keyboard.press("Escape")
         expect(dialog).to_be_hidden()
+        expect(album).to_be_visible()
+        expect(album.locator('[data-detail-key="lake"]')).to_be_focused()
+        page.keyboard.press("Escape")
+        expect(album).to_be_hidden()
+        expect(coast).to_be_focused()
     check_viewer()
     page.set_viewport_size({"width":390,"height":844})
     check_viewer()
@@ -491,6 +530,7 @@ if __name__ == "__main__":
             verify_photo_motion(browser, sys.argv[1])
             verify_examples(browser, sys.argv[1])
             verify_icon_labels(browser, sys.argv[1])
+            verify_transitions(browser, sys.argv[1])
             verify_cover(browser, sys.argv[1])
             alignment(browser, sys.argv[1])
             verify(browser.new_page(viewport={"width": 946, "height": 1536}), sys.argv[1])

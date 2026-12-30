@@ -32,7 +32,7 @@ dialog[data-rc-focus]::backdrop {
 }
 dialog[data-rc-focus] {
   animation:none!important;
-  transform-origin:center!important;
+
   opacity:0; scale:.982;
   transition:opacity 145ms ease-in, scale 155ms cubic-bezier(.45,0,.7,.6),
     overlay 155ms allow-discrete, display 155ms allow-discrete;
@@ -50,3 +50,11 @@ dialog[data-rc-focus="static"] {transition:none}
   .rc-focus-field {display:none}
   dialog[data-rc-focus] {outline:2px solid CanvasText}
 }
+
+dialog[data-rc-focus]:not([data-motion-owner]) {transform-origin:center!important}
+dialog[data-rc-focus][data-motion-owner="gallery"] {
+  transition:none!important; scale:none!important;
+}
+dialog[data-rc-focus][data-motion-owner="gallery"][open] {opacity:1}
+dialog[data-rc-obscured="blur"] {filter:blur(5px)}
+dialog[data-rc-obscured="flat"] {opacity:.5}

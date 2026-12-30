@@ -105,6 +105,12 @@
     button.title = saved ? '取消收藏' : '添加收藏';
   }
 
+  function groupFor(photo,visible) {
+    const landscape = ['mountain','coast','forest','lake'];
+    return visible.filter(item => !RCCardDelete.has(item.id) && (photo.id==='coast'
+      ? ['coast','lake','mountain'].includes(item.id)
+      : landscape.includes(item.id) === landscape.includes(photo.id)));
+  }
   function renderGallery() {
     const currentFocus = document.activeElement;
     const focusedId = currentFocus?.closest?.('.photo-card')?.dataset.id;
@@ -140,12 +146,7 @@
       }, { once: true });
       open.append(image);
       if (!selectionMode) {
-        const landscape = ['mountain', 'coast', 'forest', 'lake'];
-        const candidates = visible.filter(item => !RCCardDelete.has(item.id));
-        const group = photo.id === 'coast'
-          ? candidates.filter(item => ['coast', 'lake', 'mountain'].includes(item.id))
-          : candidates.filter(item => landscape.includes(item.id) === landscape.includes(photo.id));
-        rcCover.bind(open, group.map(item => item.src), () => draftSettings.multiCover && !selectionMode);
+        rcCover.bind(open, groupFor(photo,visible).map(item => item.src), () => draftSettings.multiCover && !selectionMode);
       }
       if (selectionMode) {
         const indicator = document.createElement('span');
@@ -312,14 +313,76 @@
     else if (moveFocus) (scene === 'settings' ? $('#settings-title') : $('#gallery-title')).focus({ preventScroll: true });
   }
 
-  function openDetail(id) {
-    originPhotoId = id;
-    detailPhotoIds = filteredPhotos().filter(photo => !RCCardDelete.has(photo.id)).map((photo) => photo.id);
-    activePhotoId = id;
-    showDetail();
-    $('#photo-dialog').showModal();
-    $('#close-detail').focus();
+  const album = $('#album'), viewer = $('#photo-dialog');
+  const motion = window.galleryLayerMotion;
+  const sourceCard = () => document.querySelector('[data-id="'+originPhotoId+'"] .photo-open');
+  const sourceThumb = () => album.querySelector('[data-detail-key="'+activePhotoId+'"]');
+  let folderOrigin, viewerOrigin, version = 0;
+  function showLayer(dialog,key,origin) {
+    dialog.showModal();
+    motion.enter({key,element:dialog,origin});
   }
+  async function closeLayer(dialog) {
+    if (!dialog.open || dialog.dataset.closing) return;
+    dialog.dataset.closing='true';
+    const full = dialog === viewer;
+    version++;
+    await motion.exit({key:full?'viewer':'detail',element:dialog,origin:full?viewerOrigin:folderOrigin});
+    if (!dialog.dataset.closing) return;
+    delete dialog.dataset.closing;
+    dialog.close();
+    const target = full ? sourceThumb() : sourceCard();
+    target?.scrollIntoView({block:"nearest",inline:"nearest"});
+    (target || (full ? $('#album-close') : $('#gallery-title'))).focus({preventScroll:true});
+  }
+  function dismissLayers(){
+    version++;
+    for (const [dialog,key] of [[viewer,'viewer'],[album,'detail']]) {
+      delete dialog.dataset.closing;
+      motion.cancel(key);
+      if (dialog.open) dialog.close();
+    }
+  }
+  for(const dialog of [album,viewer]) {
+    dialog.addEventListener('cancel',e=>{ e.preventDefault();closeLayer(dialog); });
+    dialog.addEventListener('click',e=>{
+      const r=dialog.getBoundingClientRect();
+      if(e.target===dialog && (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closeLayer(dialog);
+    });
+  }
+  $('#album-close').onclick=()=>closeLayer(album);
+  window.addEventListener('studio:visibility',e=>{if(!e.detail.active)dismissLayers();});
+  function openDetail(id) {
+    originPhotoId=id;
+    folderOrigin=motion.capture(sourceCard(),sourceCard);
+    const items=groupFor(photos.find(p=>p.id===id),filteredPhotos());
+    detailPhotoIds=items.map(p=>p.id);
+    $('#album-title').textContent=items.find(p=>p.id===id).name+' · '+items.length+' 张';
+    const grid=$('#album-grid');
+    grid.replaceChildren();
+    grid.style.setProperty('--columns',items.length===4?2:Math.min(3,items.length));
+    for(const photo of items){
+      const button=document.createElement('button');
+      button.type='button';
+      button.dataset.detailKey=photo.id;
+      button.setAttribute('aria-label','查看 '+photo.name);
+      const img=new Image();
+      img.src=photo.src;img.alt=photo.alt;
+      button.append(img);
+      button.onclick=()=>{
+        if(album.dataset.closing||viewer.open)return;
+        activePhotoId=photo.id;
+        viewerOrigin=motion.capture(button,sourceThumb);
+        showDetail();
+        showLayer(viewer,'viewer',viewerOrigin);
+        $('#close-detail').focus({preventScroll:true});
+      };
+      grid.append(button);
+    }
+    showLayer(album,'detail',folderOrigin);
+    sourceThumbFor(id).focus();
+  }
+  function sourceThumbFor(id){return album.querySelector('[data-detail-key="'+id+'"]');}
 
   const zoom = $('#detail-zoom');
   const stage = $('.detail-media');
@@ -375,7 +438,22 @@
   function stepDetail(delta) {
     const index = detailPhotoIds.indexOf(activePhotoId);
     const id = detailPhotoIds[index + delta];
-    if (id) { activePhotoId = id; showDetail(); }
+    if (!id || viewer.dataset.closing) return;
+    const token=++version;
+    const img=new Image();
+    img.src=photos.find(p=>p.id===id).src;
+    const swap=()=>{
+      if(token!==version || !viewer.open)return;
+      activePhotoId=id;
+      showDetail();
+      viewerOrigin=motion.capture(sourceThumb(),sourceThumb);
+      if(!systemMotion.matches && app.dataset.motion!=='reduced' && document.documentElement.dataset.studioMotion!=='off'){
+        stage.getAnimations().forEach(a=>a.cancel());
+        stage.animate([{transform:'translateY('+12*Math.sign(delta)+'px)'},{transform:'none'}],
+          {duration:180,easing:'cubic-bezier(.16,1,.3,1)'});
+      }
+    };
+    if(img.complete)swap();else img.decode().then(swap,swap);
   }
 
   function setSettingsStatus(message, isError = false) {
@@ -452,18 +530,16 @@
   });
   $('#cancel-settings').addEventListener('click', () => { draftSettings = { ...savedSettings }; setSettingsStatus('已取消更改'); applySettings(); });
   $('#reset-settings').addEventListener('click', () => { draftSettings = { ...defaultSettings }; setSettingsStatus('已恢复默认值。保存后用于下次打开。'); applySettings(); });
-  $('#close-detail').addEventListener('click', () => $('#photo-dialog').close());
-  $('#photo-dialog').addEventListener('close', () => {
-    activePhotoId = null;
-    if (scene !== 'gallery') return;
-    const origin = document.querySelector(`[data-id="${originPhotoId}"] .photo-open`);
-    const target = origin || $('#gallery-scene .nav-item[aria-current=page]') || $('#gallery-title');
-    target.focus({ preventScroll: true });
-    const rect = target.getBoundingClientRect();
-    if (rect.top < 0 || rect.bottom > innerHeight) {
-      target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-    }
-  });
+  $('#close-detail').addEventListener('click',()=>closeLayer(viewer));
+  viewer.addEventListener('close',()=>{if(!viewer.open)activePhotoId=null;});
+  let startTouch;
+  stage.addEventListener('touchstart',e=>{startTouch=e.touches.length===1?e.touches[0]:null;},{passive:true});
+  stage.addEventListener('touchend',e=>{
+    if(!startTouch||stage.classList.contains('native'))return;
+    const t=e.changedTouches[0], dx=t.clientX-startTouch.clientX,dy=t.clientY-startTouch.clientY;
+    startTouch=null;
+    if(Math.abs(dy)>Math.max(48,Math.abs(dx)*1.5))stepDetail(dy<0?1:-1);
+  },{passive:true});
   $('#previous-photo').addEventListener('click', () => stepDetail(-1));
   $('#next-photo').addEventListener('click', () => stepDetail(1));
   $('#detail-favorite').addEventListener('click', () => { if (activePhotoId) toggleFavorite(activePhotoId); });
@@ -481,7 +557,7 @@
   });
   window.addEventListener('popstate', () => {
     const current = new URLSearchParams(window.location.search);
-    if ($('#photo-dialog').open) $('#photo-dialog').close();
+    dismissLayers();
     setScene(current.get('scene') === 'settings' ? 'settings' : 'gallery', current.get('collection') === 'favorites' ? 'favorites' : 'all', false);
   });
   if (embedded) {
@@ -511,7 +587,7 @@
     window.addEventListener('studio:route', (event) => {
       const next = event.detail?.id;
       if ((next !== 'gallery' && next !== 'settings') || next === scene) return;
-      if ($('#photo-dialog').open) $('#photo-dialog').close();
+      dismissLayers();
       setScene(next, collection, false, false);
     });
   }

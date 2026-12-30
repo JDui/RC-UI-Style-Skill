@@ -90,6 +90,12 @@
     const flat = !blur || low || contrast.matches || opaque.matches || body.dataset.transparency === 'reduced';
     while (stack.length && !stack.at(-1).matches(':modal')) stack.pop();
     const modal = stack.at(-1);
+    for (const layer of document.querySelectorAll('dialog[data-rc-obscured]')) {
+      if (!modal || layer === modal || !layer.matches(':modal')) delete layer.dataset.rcObscured;
+    }
+    for (const layer of stack) {
+      if (layer !== modal && layer.matches(':modal')) layer.dataset.rcObscured = flat ? 'flat' : 'blur';
+    }
     const panel = flyout?.closest('details[open]') && getComputedStyle(flyout).position === 'absolute' ? flyout : null;
     const next = hidden ? null : (modal || panel);
     if (target !== next) {

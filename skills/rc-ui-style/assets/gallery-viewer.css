@@ -43,3 +43,20 @@
   #photo-dialog .detail-navigation {left:8px;bottom:8px;translate:0;padding:2px;gap:0}
   #photo-dialog #detail-position {min-width:44px;font-size:13px}
 }
+
+#album {margin:auto;padding:0;width:min(960px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 32px);background:var(--rc-solid);color:var(--rc-text);border:1px solid var(--rc-line);border-radius:18px;overflow:hidden}
+#album[open] {display:grid;grid-template-rows:auto minmax(0,1fr)}
+#album header {padding:8px 14px 8px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--rc-line)}
+#album h2 {margin:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#album-grid {display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:10px;padding:12px;overflow:auto;overscroll-behavior:contain}
+#album-grid button {border:0;background:var(--soft-surface);padding:0;overflow:hidden;border-radius:10px;cursor:zoom-in}
+#album-grid img {width:100%;display:block;aspect-ratio:3/2;object-fit:cover}
+#album-grid button:focus-visible {outline:2px solid var(--rc-accent);outline-offset:2px}
+#photo-dialog::backdrop {background:transparent}
+#photo-dialog .detail-media {touch-action:pan-x pinch-zoom}
+#photo-dialog .detail-media.native {touch-action:auto}
+@media(max-width:600px){
+  #album {width:calc(100% - 16px);max-height:calc(100dvh - 16px)}
+  #album-grid {grid-template-columns:1fr;padding:8px;gap:8px}
+  #album-close {min-width:44px;min-height:44px}
+}
