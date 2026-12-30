@@ -256,11 +256,12 @@ def film(browser,base):
     begin()
     p.locator("#tab-gallery").click()
     p.wait_for_timeout(950)
+    assert held, "Slow frame was not intercepted"
     for r in held:r.continue_()
     p.unroute("**/reference.html*")
     p.wait_for_timeout(600)
     finish("delay")
-    burst(p,"interrupt",["#tab-chat","#tab-tasks","#tab-effects","#tab-gallery",400])
+    burst(p,"interrupt",["#tab-chat","#tab-tasks","#tab-effects","#tab-overview",400])
     routes=p.evaluate("RCStudioRoutes.scenes.map(s=>[s.id,s.file])")
     for name,file in routes[1:]:
         begin()
@@ -271,7 +272,7 @@ def film(browser,base):
         sc.wait_for_function("id=>document.documentElement.dataset.studioRoute===id",arg=name)
         finish("page-"+name)
         cases={
-          "gallery":[".photo-open",120,"#album-grid button",100,"#next-photo","#next-photo","#previous-photo","#detail-zoom","#detail-zoom","Esc",300,"Esc",350,".rc-trash",".rc-trash",500,".rc-delete-back button"],
+          "gallery":[".photo-open",120,"#album-grid button",100,"#next-photo","#next-photo","#previous-photo","#detail-zoom","#detail-zoom","#close-detail",430,"#album-close",430,".rc-trash",".rc-trash",500,".rc-delete-back button"],
           "chat":["#show-unread-conversations","#show-all-conversations","#chat-info-toggle","Esc"],
           "assets":["#asset-sort=name","#asset-sort=size","[data-asset-open]",100,"Esc",240,"[data-asset-open]","Esc"],
           "viewport3d":["#view-top","#view-front","#view-right","#reset-view","#object-torus","#focus-selected",240,"#reset-view"],
@@ -292,8 +293,38 @@ def film(browser,base):
             sc.locator("[data-rc-next]").first.scroll_into_view_if_needed()
             p.wait_for_timeout(400)
             burst(sc,"carousel",["[data-rc-next]",420,"[data-rc-prev]",120,"[data-rc-next]","[data-rc-next]","[data-rc-prev]"])
+            expect(sc.locator(".rc-slide-out")).to_have_count(0)
+            expect(sc.locator("[data-rc-slide][aria-current=true]")).to_have_count(1)
+            sc.locator(".samples").scroll_into_view_if_needed()
             burst(sc,"material",["#surface=flat","#surface=outline","#surface=solid","#surface=glass","#accent=blue","#accent=copper"])
+            burst(sc,"flat",["#surface=flat",".samples button:nth-child(2)",".samples button:nth-child(3)",300,"#surface=glass"])
+            sc.locator("[data-rc-option]").first.scroll_into_view_if_needed()
+            burst(sc,"filter",["[data-rc-option]:nth-of-type(2)","[data-rc-option]:nth-of-type(3)","[data-rc-option]:nth-of-type(1)"])
+            sc.locator("#feedback").scroll_into_view_if_needed()
+            burst(sc,"feedback",["#feedback","#feedback","#feedback","#inspect-card"])
+        if name=="gallery":
+            expect(sc.locator("dialog[open]")).to_have_count(0)
+            begin()
+            card=sc.locator(".photo-open").first
+            card.hover()
+            p.wait_for_timeout(240)
+            p.mouse.move(1,1)
+            p.wait_for_timeout(75)
+            card.hover()
+            p.mouse.move(2,2)
+            finish("cover")
+        if name=="components":
+            burst(sc,"rails",[".free input=160",".bound input=130",".signed input=-80",".signed button",".free button"])
+        if name=="typography":
+            expect(sc.locator(".alignment-grid article")).to_have_count(32)
+            burst(sc,"guides",[".alignment-atlas input",".alignment-atlas input",".alignment-atlas input"])
+            for i in range(0,32,4):
+                loc=sc.locator(".alignment-grid article")
+                for j in range(i,i+4):
+                    frame=loc.nth(j).screenshot(type="jpeg",quality=78)
+                    print("RULEIMG",j,base64.b64encode(frame).decode(),flush=True)
     print("FILM_ERRORS",errors,flush=True)
+    assert not errors,errors
     p.close()
 
 
@@ -332,6 +363,7 @@ def visual_review(browser, base):
                 shot("axisY")
                 click(scene,"#reset-view")
             if name=="typography":
+                scene.locator(".handbook summary").first.scroll_into_view_if_needed()
                 click(scene,".handbook summary")
                 click(scene,".handbook details summary")
                 shot("rules")

@@ -325,6 +325,7 @@
     if (!dialog.open || dialog.dataset.closing) return;
     dialog.dataset.closing='true';
     const full = dialog === viewer;
+    pendingPhoto=null;
     cancelSlide();
     version++;
     await motion.exit({key:full?'viewer':'detail',element:dialog,origin:full?viewerOrigin:folderOrigin});
@@ -336,6 +337,7 @@
     (target || (full ? $('#album-close') : $('#gallery-title'))).focus({preventScroll:true});
   }
   function dismissLayers(){
+    pendingPhoto=null;
     cancelSlide();
     version++;
     for (const [dialog,key] of [[viewer,'viewer'],[album,'detail']]) {
@@ -387,7 +389,12 @@
 
   const zoom = $('#detail-zoom');
   const stage = $('.detail-media');
-  function setZoom(native) {
+  let magnify;
+  function setZoom(native,animate=false) {
+    const img=$('#detail-image');
+    const before=img.getBoundingClientRect();
+    const oldScale=stage.classList.contains('native')?1:Math.min(before.width/img.naturalWidth,before.height/img.naturalHeight);
+    magnify?.cancel();
     stage.classList.toggle('native',native);
     zoom.setAttribute('aria-pressed',String(native));
     zoom.textContent = native ? '适应' : '1:1';
@@ -395,8 +402,14 @@
     zoom.setAttribute('aria-label',zoom.title);
     stage.scrollLeft = native ? (stage.scrollWidth - stage.clientWidth)/2 : 0;
     stage.scrollTop = native ? (stage.scrollHeight - stage.clientHeight)/2 : 0;
+    if(animate && img.naturalWidth && !systemMotion.matches && app.dataset.motion!=='reduced' &&
+        document.documentElement.dataset.studioMotion!=='off'){
+      const scale=native?1:Math.min(img.clientWidth/img.naturalWidth,img.clientHeight/img.naturalHeight);
+      magnify=img.animate([{transform:'scale('+oldScale/scale+')'},{transform:'none'}],
+        {duration:190,easing:'cubic-bezier(.2,.78,.2,1)'});
+    }
   }
-  zoom.onclick = $('#detail-image').onclick = () => setZoom(!stage.classList.contains('native'));
+  zoom.onclick = $('#detail-image').onclick = () => setZoom(!stage.classList.contains('native'),true);
   $('#download-photo').title = '下载照片';
   $('#photo-dialog').addEventListener('keydown', event => {
     if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) {
@@ -436,7 +449,7 @@
 
   }
 
-  let slide;
+  let slide, pendingPhoto;
   function cancelSlide() {
     if (!slide) return;
     slide.animations.forEach(a=>a.cancel());
@@ -445,11 +458,13 @@
     stage.style.overflow='';
   }
   function stepDetail(delta,swipe=false) {
-    const index = detailPhotoIds.indexOf(activePhotoId);
+    const index = detailPhotoIds.indexOf(pendingPhoto || activePhotoId);
     const id = detailPhotoIds[index + delta];
     if (!id || viewer.dataset.closing) return;
+    pendingPhoto=id;
     cancelSlide();
     const token=++version;
+    if(id===activePhotoId){pendingPhoto=null;return;}
     const img=new Image();
     img.src=photos.find(p=>p.id===id).src;
     const swap=async()=>{
@@ -471,6 +486,17 @@
         if(token!==version || !viewer.open)return;
         cancelSlide();
       }
+      if(moving && !swipe && !stage.classList.contains('native')){
+        const previous=$('#detail-image').cloneNode(false);
+        previous.removeAttribute('id');
+        previous.className='swipe-frame outgoing-frame';
+        previous.alt='';
+        stage.insertBefore(previous,stage.querySelector('.outgoing-frame'));
+        const fade=previous.animate([{opacity:1},{opacity:0}],
+          {duration:180,easing:'cubic-bezier(.2,.78,.2,1)',fill:'forwards'});
+        fade.finished.then(()=>previous.remove(),()=>previous.remove());
+      }
+      pendingPhoto=null;
       activePhotoId=id;
       showDetail();
       viewerOrigin=motion.capture(sourceThumb(),sourceThumb);
@@ -480,7 +506,12 @@
           {duration:180,easing:'cubic-bezier(.16,1,.3,1)'});
       }
     };
-    img.decode().then(swap,swap);
+    img.decode().then(swap,()=>{
+      if(token!==version || !viewer.open)return;
+      pendingPhoto=null;
+      if(img.naturalWidth)swap();
+      else announce('照片未能加载，已保留当前照片');
+    });
   }
 
   function setSettingsStatus(message, isError = false) {

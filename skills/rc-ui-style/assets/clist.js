@@ -34,8 +34,17 @@ columns.forEach(([name,accept],i)=>{
 tree.style.cssText='width:1400px;height:'+height+'px';
 tree.innerHTML='<svg aria-hidden="true" width="1400" height="'+height+'" fill="none" stroke="var(--wire)" stroke-width="1.6">'+lines+'</svg>'+nodes;
 let x=0,y=0,z=1,fitZoom=1,auto=true,drag=null,moved=false;
-function paint(){
+let travel;
+function paint(smooth=false){
+  const start=travel || smooth ? getComputedStyle(tree).transform : 'none';
+  travel?.cancel();travel=null;
   tree.style.transform='translate('+x+'px,'+y+'px) scale('+z+')';
+  if(smooth && start!=='none' && !matchMedia('(prefers-reduced-motion:reduce)').matches &&
+      document.documentElement.dataset.studioMotion!=='off'){
+    travel=tree.animate([{transform:start},{transform:tree.style.transform}],
+      {duration:180,easing:'cubic-bezier(.2,.78,.2,1)'});
+    travel.onfinish=()=>{travel=null};
+  }
   $('scale').value=Math.round(z*100)+'%';
 }
 function fit(readable=false){
@@ -48,12 +57,12 @@ function fit(readable=false){
   }else{
     x=(board.clientWidth-1400*z)/2;y=(board.clientHeight-height*z)/2;
   }
-  paint();
+  paint(readable!==true);
 }
 function zoom(f,cx=board.clientWidth/2,cy=board.clientHeight/2){
   auto=false;
   const next=Math.max(Math.min(.12,fitZoom),Math.min(2.4,z*f));
-  x=cx-(cx-x)*next/z; y=cy-(cy-y)*next/z;z=next;paint();
+  x=cx-(cx-x)*next/z; y=cy-(cy-y)*next/z;z=next;paint(true);
 }
 $('fit').onclick=fit;
 $('out').onclick=()=>zoom(.8);
@@ -66,6 +75,10 @@ board.onwheel=e=>{
 board.oncontextmenu=e=>e.preventDefault();
 board.onpointerdown=e=>{
   if(!e.isPrimary)return;
+  if(travel){
+    const matrix=new DOMMatrix(getComputedStyle(tree).transform);
+    x=matrix.e;y=matrix.f;z=matrix.a;paint();
+  }
   moved=false;drag={id:e.pointerId,x,y,sx:e.clientX,sy:e.clientY};
   if(e.button!==0)e.preventDefault();
 };

@@ -332,10 +332,52 @@
           if (status) {
             status.setAttribute('aria-live', running() ? 'off' : 'polite');
             const reason = requested && !running() ? ' · 已临时暂停' : '';
-            status.textContent = `${index + 1} / ${slides.length}${reason}`;
+            status.textContent = `${displayed + 1} / ${slides.length}${reason}`;
           }
         };
-        const render = () => {
+        let displayed = index, serial = 0;
+        const overlays = new Set();
+        const clearOverlays = () => {
+          for (const layer of overlays) layer.remove();
+          overlays.clear();
+        };
+        cleanups.push(() => { ++serial; clearOverlays(); });
+        const render = (initial = false) => {
+          const token = ++serial;
+          const incoming = slides[index];
+          const photo = incoming.querySelector('img');
+          if (!initial && index !== displayed && photo && photo.decode) {
+            photo.loading = 'eager';
+            photo.decode().then(() => {
+              if (token === serial && !dead && generation === mountedGeneration) commit();
+            }, () => {
+              if (token !== serial || dead) return;
+              index = displayed;
+              renderControls();
+              if (status) status.textContent += ' · 图片加载失败';
+            });
+          } else commit();
+
+          function commit() {
+            const current = slides[displayed];
+            const source = current.querySelector('img');
+            if (!initial && index !== displayed && source?.naturalWidth && photo &&
+                motion() && source.animate && current.parentElement.classList.contains('rc-carousel-content')) {
+              // Keep older fades above the latest one so reversals start at the composited frame.
+              const layer = source.cloneNode(false);
+              layer.removeAttribute('id');
+              layer.alt = '';
+              layer.loading = 'eager';
+              layer.className = 'rc-slide-out';
+              layer.setAttribute('aria-hidden','true');
+              current.parentElement.insertBefore(layer,current.parentElement.querySelector('.rc-slide-out'));
+              overlays.add(layer);
+              const fade = layer.animate([{opacity:1},{opacity:0}],
+                {duration:270,easing:'cubic-bezier(.2,.78,.2,1)',fill:'forwards'});
+              const done = () => {layer.remove();overlays.delete(layer)};
+              fade.finished.then(done,done);
+            }
+            displayed = index;
           slides.forEach((slide, candidate) => {
             slide.hidden = candidate !== index;
             if (candidate === index) slide.setAttribute('aria-current', 'true');
@@ -343,6 +385,7 @@
           });
           activeSlides.set(carousel, index);
           renderControls();
+          }
         };
         const schedule = () => {
           cancelTimer(timer);
@@ -389,9 +432,10 @@
         }
         preferenceHooks.push(() => {
           if (!canPlay()) requested = false;
+          if (!motion()) clearOverlays();
           schedule();
         });
-        render();
+        render(true);
       }
 
       const measurements = [];

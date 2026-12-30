@@ -300,11 +300,26 @@
     updateStatus();
   });
   function applyFilter(value) {
-    document.getElementById('tiles').dataset.filter = value;
+    const grid = document.getElementById('tiles');
+    const animate = grid.dataset.filter && grid.dataset.filter !== value &&
+      document.documentElement.dataset.studioMotion !== 'off' && root.dataset.motion !== 'reduced' &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const boxes = animate ? tiles.map(tile=>tile.getBoundingClientRect()) : [];
+    grid.dataset.filter = value;
     let count = 0;
     for (const tile of tiles) {
       tile.hidden = value !== 'all' && tile.dataset.kind !== value;
       if (!tile.hidden) count++;
+    }
+    if (animate) {
+      const targets = tiles.map(tile=>tile.getBoundingClientRect());
+      tiles.forEach((tile,i)=>{
+        const from=boxes[i], to=targets[i];
+        tile.getAnimations().filter(a=>a.id==='tile-move').forEach(a=>a.cancel());
+        if(!to.width)return;
+        const start=from.width ? {translate:(from.x-to.x)+'px '+(from.y-to.y)+'px'} : {opacity:.25};
+        tile.animate([start,{translate:'0px 0px',opacity:1}],{duration:200,id:'tile-move',easing:'cubic-bezier(.2,.78,.2,1)'});
+      });
     }
     document.getElementById('filter-status').textContent = `显示 ${count} 组效果`;
   }

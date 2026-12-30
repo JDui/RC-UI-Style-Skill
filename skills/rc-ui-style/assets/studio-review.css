@@ -47,3 +47,16 @@
  .handbook td:first-child{font-weight:650}
  .handbook td[data-column]:not(:first-child):before{content:attr(data-column) " · ";font-weight:600}
 }
+
+.alignment-atlas{margin:16px 0;--signal:var(--rc-accent,#b14d30);--tint:color-mix(in srgb,currentColor 8%,transparent);--line:color-mix(in srgb,currentColor 32%,transparent);--mark:color-mix(in srgb,var(--signal) 22%,transparent);--paper:var(--rc-solid,#fff);--sky:#7db4c45c;--hill:#45887973}
+.alignment-atlas header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.alignment-atlas label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.alignment-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.alignment-grid article{min-width:0;padding:14px;border:1px solid var(--tint);border-radius:12px;background:color-mix(in srgb,var(--paper) 76%,transparent)}
+.alignment-grid h3{font-size:15px;margin:0}
+.alignment-grid svg{display:block;width:100%;height:auto;margin:10px auto;background:var(--tint);border-radius:7px;font-variant-numeric:tabular-nums}
+.alignment-grid .guides{fill:none;stroke:var(--signal);stroke-width:1;stroke-dasharray:4 3}
+.alignment-atlas:has(input:not(:checked)) .guides{opacity:0}
+.alignment-grid p,.alignment-grid small{display:block;line-height:1.6;margin:6px 0 0;font-size:14px}
+.alignment-grid small{font-size:13px;opacity:.78}
+@media(prefers-reduced-motion:no-preference){html:not([data-studio-motion=off]) .guides{transition:opacity .16s ease}}

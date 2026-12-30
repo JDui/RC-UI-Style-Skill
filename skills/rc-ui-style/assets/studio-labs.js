@@ -236,6 +236,20 @@
       command(compare,raw ? '返回材质' : '原图对照','M3 4h14v12H3zM10 2v16M12 6v8m2-8v8');
       pane.dataset.raw = String(raw);
       pane.inert = raw;
+      const previousMode=pane.dataset.material;
+      if(previousMode && previousMode!==mode && allowsMotion() && !raw && !highContrast.matches){
+        const layer=document.createElement('canvas');
+        const visibleSample=!flat.hidden?flat:canvas;
+        layer.width=visibleSample.width;layer.height=visibleSample.height;
+        layer.style.pointerEvents='none';
+        layer.setAttribute('aria-hidden','true');
+        if(!visibleSample.hidden && visibleSample.width>1)layer.getContext('2d').drawImage(visibleSample,0,0);
+        else layer.style.backgroundColor=getComputedStyle(pane).backgroundColor;
+        layer.className='material-exit';
+        pane.insertBefore(layer,pane.querySelector('.material-exit'));
+        const fade=layer.animate([{opacity:1},{opacity:0}],{duration:180,fill:'forwards'});
+        fade.finished.then(()=>layer.remove(),()=>layer.remove());
+      }
       pane.dataset.material = mode;
       flat.hidden = mode !== 'flat';
       if (flat.hidden) { mip = null; cacheKey = null; }
@@ -365,7 +379,8 @@
         if (version !== request || image.src === next.src) return;
         for (const item of backgrounds) item.setAttribute('aria-pressed', String(item === button));
         const outgoing = image;
-        const old = allowsMotion() && !raw && !canvas.hidden ? window.RCPhotoGlass.snapshot(canvas) : null;
+        const sampled = !flat.hidden ? flat : canvas;
+        const old = allowsMotion() && !raw && !sampled.hidden ? window.RCPhotoGlass?.snapshot(sampled) : null;
         outgoing.after(next);
         image = next;
         if (!glass) pane.style.setProperty('--glass-photo','url(' + JSON.stringify(image.src) + ')');
@@ -373,7 +388,7 @@
         if (allowsMotion()) {
           const timing = {duration:270,easing:'cubic-bezier(.2,.78,.2,1)'};
           const fade = next.animate([{opacity:0},{opacity:1}],timing);
-          if (old) canvas.animate([{opacity:0},{opacity:1}],timing);
+          if (old) sampled.animate([{opacity:0},{opacity:1}],timing);
           const finish = () => { outgoing.remove(); old?.remove(); };
           fade.finished.then(finish,finish);
         } else outgoing.remove();

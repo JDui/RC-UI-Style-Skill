@@ -427,7 +427,7 @@
     let exit, timeout, raf, cancelled = false;
     const state = transition = {finish, ready};
     const intro = curtain.animate([{opacity:from}, {opacity:1}],
-      {duration:from === 1 ? 0 : 18, easing:'ease-out', fill:'both'});
+      {duration:Math.round(135*(1-from)), easing:'cubic-bezier(.3,0,.45,1)', fill:'both'});
     function finish() {
       if (cancelled) return;
       cancelled = true;

@@ -386,3 +386,9 @@
   70% {opacity:.86}
   to {--rc-dot-front:calc(var(--rc-ripple-size) / 2 + 80px);opacity:0}
 }
+
+.rc-effects .rc-carousel-content {position:relative;isolation:isolate}
+.rc-effects .rc-carousel-content > img.rc-slide-out {
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+  object-fit:cover;border-radius:7px;z-index:1
+}
