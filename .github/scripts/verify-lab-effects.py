@@ -474,6 +474,7 @@ def verify_photo_motion(browser, base):
         expect(page.locator("#scene-wave .rc-sweep-band")).to_be_visible(timeout=1200)
         expect(page.locator(".scene-curtain")).to_be_hidden()
         gallery = page.frame_locator('iframe[data-file="reference.html"]')
+        expect(gallery.locator("#gallery-scene")).not_to_contain_text("null")
         card = gallery.locator(".photo-card").first
         trash = card.locator(".rc-trash")
         trash.click()

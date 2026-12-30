@@ -32,7 +32,6 @@
   if (gallery) {
     const bar = gallery.querySelector('.page-heading');
     const tools = bar.querySelector('.studio-photo-tools');
-    bar.after($('#favorite-scope'));
     const title = bar.firstElementChild;
     title.className = 'gallery-meta';
     title.dataset.rcReserve = '1';
