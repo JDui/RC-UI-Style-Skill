@@ -270,3 +270,8 @@
 @media (pointer:coarse),(max-width:760px) {#detail-download {min-width:44px;min-height:44px}}
 
 #wb-item-dialog .wb-dialog-footer:not(:has(> :not([hidden]))) {display:none}
+
+#wb-item-dialog{inset:0;margin:auto;height:fit-content;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+#wb-item-dialog .wb-dialog-body{flex:0 1 auto;padding:14px 16px}
+#wb-item-dialog :is(.wb-dialog-heading,.wb-dialog-footer){padding:9px 16px}
+#wb-item-dialog #detail-download{flex:none;width:44px;margin-left:auto}

@@ -110,3 +110,12 @@ input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;min-heigh
   .diagram #presets{max-height:500px}
 }
 @media(max-width:480px){.composer header small{display:none}.composer header button{font-size:12px;padding-inline:7px}}
+
+body.clist dialog{inset:0;margin:auto;height:fit-content;max-height:calc(100dvh - 24px);border-radius:16px;padding:16px}
+body.composer dialog{padding:16px}
+body.composer dialog input{width:100%;box-sizing:border-box}
+body.composer dialog .save{justify-content:flex-end;margin-top:12px}
+@media(max-height:450px) and (min-width:650px){
+ .analytics #charts .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .analytics header,.analytics nav{padding-block:4px}
+}

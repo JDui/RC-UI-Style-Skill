@@ -76,15 +76,16 @@
     return { eye, forward, right, up };
   }
 
+  function framing(aspect){return clamp(.89/aspect,.59,2.6)}
   function viewProjection(aspect) {
     const basis = cameraBasis(), { eye, forward: f, right: r, up: u } = basis;
     const view = [r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -dot(r, eye), -dot(u, eye), dot(f, eye), 1];
     let projectionMatrix;
     if (projection === 'orthographic') {
-      const height = camera.distance * Math.tan(25 * radians), width = height * aspect;
+      const height = camera.distance * Math.tan(25 * radians)*framing(aspect), width = height * aspect;
       projectionMatrix = [1 / width, 0, 0, 0, 0, 1 / height, 0, 0, 0, 0, -2 / 99.9, 0, 0, 0, -100.1 / 99.9, 1];
     } else {
-      const fov = 1 / Math.tan(25 * radians);
+      const fov = 1 / (Math.tan(25 * radians)*framing(aspect));
       projectionMatrix = [fov / aspect, 0, 0, 0, 0, fov, 0, 0, 0, 0, -100.1 / 99.9, -1, 0, 0, -20 / 99.9, 0];
     }
     return { matrix: matrixMultiply(projectionMatrix, view), ...basis };
@@ -281,7 +282,20 @@
     app.dataset.selected = selected;
   }
 
+  function updateAxes() {
+    const {right,up,forward}=cameraBasis();
+    for(const item of axes) {
+      const {button,line,index,sign}=item;
+      const x=50+right[index]*sign*36, y=50-up[index]*sign*36;
+      button.style.left=x+'%';button.style.top=y+'%';
+      button.style.zIndex=Math.round(11-forward[index]*sign*10);
+      line.setAttribute('x2',x);line.setAttribute('y2',y);
+      button.setAttribute('aria-pressed',String(-forward[index]*sign>.99999));
+    }
+  }
+  let axes=[];
   function render() {
+    updateAxes();
     framePending = false;
     exposeState();
     if (!panelActive || rendererLost) return;
@@ -451,7 +465,7 @@
 
   function pick(clientX, clientY) {
     const rect = canvas.getBoundingClientRect(), nx = ((clientX - rect.left) / rect.width) * 2 - 1, ny = 1 - ((clientY - rect.top) / rect.height) * 2;
-    const { eye, forward, right, up } = cameraBasis(), aspect = rect.width / rect.height, slope = Math.tan(25 * radians);
+    const { eye, forward, right, up } = cameraBasis(), aspect = rect.width / rect.height, slope = Math.tan(25 * radians)*framing(aspect);
     const origin = projection === 'orthographic' ? add(eye, add(mul(right, nx * camera.distance * slope * aspect), mul(up, ny * camera.distance * slope))) : eye;
     const direction = projection === 'orthographic' ? forward : normalize(add(forward, add(mul(right, nx * slope * aspect), mul(up, ny * slope))));
     let nearest = Infinity, result = null;
@@ -479,7 +493,7 @@
     stopCameraMove();
     canvas.focus({ preventScroll: true });
     if (!pointers.size) gestureMoved = false;
-    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY, pan: event.shiftKey || event.button !== 0 });
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY, pan: event.shiftKey || event.button === 2 });
     canvas.setPointerCapture(event.pointerId); lastPair = pairInfo();
     if (pointers.size > 1) gestureMoved = true;
   });
@@ -495,7 +509,7 @@
       lastPair = pair;
     } else if (gestureMoved) {
       if (dragMode === 'pan' || point.pan || event.shiftKey) pan(dx, dy);
-      else { camera.yaw -= dx * 0.007; camera.pitch = clamp(camera.pitch + dy * 0.007, 0.08, 1.52); }
+      else { camera.yaw -= dx * 0.007; camera.pitch = clamp(camera.pitch + dy * 0.007, -1.57078, 1.57078); }
     }
     requestRender();
   });
@@ -516,7 +530,7 @@
       event.preventDefault();
       const dx = event.key === 'ArrowLeft' ? -12 : event.key === 'ArrowRight' ? 12 : 0;
       const dy = event.key === 'ArrowUp' ? -12 : event.key === 'ArrowDown' ? 12 : 0;
-      if (event.shiftKey) pan(dx, dy); else { camera.yaw -= dx * 0.007; camera.pitch = clamp(camera.pitch + dy * 0.007, 0.08, 1.52); }
+      if (event.shiftKey) pan(dx, dy); else { camera.yaw -= dx * 0.007; camera.pitch = clamp(camera.pitch + dy * 0.007, -1.57078, 1.57078); }
       requestRender();
     } else if (['+', '=', '-'].includes(event.key)) { event.preventDefault(); zoom(event.key === '-' ? 1.12 : 1 / 1.12); }
     else if (event.key.toLowerCase() === 'f') { event.preventDefault(); focusSelected(); }
@@ -544,9 +558,48 @@
   $('#focus-selected').addEventListener('click', focusSelected);
   $('#zoom-in').addEventListener('click', () => zoom(1 / 1.15));
   $('#zoom-out').addEventListener('click', () => zoom(1.15));
-  $('#view-front').addEventListener('click', () => moveCamera({ yaw: 0, pitch: 0.08 }));
-  $('#view-top').addEventListener('click', () => moveCamera({ pitch: 1.52 }));
-  $('#view-right').addEventListener('click', () => moveCamera({ yaw: Math.PI / 2, pitch: 0.08 }));
+  const nav=$('#axis-nav');
+  for(const [index,axis] of ['X','Y','Z'].entries())for(const sign of [1,-1]){
+    const button=document.createElement('button');
+    const color=['#ff6579','#87d85a','#619eff'][index];
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',50);line.setAttribute('y1',50);
+    line.setAttribute('stroke',color);line.setAttribute('stroke-width',sign>0?2:1);
+    nav.querySelector('svg').append(line);
+    button.type='button';
+    button.textContent=sign>0?axis:'−'+axis;
+    button.style.setProperty('--axis',color);
+    button.className=sign>0?'positive':'negative';
+    const id=[['right','left'],['top','bottom'],['front','back']][index][sign>0?0:1];
+    button.id='view-'+id;
+    button.title=button.textContent+' · '+[['右','左'],['顶','底'],['前','后']][index][sign>0?0:1]+'视图';
+    button.setAttribute('aria-label',button.title);
+    button.onclick=e=>{
+      if(e.detail && rotated)return;
+      const dir=button.getAttribute('aria-pressed')==='true'?-sign:sign;
+      moveCamera({yaw:index===0?dir*Math.PI/2:index===2&&dir<0?Math.PI:0,
+        pitch:index===1?dir*(Math.PI/2-.00001):0});
+    };
+    axes.push({index,sign,button,line});nav.append(button);
+  }
+  let orbit,rotated=false;
+  nav.onpointerdown=e=>{
+    if(e.button!==0)return;
+    stopCameraMove();rotated=false;
+    e.target.setPointerCapture(e.pointerId);
+    orbit={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:camera.yaw,pitch:camera.pitch};
+  };
+  nav.onpointermove=e=>{
+    if(orbit?.id!==e.pointerId)return;
+    const dx=e.clientX-orbit.x,dy=e.clientY-orbit.y;
+    if(!rotated&&Math.hypot(dx,dy)<3)return;
+    rotated=true;
+    camera.yaw=orbit.yaw-dx*.016;
+    camera.pitch=clamp(orbit.pitch+dy*.016,-1.57078,1.57078);
+    requestRender();
+  };
+  nav.onlostpointercapture=()=>{orbit=null};
+  updateAxes();
   $('#grid-toggle').addEventListener('change', (event) => { showGrid = event.target.checked; requestRender(); });
   $('#axes-toggle').addEventListener('change', (event) => { showAxes = event.target.checked; requestRender(); });
   $('#object-visible').addEventListener('change', (event) => { objects[selected].visible = event.target.checked; syncObjectControls(); requestRender(); });

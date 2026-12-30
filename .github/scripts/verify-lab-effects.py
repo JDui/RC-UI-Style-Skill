@@ -221,6 +221,26 @@ def visual_review(browser, base):
                 scene=el.element_handle().content_frame()
                 scene.wait_for_function("id=>document.documentElement.dataset.studioRoute===id",arg=name)
             shot(name)
+            if name=="viewport3d":
+                expect(scene.locator("#axis-nav button")).to_have_count(6)
+                click(scene,"#view-right")
+                expect(scene.locator("#view-right")).to_have_attribute("aria-pressed","true")
+                shot("axisX")
+                click(scene,"#view-top")
+                expect(scene.locator("#view-top")).to_have_attribute("aria-pressed","true")
+                shot("axisY")
+                click(scene,"#reset-view")
+            if name=="typography":
+                click(scene,".handbook summary")
+                click(scene,".handbook details summary")
+                shot("rules")
+            if name=="components":
+                for kind,n,target in [("free",170,170),("bound",170,100),("signed",-42,-42)]:
+                    field=scene.locator(".rail-row."+kind+" input").first
+                    field.fill(str(n))
+                    field.press("Tab")
+                    expect(field).to_have_value(str(target))
+                shot("rails")
             if name=="analytics":
                 for i in range(1,scene.locator("nav button").count()):
                     scene.locator("nav button").nth(i).evaluate("e=>e.click()")
@@ -581,6 +601,16 @@ def verify_cover(browser, base):
 
 
 if __name__ == "__main__":
+    # Install CJK glyphs in the temporary runner's user font directory.
+    import subprocess, tempfile, shutil
+    with tempfile.TemporaryDirectory() as tmp:
+        if subprocess.run(["apt-get","download","fonts-noto-cjk"],cwd=tmp).returncode==0:
+            subprocess.run(["dpkg-deb","-x",str(next(Path(tmp).glob("*.deb"))),tmp],check=True)
+            fonts=Path.home()/".local/share/fonts"
+            fonts.mkdir(parents=True,exist_ok=True)
+            for font in Path(tmp).rglob("*.ttc"):
+                shutil.copy(font,fonts)
+            subprocess.run(["fc-cache","-f"],check=True)
     with sync_playwright() as playwright:
         with playwright.chromium.launch(channel="chrome") as browser:
             visual_review(browser, sys.argv[1])

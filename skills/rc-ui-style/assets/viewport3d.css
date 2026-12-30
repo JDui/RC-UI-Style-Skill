@@ -235,3 +235,32 @@
 }
 
 .studio-app .studio-software-surface { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+#axis-nav{position:relative;width:102px;height:102px;border-radius:50%;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;background:#15212e66}
+#axis-nav:hover{background:#8597aa29}
+#axis-nav svg{width:100%;height:100%;pointer-events:none}
+#axis-nav button{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border:1px solid var(--axis);border-radius:50%;width:23px;height:23px;padding:0;font:bold 11px system-ui;background:#192431;color:var(--axis);cursor:pointer}
+#axis-nav .positive{color:#111923;background:var(--axis)}
+#axis-nav button:is(:hover,:focus-visible,[aria-pressed=true]){outline:2px solid white;outline-offset:1px}
+.studio-app #viewport-stage .viewport-top-overlay{inset:8px 8px auto 10px}
+.studio-app .studio-layout .studio-panel-heading{padding:7px 12px}
+.studio-app .studio-layout .studio-scene-group{padding:3px 12px}
+.studio-app .studio-layout .studio-object-list{gap:1px;padding:0 6px}
+.studio-app .studio-layout .studio-object{min-height:27px;padding:2px 6px;gap:6px;border-radius:5px}
+.studio-app .studio-layout .studio-object-icon{width:21px;height:21px;background:none}
+.studio-app .studio-layout .studio-object small,.studio-app .studio-layout .studio-scene-settings h3{display:none}
+.studio-app .studio-layout .studio-scene-settings{display:flex;gap:12px;margin:4px 12px;padding:0}
+.studio-app .studio-layout .studio-checkbox{min-height:30px;gap:5px}
+.studio-app .studio-layout .studio-property-group{margin:0 12px;padding:9px 0}
+.studio-app .studio-layout .studio-group-title,.studio-app .studio-layout .studio-transform-group{margin-bottom:6px}
+.studio-app .studio-layout .studio-property-row{min-height:32px;margin-top:3px}
+.studio-app .studio-layout :is(.object-visibility,.studio-selected-heading){margin:0 12px 4px}
+@media(min-width:901px){
+ html body.studio-app .studio-shell .studio-layout{grid-template-columns:minmax(0,1fr) clamp(244px,21vw,310px);grid-template-rows:min(210px,36%) minmax(0,1fr)}
+ .studio-app .studio-layout .scene-panel{grid-area:1/2;border:0;border-left:1px solid var(--studio-border);border-bottom:1px solid var(--studio-border)}
+ .studio-app .studio-layout .properties-panel{grid-area:2/2}
+ .studio-app .studio-layout .studio-viewport-panel{grid-area:1/1/3/2}
+ .studio-app .studio-layout :is(.studio-scene-footer,.studio-viewport-footer){display:none}
+}
+@media(max-height:450px){#axis-nav{width:82px;height:82px}#axis-nav button{width:19px;height:19px;font-size:10px}}
+@media(pointer:coarse){.studio-app .studio-layout :is(.studio-checkbox,.studio-object){min-height:44px}}

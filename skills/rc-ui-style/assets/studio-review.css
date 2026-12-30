@@ -1,0 +1,31 @@
+.handbook{min-width:0;padding:12px 16px;border:1px solid var(--rc-line,#8885);border-radius:12px;margin-block:12px}
+.handbook summary{cursor:pointer;font-weight:600;line-height:1.65;padding:6px 0}
+.handbook details{border-top:1px solid #8884;padding:4px 0}
+.handbook div{min-width:0;overflow-wrap:anywhere;font-size:14px;line-height:1.75}
+.handbook table{border-collapse:collapse;width:100%;font-size:13px}
+.handbook :is(th,td){vertical-align:top;text-align:start;border:1px solid #8885;padding:6px}
+.handbook pre{white-space:pre-wrap}
+.handbook :is(ol,ul){padding-inline-start:1.45em}
+.handbook h2{font-size:17px;margin:16px 0 6px}
+#sliders{container-type:inline-size}
+.rail-row{display:grid;grid-template-columns:140px minmax(0,1fr) 82px 36px;gap:12px;align-items:center;padding:6px 0;font-size:14px}
+.rail-row small{display:block;opacity:.78;margin-top:3px}
+.rail-row :is(input,button){background:transparent;color:inherit;border:1px solid #8886;border-radius:8px;height:36px;min-width:0;text-align:center;font:inherit;font-variant-numeric:tabular-nums}
+.rail-row button{cursor:pointer;font-size:20px}
+.rail{position:relative;height:44px;touch-action:none;cursor:ew-resize;margin:0 10px;--ink:var(--rc-accent,#ac4426)}
+.rail:before,.rail:after,.rail i{content:'';position:absolute;top:50%;transform:translateY(-50%);background:var(--ink);border-radius:8px}
+.rail:before{width:100%;height:3px;opacity:.45}
+.rail:after{height:4px;left:var(--left);width:var(--span)}
+.rail i{z-index:1;width:16px;height:16px;left:var(--pos);transform:translate(-50%,-50%);box-shadow:0 0 0 2px var(--rc-solid,#fff)}
+.free i{background:var(--rc-solid,#fff);border:4px solid var(--ink);box-sizing:border-box}
+.free .rail:after{width:100%;height:3px}
+.bound .rail:before{height:14px;box-sizing:border-box;background:none;border:2px solid var(--ink);opacity:.8}
+.bound .rail:after{height:12px;opacity:.24}
+.signed .rail{background:linear-gradient(currentColor,currentColor) center/2px 24px no-repeat,repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 10%) left center/100% 9px no-repeat}
+.signed i{width:5px;height:22px}
+@container(max-width:520px){.rail-row{grid-template-columns:1fr 78px 44px;gap:2px 8px}.rail{grid-column:1/-1;grid-row:2}.rail-row :is(input,button){height:44px}}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-studio-motion=off]) .rail:not([data-drag]) :is(i),html:not([data-studio-motion=off]) .rail:not([data-drag]):after{transition:left .16s ease,width .16s ease}
+  html:not([data-studio-motion=off]) .handbook[open]>div,html:not([data-studio-motion=off]) .handbook details[open]>div{animation:rules-in .18s ease-out}
+  @keyframes rules-in{from{opacity:.35;transform:translateY(-3px)}}
+}
