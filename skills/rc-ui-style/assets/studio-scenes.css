@@ -565,3 +565,12 @@ html[data-studio] .workbench-app .wb-progress-count {white-space:nowrap}
 @media (pointer:coarse) {
   html[data-studio] .workbench-app :is(.wb-task-actions .rc-button,.wb-task-actions .wb-icon-button,.wb-file-row > .rc-button) {min-height:44px;min-width:44px}
 }
+
+@media(prefers-reduced-motion:no-preference){
+ html[data-studio-motion="on"] :is(.studio-app,.workbench-app,.asset-app):not([data-motion="reduced"]) :is(.studio-object,.studio-tab,[data-editor-tab],[data-asset-folder]){transition:background-color .16s,color .16s,border-color .16s}
+ html[data-studio-motion="on"] :is(#asset-inspector-preview>*,.am-toast:not([hidden]),.wb-toast:not([hidden])){animation:studio-feedback-in .16s ease-out}
+ @keyframes studio-feedback-in{from{opacity:.45;translate:0 3px}}
+}
+@media(max-width:900px) and (prefers-reduced-motion:no-preference){
+ html[data-studio-motion="on"] .studio-app:not([data-motion="reduced"]) :is(.studio-panel,.studio-viewport-panel){animation:studio-feedback-in .16s ease-out}
+}

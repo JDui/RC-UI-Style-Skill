@@ -613,12 +613,12 @@ if __name__ == "__main__":
             subprocess.run(["fc-cache","-f"],check=True)
     with sync_playwright() as playwright:
         with playwright.chromium.launch(channel="chrome") as browser:
+            alignment(browser, sys.argv[1])
             visual_review(browser, sys.argv[1])
             verify_photo_motion(browser, sys.argv[1])
             verify_examples(browser, sys.argv[1])
             verify_icon_labels(browser, sys.argv[1])
             verify_transitions(browser, sys.argv[1])
             verify_cover(browser, sys.argv[1])
-            alignment(browser, sys.argv[1])
             verify(browser.new_page(viewport={"width": 946, "height": 1536}), sys.argv[1])
     print("Rendered glass, sweep, button and glass ripples, and preference checks passed.")

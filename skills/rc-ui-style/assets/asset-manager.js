@@ -94,11 +94,18 @@
       card.dataset.assetId = asset.id;
       card.innerHTML = `<div class="am-card-preview"><label class="am-card-check"><input type="checkbox" data-asset-select="${asset.id}" aria-label="选择资产：${escapeHtml(asset.name)}"></label><button class="am-asset-open" data-asset-open="${asset.id}" type="button" aria-label="查看资产：${escapeHtml(asset.name)}">${art(asset, 'card')}</button><span class="am-kind-tag">${icon(asset.type === 'model' ? 'cube' : asset.type)}${types[asset.type]}</span></div><div class="am-card-body"><h2 title="${escapeHtml(asset.name)}">${escapeHtml(asset.name)}</h2><p class="am-card-filename" title="${escapeHtml(asset.file)}">${escapeHtml(asset.file)}</p><div class="am-card-meta"><span class="am-status" data-status="${asset.status}">${states[asset.status]}</span><span>v${asset.version} · ${sizeLabel(asset.size)}</span></div></div>`;
       cards.set(asset.id, card);
-      $('#asset-grid').append(card);
+      const grid=$('#asset-grid'), index=ordered.indexOf(asset);
+      if(grid.children[index]!==card)grid.insertBefore(card,grid.children[index]||null);
     });
   }
 
   function syncList() {
+    const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      document.documentElement.dataset.studioMotion !== 'off' && document.body.dataset.motion!=='reduced';
+    const before = new Map();
+    if(animate)for(const card of cards.values()){
+      if(card.isConnected&&!card.hidden)before.set(card,card.getBoundingClientRect());
+    }
     const ordered = [...assets];
     if ($('#asset-sort').value === 'name') ordered.sort((a,b) => a.name.localeCompare(b.name, 'zh-CN'));
     if ($('#asset-sort').value === 'size') ordered.sort((a,b) => b.size - a.size);
@@ -113,6 +120,19 @@
       badge.textContent = states[asset.status];
       $('#asset-grid').append(card);
     });
+    if(animate && before.size) {
+      const moves=[];
+      for(const card of cards.values()){
+        if(card.hidden)continue;
+        const a=before.get(card), b=card.getBoundingClientRect();
+        if(!b.width || (a && a.x===b.x && a.y===b.y))continue;
+        moves.push([card,a?{translate:(a.x-b.x)+'px '+(a.y-b.y)+'px'}:{opacity:.4}]);
+      }
+      for(const [card,start] of moves){
+        card.getAnimations().filter(a=>a.id==='asset-place').forEach(a=>a.cancel());
+        card.animate([start,{translate:'0px 0px',opacity:1}],{id:'asset-place',duration:185,easing:'cubic-bezier(.2,.7,.25,1)'});
+      }
+    }
     const shown = assets.filter(visible);
     $('#asset-result-count').textContent = `${shown.length} 个资产`;
     $('#asset-empty').hidden = shown.length !== 0;

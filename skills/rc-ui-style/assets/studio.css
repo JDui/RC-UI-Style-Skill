@@ -102,7 +102,8 @@ svg.ui-icon {width:1.12em;height:1.12em;display:block;flex:none;stroke:currentCo
 #scene-picker #tab-overview,#scene-picker .group-title {grid-column:1/-1}
 #scene-picker .group-title {padding:12px 0 4px}
 #scene-picker .tab {gap:8px;padding-inline:8px}
-@container scene-nav (width < calc(8.75rem + 90px)) {
+#scene-picker .tab span {white-space:normal;overflow-wrap:anywhere}
+@container scene-nav (width < calc(10.5rem + 96px)) {
   #scene-picker .tab-group {grid-template-columns:minmax(0,1fr)}
 }
 

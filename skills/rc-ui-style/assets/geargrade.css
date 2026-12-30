@@ -119,3 +119,9 @@ body.composer dialog .save{justify-content:flex-end;margin-top:12px}
  .analytics #charts .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
  .analytics header,.analytics nav{padding-block:4px}
 }
+
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-studio-motion=off]) :is(.composer,.analytics) :is(button,.clip,.preset){transition:background-color .16s,color .16s,border-color .16s}
+ html:not([data-studio-motion=off]) :is(.composer .tab:not([hidden]),.analytics #charts>section:not(:has(.rank,.bars)),.analytics #filters button){animation:content-change .18s ease-out}
+ @keyframes content-change{from{opacity:.55;translate:0 3px}}
+}

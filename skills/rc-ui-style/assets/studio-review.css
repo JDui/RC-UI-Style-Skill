@@ -29,3 +29,21 @@
   html:not([data-studio-motion=off]) .handbook[open]>div,html:not([data-studio-motion=off]) .handbook details[open]>div{animation:rules-in .18s ease-out}
   @keyframes rules-in{from{opacity:.35;transform:translateY(-3px)}}
 }
+
+@supports (interpolate-size:allow-keywords){
+ @media(prefers-reduced-motion:no-preference){
+  html:not([data-studio-motion=off]) :is(.handbook,.handbook details)::details-content{
+    interpolate-size:allow-keywords;height:0;overflow:clip;transition:height .2s ease,content-visibility .2s allow-discrete
+  }
+  html:not([data-studio-motion=off]) :is(.handbook,.handbook details)[open]::details-content{height:auto}
+ }
+}
+
+@media(max-width:540px){
+ .handbook :is(table,tbody,tr,td){display:block;width:auto}
+ .handbook thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .handbook tr{margin:8px 0;padding:8px;border:1px solid #8885;border-radius:8px}
+ .handbook td{border:0;padding:2px}
+ .handbook td:first-child{font-weight:650}
+ .handbook td[data-column]:not(:first-child):before{content:attr(data-column) " · ";font-weight:600}
+}

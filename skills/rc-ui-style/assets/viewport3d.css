@@ -264,3 +264,9 @@
 }
 @media(max-height:450px){#axis-nav{width:82px;height:82px}#axis-nav button{width:19px;height:19px;font-size:10px}}
 @media(pointer:coarse){.studio-app .studio-layout :is(.studio-checkbox,.studio-object){min-height:44px}}
+
+@media(max-width:900px) and (max-height:450px){html[data-studio] .studio-app .studio-shell .studio-viewport-footer{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-studio-motion=off]) #axis-nav{transition:background-color .15s}
+ html:not([data-studio-motion=off]) #axis-nav button{transition:color .14s,background-color .14s,outline-color .14s}
+}

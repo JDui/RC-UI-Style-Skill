@@ -38,11 +38,17 @@ function paint(){
   tree.style.transform='translate('+x+'px,'+y+'px) scale('+z+')';
   $('scale').value=Math.round(z*100)+'%';
 }
-function fit(){
+function fit(readable=false){
   if(!board.clientWidth||!board.clientHeight)return;
   auto=true;
   z=fitZoom=Math.max(.04,Math.min(1.3,(board.clientWidth-32)/1400,(board.clientHeight-32)/height));
-  x=(board.clientWidth-1400*z)/2; y=(board.clientHeight-height*z)/2; paint();
+  if(readable===true && z<.65){
+    z=Math.min(1,Math.max(.74,(board.clientWidth-20)/560));
+    x=12;y=10;
+  }else{
+    x=(board.clientWidth-1400*z)/2;y=(board.clientHeight-height*z)/2;
+  }
+  paint();
 }
 function zoom(f,cx=board.clientWidth/2,cy=board.clientHeight/2){
   auto=false;
@@ -99,5 +105,5 @@ tree.onclick=e=>{
 };
 $('close').onclick=()=>drawer.close();
 drawer.onclick=e=>{if(e.target===drawer&&e.clientX<drawer.getBoundingClientRect().left)drawer.close();};
-new ResizeObserver(()=>{if(auto)fit();}).observe(board);
-fit();
+new ResizeObserver(()=>{if(auto)fit(true);}).observe(board);
+fit(true);
