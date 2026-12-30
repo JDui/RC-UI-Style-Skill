@@ -95,13 +95,13 @@ def priority(page):
 def continuity(page):
     frame = scene(page, "gallery")
     search = frame.locator("#photo-search")
-    search.fill("湖畔")
+    search.fill("月色")
     search.evaluate("el => el.setSelectionRange(0, 1)")
     for width, folded in [(360, True), (1440, False)]:
         page.set_viewport_size({"width": width, "height": 800})
         settle(page)
         assert search.evaluate("""e => [e.value, e.selectionStart, e.selectionEnd,
-            document.activeElement === e, !!e.closest('dialog[open]')]""") == ["湖畔", 0, 1, True, folded]
+            document.activeElement === e, !!e.closest('dialog[open]')]""") == ["月色", 0, 1, True, folded]
     frame = scene(page, "chat")
     draft = frame.locator("#message-input")
     draft.fill("保留这份草稿")

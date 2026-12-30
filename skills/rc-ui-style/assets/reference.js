@@ -9,12 +9,12 @@
   const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
   const systemMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const photos = [
-    { id: 'mountain', name: '山间日光.jpg', src: 'reference-media/01-mountain.jpg', alt: '山峰与山间自然风景' },
-    { id: 'coast', name: '海面.jpg', src: 'reference-media/02-coast.jpg', alt: '海面上的蓝色波浪' },
-    { id: 'forest', name: '林间光影.jpg', src: 'reference-media/03-forest.jpg', alt: '森林与树木之间的光线' },
-    { id: 'architecture', name: '建筑线条.jpg', src: 'reference-media/04-architecture.jpg', alt: '建筑的几何线条' },
-    { id: 'desert', name: '沙漠岩柱.jpg', src: 'reference-media/05-desert.jpg', alt: '红色岩柱与荒漠地貌' },
-    { id: 'lake', name: '湖畔.jpg', src: 'reference-media/06-lake.jpg', alt: '湖水与岸边景色' }
+    { id: 'mountain', name: '爱蜜莉雅 · 晴窗.jpg', src: 'reference-media/01-mountain.jpg', alt: '晴窗边回眸微笑的爱蜜莉雅 Cosplayer' },
+    { id: 'coast', name: '爱蜜莉雅 · 海风.jpg', src: 'reference-media/02-coast.jpg', alt: '海风吹拂银发的爱蜜莉雅侧影' },
+    { id: 'forest', name: '爱蜜莉雅 · 林光.jpg', src: 'reference-media/03-forest.jpg', alt: '林间逆光下的爱蜜莉雅近景' },
+    { id: 'architecture', name: '爱蜜莉雅 · 白百合.jpg', src: 'reference-media/04-architecture.jpg', alt: '浅紫背景中低头捧着白百合的爱蜜莉雅' },
+    { id: 'desert', name: '爱蜜莉雅 · 暮金.jpg', src: 'reference-media/05-desert.jpg', alt: '落日余晖中回眸的爱蜜莉雅' },
+    { id: 'lake', name: '爱蜜莉雅 · 月色.jpg', src: 'reference-media/06-lake.jpg', alt: '月色下仰望夜空的爱蜜莉雅' }
   ];
   const favorites = new Set();
   const selected = new Set();
@@ -139,8 +139,8 @@
       const image = document.createElement('img');
       image.src = photo.src;
       image.alt = photo.alt;
-      image.width = 1200;
-      image.height = 800;
+      image.width = 1536;
+      image.height = 1024;
       image.decoding = 'async';
       image.addEventListener('load', () => updatePhotoMetadata(image));
       image.addEventListener('error', () => {

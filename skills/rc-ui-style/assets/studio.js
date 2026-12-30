@@ -193,12 +193,12 @@
   });
 
   const photos = [
-    ['01-mountain','山谷、群峰与针叶林'],
-    ['02-coast','蓝绿色海浪与天际线'],
-    ['03-forest','透过林木的日光'],
-    ['04-architecture','仰视城市建筑的几何线条'],
-    ['05-desert','荒漠中的红色岩柱'],
-    ['06-lake','山峰与小屋在湖中的倒影'],
+    ['01-mountain','晴窗边回眸微笑的爱蜜莉雅 Cosplayer'],
+    ['02-coast','海风吹拂银发的爱蜜莉雅侧影'],
+    ['03-forest','林间逆光下的爱蜜莉雅近景'],
+    ['04-architecture','浅紫背景中低头捧着白百合的爱蜜莉雅'],
+    ['05-desert','落日余晖中回眸的爱蜜莉雅'],
+    ['06-lake','月色下仰望夜空的爱蜜莉雅'],
   ];
   const background = document.getElementById('photo-background');
   const photoGlass = document.getElementById('overview-photo-glass');

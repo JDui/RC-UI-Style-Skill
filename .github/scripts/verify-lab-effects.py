@@ -332,7 +332,7 @@ def film(browser,base):
             p.wait_for_timeout(340)
             p.mouse.move(2,2)
             finish("cover")
-            burst(sc,"gallery-sort",["#photo-sort=name","#photo-sort=default","#photo-search=山","#photo-search=xxx","#clear-search","#selection-toggle","#select-all","#selection-toggle"])
+            burst(sc,"gallery-sort",["#photo-sort=name","#photo-sort=default","#photo-search=晴","#photo-search=xxx","#clear-search","#selection-toggle","#select-all","#selection-toggle"])
             burst(sc,"viewer-reverse",[".photo-open",410,"#album-grid button",300,"#next-photo","#previous-photo",300,"#close-detail",370,"#album-close"])
         if name=="components":
             burst(sc,"rails",[".free input=160",".bound input=130",".signed input=-80",".signed button",".free button"])
@@ -402,6 +402,19 @@ def visual_review(browser, base):
                 shot("axisY")
                 click(scene,"#reset-view")
             if name=="typography":
+                scene.evaluate("document.fonts.ready")
+                assert scene.evaluate("""() => {
+                    const ctx=document.createElement('canvas').getContext('2d');
+                    const labels=[...document.querySelectorAll('.alignment-grid text[data-center]')];
+                    return labels.length>=60 && labels.every(el=>{
+                        const s=getComputedStyle(el);
+                        ctx.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;
+                        const m=ctx.measureText(el.textContent);
+                        const center=+el.getAttribute('y')+(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2;
+                        return Math.abs(center-Number(el.dataset.center))<=0.5;
+                    });
+                }""")
+                shot("atlas")
                 scene.locator(".handbook summary").first.scroll_into_view_if_needed()
                 click(scene,".handbook summary")
                 click(scene,".handbook details summary")
@@ -694,7 +707,7 @@ def verify_cover(browser, base):
         centered(download, glyph)
         btn, icon = download.bounding_box(), glyph.bounding_box()
         assert abs(btn["x"] + btn["width"]/2 - icon["x"] - icon["width"]/2) <= 1
-        assert download.get_attribute("download") == "海面.jpg"
+        assert download.get_attribute("download") == "爱蜜莉雅 · 海风.jpg"
         assert image.bounding_box()["width"] >= page.viewport_size["width"] * .98
         assert image.bounding_box()["height"] >= page.viewport_size["height"] * .98
         page.locator("#detail-zoom").click()
@@ -732,7 +745,7 @@ def verify_cover(browser, base):
     trash.click()
     expect(back).to_be_visible()
     assert not tile.evaluate("e => e.getAnimations().length")
-    page.locator("#photo-search").fill("海面")
+    page.locator("#photo-search").fill("海风")
     expect(back).to_be_visible()
     expect(back.locator("[role=status]")).to_have_text("已删除", timeout=12000)
     expect(back.locator("button")).to_be_disabled()
