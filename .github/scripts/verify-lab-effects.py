@@ -463,6 +463,15 @@ def verify_cover(browser, base):
         page.keyboard.press("ArrowRight")
         expect(page.locator("#detail-position")).to_have_text("3 / 3")
         expect(page.locator("#detail-zoom")).to_have_attribute("aria-pressed","false")
+        page.locator(".detail-media").evaluate("""stage => {
+            const point = clientY => new Touch({identifier:1, target:stage, clientX:100, clientY});
+            stage.dispatchEvent(new TouchEvent("touchstart",{touches:[point(100)]}));
+            stage.dispatchEvent(new TouchEvent("touchend",{changedTouches:[point(280)]}));
+        }""")
+        expect(page.locator("#detail-position")).to_have_text("2 / 3")
+        expect(page.locator(".swipe-frame")).to_have_count(0)
+        page.keyboard.press("ArrowDown")
+        expect(page.locator("#detail-position")).to_have_text("3 / 3")
         page.keyboard.press("Escape")
         expect(dialog).to_be_hidden()
         expect(album).to_be_visible()

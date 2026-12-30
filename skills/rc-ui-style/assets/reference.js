@@ -292,7 +292,6 @@
     $('#settings-scene').hidden = scene !== 'settings';
     const title = scene === 'settings' ? '外观设置' : collection === 'favorites' ? '收藏' : '全部照片';
     $('#gallery-title').textContent = collection === 'favorites' ? '收藏' : '全部照片';
-    $('#favorite-scope').hidden = collection !== 'favorites';
     $('#breadcrumb-parent').textContent = scene === 'settings' ? '设置' : '照片库';
     $('#breadcrumb-current').textContent = title;
     document.title = `${title} · RC UI 参考`;
@@ -326,6 +325,7 @@
     if (!dialog.open || dialog.dataset.closing) return;
     dialog.dataset.closing='true';
     const full = dialog === viewer;
+    cancelSlide();
     version++;
     await motion.exit({key:full?'viewer':'detail',element:dialog,origin:full?viewerOrigin:folderOrigin});
     if (!dialog.dataset.closing) return;
@@ -336,6 +336,7 @@
     (target || (full ? $('#album-close') : $('#gallery-title'))).focus({preventScroll:true});
   }
   function dismissLayers(){
+    cancelSlide();
     version++;
     for (const [dialog,key] of [[viewer,'viewer'],[album,'detail']]) {
       delete dialog.dataset.closing;
@@ -398,9 +399,9 @@
   zoom.onclick = $('#detail-image').onclick = () => setZoom(!stage.classList.contains('native'));
   $('#download-photo').title = '下载照片';
   $('#photo-dialog').addEventListener('keydown', event => {
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) {
       event.preventDefault();
-      stepDetail(event.key === 'ArrowLeft' ? -1 : 1);
+      stepDetail(['ArrowLeft','ArrowUp'].includes(event.key) ? -1 : 1);
     }
   });
   function showDetail() {
@@ -435,25 +436,51 @@
 
   }
 
-  function stepDetail(delta) {
+  let slide;
+  function cancelSlide() {
+    if (!slide) return;
+    slide.animations.forEach(a=>a.cancel());
+    slide.frame.remove();
+    slide=null;
+    stage.style.overflow='';
+  }
+  function stepDetail(delta,swipe=false) {
     const index = detailPhotoIds.indexOf(activePhotoId);
     const id = detailPhotoIds[index + delta];
     if (!id || viewer.dataset.closing) return;
+    cancelSlide();
     const token=++version;
     const img=new Image();
     img.src=photos.find(p=>p.id===id).src;
-    const swap=()=>{
+    const swap=async()=>{
       if(token!==version || !viewer.open)return;
+      const moving=!systemMotion.matches && app.dataset.motion!=='reduced' &&
+        document.documentElement.dataset.studioMotion!=='off' && app.dataset.performance!=='low';
+      if(swipe && moving && img.naturalWidth){
+        const distance=stage.clientHeight*Math.sign(delta);
+        const options={duration:200,easing:'cubic-bezier(.22,.72,.28,1)',fill:'both'};
+        const shift=y=>({transform:'translate3d(0,'+y+'px,0)'});
+        img.alt='';
+        img.className='swipe-frame';
+        stage.style.overflow='hidden';
+        stage.append(img);
+        const animations=[img.animate([shift(distance),shift(0)],options),
+          $('#detail-image').animate([shift(0),shift(-distance)],options)];
+        slide={animations,frame:img};
+        await Promise.allSettled(animations.map(a=>a.finished));
+        if(token!==version || !viewer.open)return;
+        cancelSlide();
+      }
       activePhotoId=id;
       showDetail();
       viewerOrigin=motion.capture(sourceThumb(),sourceThumb);
-      if(!systemMotion.matches && app.dataset.motion!=='reduced' && document.documentElement.dataset.studioMotion!=='off'){
+      if(moving && !swipe){
         stage.getAnimations().forEach(a=>a.cancel());
         stage.animate([{transform:'translateY('+12*Math.sign(delta)+'px)'},{transform:'none'}],
           {duration:180,easing:'cubic-bezier(.16,1,.3,1)'});
       }
     };
-    if(img.complete)swap();else img.decode().then(swap,swap);
+    img.decode().then(swap,swap);
   }
 
   function setSettingsStatus(message, isError = false) {
@@ -534,11 +561,12 @@
   viewer.addEventListener('close',()=>{if(!viewer.open)activePhotoId=null;});
   let startTouch;
   stage.addEventListener('touchstart',e=>{startTouch=e.touches.length===1?e.touches[0]:null;},{passive:true});
+  stage.addEventListener('touchcancel',()=>{startTouch=null;},{passive:true});
   stage.addEventListener('touchend',e=>{
     if(!startTouch||stage.classList.contains('native'))return;
     const t=e.changedTouches[0], dx=t.clientX-startTouch.clientX,dy=t.clientY-startTouch.clientY;
     startTouch=null;
-    if(Math.abs(dy)>Math.max(48,Math.abs(dx)*1.5))stepDetail(dy<0?1:-1);
+    if(Math.abs(dy)>Math.max(48,Math.abs(dx)*1.5))stepDetail(dy<0?1:-1,true);
   },{passive:true});
   $('#previous-photo').addEventListener('click', () => stepDetail(-1));
   $('#next-photo').addEventListener('click', () => stepDetail(1));

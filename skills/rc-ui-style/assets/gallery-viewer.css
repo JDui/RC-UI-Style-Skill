@@ -60,3 +60,5 @@
   #album-grid {grid-template-columns:1fr;padding:8px;gap:8px}
   #album-close {min-width:44px;min-height:44px}
 }
+
+#photo-dialog .swipe-frame {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
