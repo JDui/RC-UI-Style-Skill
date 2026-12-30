@@ -206,15 +206,16 @@
   const photoCanvas = photoGlass.querySelector('.photo-glass-image');
   const photoLens = window.RCPhotoGlass?.create(photoCanvas);
   const reflection = photoLens && window.RCSpectrum?.mount(photoGlass);
-  const opaqueUI = matchMedia('(prefers-reduced-transparency: reduce), (forced-colors: active)');
+  const forcedColors = matchMedia('(forced-colors: active)');
   let photoVisible = !('IntersectionObserver' in window);
   let paintRequest = 0;
 
   function paintPhotoGlass() {
     paintRequest = 0;
     const img = background.lastElementChild;
+    // The photo lens paints an opaque local crop, independent of backdrop filtering.
     const visible = photoLens && current?.id === 'overview' && photoVisible && !document.hidden &&
-      !opaqueUI.matches && img?.naturalWidth;
+      !forcedColors.matches && img?.naturalWidth;
     if (!visible) {
       reflection?.stop();
       photoCanvas.hidden = true;
@@ -234,7 +235,7 @@
   function schedulePhotoGlass() {
     if (!paintRequest) paintRequest = requestAnimationFrame(paintPhotoGlass);
   }
-  opaqueUI.addEventListener('change', schedulePhotoGlass);
+  forcedColors.addEventListener('change', schedulePhotoGlass);
   const glassResize = new ResizeObserver(schedulePhotoGlass);
   glassResize.observe(photoGlass);
   glassResize.observe(background);
@@ -393,6 +394,7 @@
   wave.id = 'scene-wave';
   wave.dataset.rcSweep = '';
   wave.dataset.rcManaged = '';
+  wave.dataset.rcOpaqueSweep = '';
   curtain.append(wave);
   viewport.append(curtain);
 

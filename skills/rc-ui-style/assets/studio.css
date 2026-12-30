@@ -250,6 +250,7 @@ h1,h2,p {margin:0}
   box-shadow:inset 0 1px 0 #ffffff52;
 }
 .photo-feature .feature-foot h2 {margin:0}
+#overview-photo-glass > .rc-sweep-reflection[data-cover] {background:none}
 .photo-control {display:inline-flex;align-items:center;gap:6px;color:#fff}
 .photo-control button {flex:none;display:grid;place-items:center;width:var(--hit);height:var(--hit);border-radius:50%;border:1px solid #fffa; background:#17272336}
 .photo-feature .feature-foot :focus-visible {outline-color:#fff}
@@ -383,7 +384,7 @@ html[data-studio-motion=off] *,html[data-studio-motion=off] *:before,html[data-s
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
   .photo-feature .feature-foot {background:var(--rc-solid)}
 }
-@media (prefers-reduced-transparency:reduce), (forced-colors:active) {
+@media (forced-colors:active) {
   .photo-feature .photo-glass-image {display:none}
 }
 @media (prefers-reduced-transparency:reduce) {

@@ -33,7 +33,8 @@
 }
 [data-motion=reduced] .rc-delete-back img,[data-studio-motion=off] .rc-delete-back img,[data-performance=low] .rc-delete-back img {animation:none;opacity:.24;filter:blur(6px)}
 @media(prefers-reduced-motion:reduce){.rc-delete-back img{animation:none;opacity:.24;filter:blur(8px)}.rc-delete-back *{transition:none}}
-@media(forced-colors:active),(prefers-reduced-transparency:reduce){.rc-delete-back img{display:none}}
+@media(prefers-reduced-transparency:reduce){.rc-delete-back{background:var(--rc-solid,Canvas)}}
+@media(forced-colors:active){.rc-delete-back img{display:none}}
 
 #restore-demo {padding:0;border:0;color:var(--rc-accent);background:none;font-size:12px;cursor:pointer}
 #restore-demo[hidden] {display:none}

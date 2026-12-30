@@ -233,7 +233,7 @@
 .rc-effects[data-performance="low"] .rc-liquid-glass::before,
 .rc-effects[data-performance="low"] [data-rc-sweep] > .rc-sweep-reflection,
 .rc-effects[data-transparency="reduced"] .rc-liquid-glass:not([data-rc-photo-sample])::before,
-.rc-effects[data-transparency="reduced"] [data-rc-sweep]:not([data-rc-photo-sample]) > .rc-sweep-reflection {
+.rc-effects[data-transparency="reduced"] [data-rc-sweep]:not([data-rc-photo-sample],[data-rc-opaque-sweep]) > .rc-sweep-reflection {
   display: none;
 }
 .rc-effects:is([data-performance="low"], [data-transparency="reduced"]) :is(.rc-surface, .rc-island, .rc-liquid-glass) {
@@ -244,7 +244,7 @@
 }
 @media (prefers-reduced-transparency: reduce) {
   .rc-effects .rc-liquid-glass:not([data-rc-photo-sample])::before,
-  .rc-effects [data-rc-sweep]:not([data-rc-photo-sample]) > .rc-sweep-reflection { display: none; }
+  .rc-effects [data-rc-sweep]:not([data-rc-photo-sample],[data-rc-opaque-sweep]) > .rc-sweep-reflection { display: none; }
   .rc-effects :is(.rc-surface, .rc-island, .rc-liquid-glass) {
     background: var(--rc-solid);
     -webkit-backdrop-filter: none;

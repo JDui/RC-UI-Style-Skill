@@ -25,7 +25,7 @@
     const host = surface.closest('.rc-effects') || root;
     const sampledPhoto = surface.hasAttribute('data-rc-photo-sample');
     const nativeGlass = backdropSupported && !reducedTransparency.matches && root.dataset.transparency !== 'reduced';
-    return (nativeGlass || sampledPhoto) &&
+    return (nativeGlass || sampledPhoto || surface.hasAttribute('data-rc-opaque-sweep')) &&
       !document.hidden && document.documentElement.dataset.studioActive !== 'false' &&
       !forcedColors.matches &&
       root.dataset.performance !== 'low' &&

@@ -196,6 +196,61 @@ def verify(page, site):
     expect(replay).to_be_disabled()
 
 
+def verify_photo_motion(browser, base):
+    for transparency in ("no-preference", "reduce"):
+        page = browser.new_page(viewport={"width": 1366, "height": 900})
+        cdp = page.context.new_cdp_session(page)
+        cdp.send("Emulation.setEmulatedMedia", {"features": [
+            {"name":"prefers-reduced-transparency", "value":transparency},
+            {"name":"prefers-reduced-motion", "value":"no-preference"},
+        ]})
+        page.goto(base)
+        lens = page.locator("#overview-photo-glass")
+        canvas = lens.locator(".photo-glass-image")
+        expect(canvas).to_be_visible()
+        assert canvas.evaluate("""c => c.width > 1 && c.getContext('2d')
+            .getImageData(0,0,c.width,c.height).data.some((v,i) => i%4 !== 3 && v > 40)""")
+        page.wait_for_timeout(500)
+        painted = snapshot(lens)
+        canvas.evaluate("c => c.style.visibility='hidden'")
+        assert changed(painted, snapshot(lens)) > .08, "Photo glass obscured"
+        canvas.evaluate("c => c.style.removeProperty('visibility')")
+        page.locator("#photo-next").click()
+        expect(lens.locator(".rc-sweep-band")).to_be_visible(timeout=1200)
+        expect(lens.locator(".rc-sweep-halftone")).to_be_visible(timeout=1200)
+        page.locator("#tab-gallery").click()
+        expect(page.locator("#scene-wave .rc-sweep-band")).to_be_visible(timeout=1200)
+        expect(page.locator(".scene-curtain")).to_be_hidden()
+        gallery = page.frame_locator('iframe[data-file="reference.html"]')
+        card = gallery.locator(".photo-card").first
+        trash = card.locator(".rc-trash")
+        trash.click()
+        trash.click()
+        back = card.locator(".rc-delete-back")
+        art = back.locator("img")
+        expect(art).to_be_visible()
+        page.wait_for_timeout(450)
+        def sample(ms):
+            return art.evaluate("""async (el, ms) => {
+              const anim = el.getAnimations().find(a => a.animationName === 'rc-retreat');
+              if (!anim || anim.effect.getTiming().duration !== 10000) throw Error('No retreat');
+              anim.pause(); anim.currentTime = ms;
+              await new Promise(requestAnimationFrame);
+              const s = getComputedStyle(el);
+              return [Number(s.opacity), parseFloat(s.filter.slice(5))];
+            }""", ms)
+        first = sample(500)
+        early = snapshot(back)
+        middle = sample(5500)
+        last = sample(9500)
+        assert first[0] > middle[0] > last[0] and first[1] < middle[1] < last[1]
+        assert changed(early, snapshot(back)) > .08, "Cover did not visibly fade"
+        print("Photo motion", transparency, first, middle, last)
+        back.locator("button").click()
+        expect(back).to_have_count(0)
+        page.close()
+
+
 def verify_examples(browser, base):
     page = browser.new_page(viewport={"width":1366,"height":900}, reduced_motion="reduce")
     errors = []
@@ -433,6 +488,7 @@ def verify_cover(browser, base):
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         with playwright.chromium.launch(channel="chrome") as browser:
+            verify_photo_motion(browser, sys.argv[1])
             verify_examples(browser, sys.argv[1])
             verify_icon_labels(browser, sys.argv[1])
             verify_cover(browser, sys.argv[1])
