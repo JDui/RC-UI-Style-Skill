@@ -196,6 +196,53 @@ def verify(page, site):
     expect(replay).to_be_disabled()
 
 
+def visual_review(browser, base):
+    import base64
+    for width,height in [(1366,900),(390,844),(812,375)]:
+        p=browser.new_page(viewport=dict(width=width,height=height), reduced_motion="reduce")
+        p.goto(base.rstrip("/")+"/#overview")
+        p.set_default_timeout(4000)
+        def shot(label):
+            p.wait_for_timeout(180)
+            im=Image.open(BytesIO(p.screenshot()))
+            im.thumbnail((480,510))
+            buf=BytesIO()
+            im.convert("RGB").save(buf,"JPEG",quality=66)
+            print("RCIMG",width,label,base64.b64encode(buf.getvalue()).decode(),flush=True)
+        def click(scene,selector):
+            scene.locator(selector).first.evaluate("e=>e.click()")
+        for name,file in p.evaluate("RCStudioRoutes.scenes.map(s=>[s.id,s.file])"):
+            p.evaluate("n=>location.hash=n",name)
+            expect(p.locator("#tab-"+name)).to_have_attribute("aria-selected","true")
+            scene=p
+            if file:
+                el=p.locator(f'iframe[data-file="{file}"]')
+                expect(el).to_have_attribute("data-ready","true")
+                scene=el.element_handle().content_frame()
+                scene.wait_for_function("id=>document.documentElement.dataset.studioRoute===id",arg=name)
+            shot(name)
+            if name=="analytics":
+                for i in range(1,scene.locator("nav button").count()):
+                    scene.locator("nav button").nth(i).evaluate("e=>e.click()")
+                    shot("chart"+str(i))
+            if name=="editor":
+                scene.locator("#draft-body").fill("Review")
+            if name=="composer":
+                scene.locator("#crf").press("ArrowUp")
+            for sel in dict(overview=["#scene-toggle","#size-toggle"],gallery=[".photo-open"],assets=["[data-asset-open]"],chat=["#chat-info-toggle"],clist=[".device"],composer=["#save","#overwrite"],tasks=["[data-task-open]","[data-task-cancel]"],files=["[data-file-open]"],editor=["#restore-draft"],components=["#symbol-open"]).get(name,[]):
+                click(scene,sel)
+                shot(name+sel)
+                if name=="gallery":
+                    click(scene,"#album-grid button")
+                    shot("viewer")
+                    p.keyboard.press("Escape")
+                    p.wait_for_timeout(200)
+                if scene.locator("dialog[open]").count():
+                    p.keyboard.press("Escape")
+                    p.wait_for_timeout(200)
+        p.close()
+
+
 def verify_photo_motion(browser, base):
     for transparency in ("no-preference", "reduce"):
         page = browser.new_page(viewport={"width": 1366, "height": 900})
@@ -536,6 +583,7 @@ def verify_cover(browser, base):
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         with playwright.chromium.launch(channel="chrome") as browser:
+            visual_review(browser, sys.argv[1])
             verify_photo_motion(browser, sys.argv[1])
             verify_examples(browser, sys.argv[1])
             verify_icon_labels(browser, sys.argv[1])
