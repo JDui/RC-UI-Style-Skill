@@ -94,8 +94,7 @@
       card.dataset.assetId = asset.id;
       card.innerHTML = `<div class="am-card-preview"><label class="am-card-check"><input type="checkbox" data-asset-select="${asset.id}" aria-label="选择资产：${escapeHtml(asset.name)}"></label><button class="am-asset-open" data-asset-open="${asset.id}" type="button" aria-label="查看资产：${escapeHtml(asset.name)}">${art(asset, 'card')}</button><span class="am-kind-tag">${icon(asset.type === 'model' ? 'cube' : asset.type)}${types[asset.type]}</span></div><div class="am-card-body"><h2 title="${escapeHtml(asset.name)}">${escapeHtml(asset.name)}</h2><p class="am-card-filename" title="${escapeHtml(asset.file)}">${escapeHtml(asset.file)}</p><div class="am-card-meta"><span class="am-status" data-status="${asset.status}">${states[asset.status]}</span><span>v${asset.version} · ${sizeLabel(asset.size)}</span></div></div>`;
       cards.set(asset.id, card);
-      const grid=$('#asset-grid'), index=ordered.indexOf(asset);
-      if(grid.children[index]!==card)grid.insertBefore(card,grid.children[index]||null);
+      $('#asset-grid').append(card);
     });
   }
 
@@ -118,7 +117,8 @@
       const badge = card.querySelector('.am-status');
       badge.dataset.status = asset.status;
       badge.textContent = states[asset.status];
-      $('#asset-grid').append(card);
+      const grid=$('#asset-grid'), index=ordered.indexOf(asset);
+      if(grid.children[index]!==card)grid.insertBefore(card,grid.children[index]||null);
     });
     if(animate && before.size) {
       const moves=[];
