@@ -274,6 +274,7 @@ def film(browser,base):
         cases={
           "gallery":[".photo-open",120,"#album-grid button",100,"#next-photo","#next-photo","#previous-photo","#detail-zoom","#detail-zoom","#close-detail",430,"#album-close",430,".rc-trash",".rc-trash",500,".rc-delete-back button"],
           "chat":["#show-unread-conversations","#show-all-conversations","#chat-info-toggle","Esc"],
+          "agentlink":["#run",180,"#run","#refresh"],
           "assets":["#asset-sort=name","#asset-sort=size","[data-asset-open]",100,"Esc",240,"[data-asset-open]","Esc"],
           "viewport3d":["#view-top","#view-front","#view-right","#reset-view","#object-torus","#focus-selected",240,"#reset-view"],
           "clist":["#in","#in","#out","#fit",".device","Esc"],
@@ -289,6 +290,14 @@ def film(browser,base):
           "font-comparison":["input=对齐测试 123"]
         }
         burst(sc,name,cases[name])
+        if name=="agentlink":
+            expect(sc.locator("#refresh")).to_be_enabled()
+            sc.locator("#draft").fill("保留草稿")
+            sc.locator("#refresh").click()
+            expect(sc.locator("#refresh")).to_have_text("恢复草稿")
+            sc.locator("#refresh").click()
+            expect(sc.locator("#draft")).to_have_value("保留草稿")
+            expect(sc.locator('article[data-label="Agent 接管"]')).to_have_count(1)
         extras={
           "chat":[".conversation-row:nth-child(2)",".conversation-row:nth-child(3)","#message-input=预览消息","#send-message","#chat-info-toggle","#mute-conversation","Esc"],
           "assets":["#asset-select-all","#asset-clear-selection","#asset-search=木","#asset-clear-filters"],
