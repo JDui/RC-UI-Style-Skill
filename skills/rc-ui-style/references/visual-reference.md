@@ -1,6 +1,6 @@
 # HTML 参考、分辨率矩阵与运行验证
 
-从[界面展厅](../index.html#overview)进入交互展示台。顶部展示摄影与光学动效，标签栏可切换八个应用场景和四个设计工具。场景共用 MiSans 与 RC token，材质和信息密度随任务变化。
+从[界面展厅](../index.html#overview)进入交互展示台。顶部展示摄影与光学动效，标签栏可切换十二个应用场景和四个设计工具。场景共用 MiSans 与 RC token，材质和信息密度随任务变化。
 
 本页对应 RC UI Style 2.9。使用[分级收纳](../index.html#components)、[基线与单位](../index.html#typography)和[微磨砂折射](../index.html#effects)检查正在运行的范例。外壳提供场景视口预设、自定义尺寸与宽高互换。独立页面保留自己的导航，展示台通过[场景接入](../assets/studio-bars.js)合并重复工具。
 
@@ -32,11 +32,12 @@
 | 任务队列 | [workbench.html](../assets/workbench.html)，参数 `?scene=tasks&theme=light` | 搜索筛选、选择、开始/暂停/继续/重试、取消确认 |
 | 项目文件 | 同一 HTML，参数 `?scene=files&theme=dark` | 非图片文件列表、排序、详情、文本下载和所选清单导出 |
 | 内容编辑 | 同一 HTML，参数 `?scene=editor&theme=light` | 草稿、预览、校验、保存与还原 |
+| AgentLink | [agentlink.html](../assets/agentlink.html) | 左右拖动分栏，编辑与复制 Prompt，观察模拟接管、合并刷新和完成重载。详见[接管与文字刷新](agentlink.md) |
 | SNS 聊天 | [chat.html](../assets/chat.html)，参数 `?theme=dark` | 会话切换、悬浮输入栏、图片与文件、独立草稿、本地消息、资料与来源返回 |
 | 数字资产管理 | [asset-manager.html](../assets/asset-manager.html)，参数 `?theme=light` | 分类、资源检索、多选、属性编辑与清单导出 |
 | 3D 视窗 | [viewport3d.html](../assets/viewport3d.html)，参数 `?theme=dark` | 场景树、对象选择、相机操作、变换属性、网格与坐标轴 |
 
-展示台收录八个应用场景和四个设计工具。会话列表与消息、资产树与检查器、场景树与渲染画布、任务执行记录、文件表格和编辑预览分别采用适合内容的布局。
+展示台收录十二个应用场景和四个设计工具。会话列表与消息、资产树与检查器、场景树与渲染画布、任务执行记录、文件表格和编辑预览分别采用适合内容的布局。
 
 展示台里的任务、文件与编辑区使用侧栏以外的可用宽度。聊天和 3D 视窗铺满可用高度，小屏将导航收为可横向滚动的标签栏。独立运行工作台时沿用原有宽度上限。
 

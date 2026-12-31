@@ -10,6 +10,7 @@ RedialC 的界面设计与审查技能包。**窗口收窄时，抬头保持一�
 
 | 应用示例 | 操作 |
 | --- | --- |
+| [AgentLink](https://jdui.github.io/RC-UI-Style-Skill/#agentlink) | 编辑和复制 Prompt，回放模拟接管、进度合并、画面抽检与空闲重载 |
 | [器材时间树](https://jdui.github.io/RC-UI-Style-Skill/#clist) | 三键平移、指针缩放、适应画板、点击节点展开详情 |
 | [拍摄数据分析](https://jdui.github.io/RC-UI-Style-Skill/#analytics) | 切换五个分析分区，点击月份、器材组合与日历联动筛选 |
 | [视频输出预设](https://jdui.github.io/RC-UI-Style-Skill/#composer) | 预设拖放、队列勾选、参数调节、匹配连线与覆盖确认 |

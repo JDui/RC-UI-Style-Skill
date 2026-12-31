@@ -4,7 +4,7 @@ html[data-studio] {
   --scene-ease: cubic-bezier(.2,.75,.2,1);
 }
 
-html[data-studio] :is(.reference-app, .workbench-app, .asset-app, .chat-app)[data-theme="light"] {
+html[data-studio] :is(.reference-app, .workbench-app, .asset-app, .chat-app, .agent-app)[data-theme="light"] {
   --rc-bg: #f5f4f0;
   --rc-solid: #fdfcf9;
   --rc-text: #262824;

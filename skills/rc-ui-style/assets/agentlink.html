@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <script src="studio-routes.js"></script>
+  <script src="studio-embed.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover,interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light dark">
+  <title>AgentLink · RC UI 参考</title>
+  <link rel="stylesheet" href="rc-ui.css">
+  <link rel="stylesheet" href="agentlink.css">
+  <link rel="stylesheet" href="rc-effects.css">
+  <link rel="stylesheet" href="studio-scenes.css">
+  <script src="rc-symbols.js" defer></script>
+  <script src="agentlink.js" defer></script>
+  <script src="rc-effects.js" defer></script>
+  <script src="rc-effects-boot.js" defer></script>
+  <link rel="stylesheet" href="rc-identity.css">
+  <link rel="stylesheet" href="rc-focus.css">
+  <script src="rc-focus.js" defer></script>
+</head>
+<body class="rc-ui rc-effects agent-app" data-theme="light" data-rc-pattern="auto" data-motion="system" data-performance="normal" data-transparency="standard">
+  <header class="rc-liquid-glass" data-rc-sweep>
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <path d="M3 13v2m5-7v12m6-17v22m6-16v10m5-6v2"/>
+    </svg>
+    <h1>AgentLink</h1><span class="project">FaceMixer　/　夏日序曲.axi</span>
+    <span id="status" role="status">准备中</span>
+    <button id="run" class="rc-button rc-button--primary">暂停演示</button>
+  </header>
+  <main>
+    <section class="rc-panel">
+      <div class="bar">
+        <h2><label for="draft">Prompt</label></h2>
+        <button class="rc-button" id="refresh">重新生成</button>
+        <button class="rc-button" id="copy">复制</button>
+      </div>
+      <textarea id="draft" spellcheck="false" placeholder="少女祈祷中…"></textarea>
+      <footer><span id="notice" role="status"></span><span id="count"></span></footer>
+    </section>
+    <div id="split" role="separator" aria-label="调整指令区宽度" tabindex="0" aria-orientation="vertical" aria-valuemin="35" aria-valuemax="65" aria-valuenow="50"></div>
+    <section class="console" data-rc-tone="dark">
+      <div class="bar">
+        <h2>API 日志</h2><output id="percent" aria-live="off">0%</output>
+        <button class="rc-button" id="reload" disabled>重载工程</button>
+      </div>
+      <progress max="100" value="0" aria-label="模拟制作进度"></progress>
+      <div class="stream" data-rc-pattern="auto">
+        <div id="code" aria-hidden="true"></div>
+        <div id="log" role="log" aria-label="模拟事件" aria-relevant="additions" tabindex="0"></div>
+        <button class="rc-button" id="latest" hidden>回到最新</button>
+      </div>
+      <footer><span id="phase">等待接管</span><span>本地模拟</span></footer>
+    </section>
+  </main>
+</body>
+</html>

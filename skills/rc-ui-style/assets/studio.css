@@ -284,6 +284,7 @@ h1,h2,p {margin:0}
 .facet {width:68px;height:68px;filter:drop-shadow(0 4px 5px #0003);transition:transform .52s var(--ease)}
 .scene-card:hover .facet {transform:rotate(-12deg) scale(1.075)}
 .art-chat {color:#3c3446;background:#d9cfde}
+.art-agentlink {background:#c8e3df;color:#226461}
 .chat-mini {width:48%;display:grid;gap:6px;transform:rotate(-5deg)}
 .chat-mini i {width:74%;height:14px;border-radius:7px 7px 7px 2px;background:#fff9ff;box-shadow:0 1px 3px #342d4418}
 .chat-mini i:nth-child(2) {justify-self:end;width:62%;background:#6e587c;border-radius:7px 7px 2px 7px}

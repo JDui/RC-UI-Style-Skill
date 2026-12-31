@@ -7,6 +7,7 @@
     ['应用场景', [
       ['gallery', '影像图库', 'photo', 'reference.html'],
       ['chat', '会话消息', 'chat', 'chat.html'],
+      ['agentlink', 'AgentLink', 'links', 'agentlink.html'],
       ['assets', '资产管理', 'layers', 'asset-manager.html'],
       ['viewport3d', '3D 视窗', 'cube', 'viewport3d.html'],
       ['clist', '器材时间树', 'tree', 'clist.html'],

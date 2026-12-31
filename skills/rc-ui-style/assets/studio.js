@@ -139,13 +139,14 @@
       <path fill="#447a71" d="M51 71 21 63 38 33Z"/>
       <path fill="none" stroke="#d5fff2" stroke-width=".8" d="M9 28 30 6 61 14 72 40 51 71 21 63Z M9 28 38 33 72 40 M30 6 51 71 M21 63 38 33 61 14"/>
     </svg>`,
+    agentlink:'<svg width="100" height="64" viewBox="0 0 100 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M12 32h10m8-12v24m10-34v44m10-30v16m10-24v32m10-20v8m8-4h10"/></svg>',
     chat:'<span class="chat-mini"><i></i><i></i><i></i></span>',
     assets:'<span class="swatches"><i></i><i></i><i></i></span>',
     components:'<span class="knobs"><i></i><i></i><i></i><i></i></span>',settings:'<span class="sample-switch"></span>',
     effects:'<span class="ring-sample"></span>',typography:'<span class="glyph">Aa</span>',
     'font-comparison':'<span class="glyph">永</span>',
   };
-  const order = ['gallery','viewport3d','chat','assets','clist','analytics','composer','tasks','files','editor','settings','effects','components','typography','font-comparison'];
+  const order = ['gallery','viewport3d','chat','agentlink','assets','clist','analytics','composer','tasks','files','editor','settings','effects','components','typography','font-comparison'];
   function drawIndex(animate = false) {
     const matches = order.map(id => byId.get(id)).filter(scene => filter === 'all' || scene.group === filter);
     const cards = new Map(Array.from(index.children, card => [card.hash.slice(1), card]));
